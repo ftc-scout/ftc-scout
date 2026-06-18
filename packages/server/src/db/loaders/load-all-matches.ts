@@ -28,6 +28,7 @@ import { newMatchesKey, publishToAllWorkers } from "../../graphql/resolvers/pubs
 import { refreshQuickStatsMaterializedView } from "../quickstats-materialized-view";
 import { invalidateEvents } from "../../caches/event";
 import { invalidateTeams } from "../../caches/team";
+import { removeStaleMatches } from "./remove-stale-matches";
 
 const IGNORED_MATCHES = [
     //cSpell:disable
@@ -109,6 +110,12 @@ export async function loadAllMatches(season: Season, loadType: LoadType) {
                 await em.save(allDbTmps, { chunk: 500 });
                 await em.getRepository(MatchScoreSchemas[season]).save(allDbScores, { chunk: 100 });
                 await em.getRepository(TepSchemas[season]).save(allDbTeps, { chunk: 100 });
+                await removeStaleMatches(
+                    em,
+                    season,
+                    event.code,
+                    new Set(allDbMatches.map((m) => m.id))
+                );
             });
 
             let updatedScores = allDbScores.filter((m) => "updatedAt" in m);
