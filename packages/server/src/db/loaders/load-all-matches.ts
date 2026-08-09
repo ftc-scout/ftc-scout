@@ -22,6 +22,7 @@ import {
     TeamEventParticipation,
     TeamEventParticipationSchemas as TepSchemas,
 } from "../entities/dyn/team-event-participation";
+import { recomputeLeagueRankings } from "./recompute-league-rankings";
 import { exit } from "process";
 import { IS_DEV } from "../../constants";
 import { newMatchesKey, publishToAllWorkers } from "../../graphql/resolvers/pubsub";
@@ -46,10 +47,20 @@ function isIgnored(season: Season, eCode: string, m: MatchFtcApi): boolean {
     );
 }
 
+type LeagueKey = {
+    leagueCode: string;
+    regionCode: string | null;
+};
+
+function toLeagueKey(code: string, regionCode: string | null): string {
+    return `${code}::${regionCode ?? ""}`;
+}
+
 export async function loadAllMatches(season: Season, loadType: LoadType) {
     console.info(`Loading matches for season ${season}. (${loadType})`);
 
     let events = await eventsToFetch(season, loadType);
+    let leaguesToRecompute = new Map<string, LeagueKey>();
 
     console.info(`Got ${events.length} events to fetch.`);
 
@@ -122,6 +133,12 @@ export async function loadAllMatches(season: Season, loadType: LoadType) {
             });
 
             publishMatchUpdates(updatedMatches);
+            if (event.leagueCode && updatedMatches.length > 0) {
+                leaguesToRecompute.set(toLeagueKey(event.leagueCode, event.regionCode ?? null), {
+                    leagueCode: event.leagueCode,
+                    regionCode: event.regionCode ?? null,
+                });
+            }
 
             if (updatedMatches.length) {
                 allTeams.forEach((t) => changedTeams.add(t));
@@ -138,6 +155,11 @@ export async function loadAllMatches(season: Season, loadType: LoadType) {
                 exit(1);
             }
         }
+    }
+
+    console.info("Leagues to recompute:", leaguesToRecompute.size);
+    for (let { leagueCode, regionCode } of leaguesToRecompute.values()) {
+        await recomputeLeagueRankings(season, leagueCode, regionCode);
     }
 
     await DataHasBeenLoaded.create({
@@ -175,7 +197,14 @@ async function eventsToFetch(season: Season, loadType: LoadType) {
     if (loadType == LoadType.Full) {
         return DATA_SOURCE.getRepository(Event)
             .createQueryBuilder("e")
-            .select(["e.season", "e.code", "e.remote", "e.timezone"])
+            .select([
+                "e.season",
+                "e.code",
+                "e.remote",
+                "e.timezone",
+                "e.leagueCode",
+                "e.regionCode",
+            ])
             .distinct(true)
             .leftJoin(Match, "m", "e.season = m.event_season AND e.code = m.event_code")
             .leftJoin(
@@ -191,7 +220,14 @@ async function eventsToFetch(season: Season, loadType: LoadType) {
     } else {
         return DATA_SOURCE.getRepository(Event)
             .createQueryBuilder("e")
-            .select(["e.season", "e.code", "e.remote", "e.timezone"])
+            .select([
+                "e.season",
+                "e.code",
+                "e.remote",
+                "e.timezone",
+                "e.leagueCode",
+                "e.regionCode",
+            ])
             .distinct(true)
             .where("season = :season", { season })
             .andWhere("start <= (NOW() at time zone timezone)::date")
