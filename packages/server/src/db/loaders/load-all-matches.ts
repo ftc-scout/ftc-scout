@@ -33,7 +33,7 @@ import { newMatchesKey, publishToAllWorkers } from "../../graphql/resolvers/pubs
 import { refreshQuickStatsMaterializedView } from "../quickstats-materialized-view";
 import { invalidateEvents } from "../../caches/event";
 import { invalidateTeams } from "../../caches/team";
-import { computeAdvancementForEvent } from "./compute-advancement";
+import { computeAdvancementForEvents } from "./compute-advancement";
 
 const IGNORED_MATCHES = [
     //cSpell:disable
@@ -165,10 +165,7 @@ export async function loadAllMatches(season: Season, loadType: LoadType) {
 
     await recomputeLeagues(season, leaguesToRecompute);
 
-    console.info("Advancements to recompute:", advancementToRecompute.size);
-    for (let eventCode of advancementToRecompute) {
-        await computeAdvancementForEvent(season, eventCode);
-    }
+    await computeAdvancementForEvents(season, [...advancementToRecompute]);
 
     await DataHasBeenLoaded.create({
         season,
