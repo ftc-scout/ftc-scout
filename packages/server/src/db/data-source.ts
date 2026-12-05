@@ -11,8 +11,8 @@ export const DATA_SOURCE = new DataSource({
     entities: ENTITIES,
     namingStrategy: new SnakeNamingStrategy(),
     extra: {
-        //     connectionTimeoutMillis: DB_TIMEOUT,
-        //     query_timeout: DB_TIMEOUT,
+        // connectionTimeoutMillis: DB_TIMEOUT, // These don't work on postgres
+        // query_timeout: DB_TIMEOUT, // These don't work on postgres
         statement_timeout: DB_TIMEOUT,
     },
 });
