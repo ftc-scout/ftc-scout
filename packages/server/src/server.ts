@@ -22,6 +22,7 @@ import { setupSiteMap } from "./sitemap/setupSitemap";
 import { InMemoryLRUCache } from "@apollo/utils.keyvaluecache";
 import { responseCachePlugin } from "./caches/response-cache-plugin";
 import { TaggedResponseCache } from "./caches/tagged-cache";
+import { SharedPersistedQueryCache } from "./caches/persisted-queries";
 import {
     dropQuickStatsMaterializedViews,
     rebuildQuickStatsMaterializedViews,
@@ -68,6 +69,7 @@ export async function startServer(runSchemaSync: boolean, runApiSync: boolean) {
         maxSize: Math.pow(2, 20) * 20,
     });
     const responseCache = new TaggedResponseCache(Math.pow(2, 20) * 100);
+    const persistedQueryCache = new SharedPersistedQueryCache(Math.pow(2, 20) * 20);
 
     let apolloServer = new ApolloServer({
         introspection: true,
@@ -75,7 +77,7 @@ export async function startServer(runSchemaSync: boolean, runApiSync: boolean) {
         cache: serverCache,
         persistedQueries: {
             ttl: null,
-            cache: serverCache,
+            cache: persistedQueryCache,
         },
         plugins: [
             ApolloServerPluginLandingPageLocalDefault({
