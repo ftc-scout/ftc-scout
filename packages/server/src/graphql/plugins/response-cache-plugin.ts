@@ -33,7 +33,7 @@ function generateCacheKey(
     return `gql:${operationName}:${hash.digest("hex")}`;
 }
 
-export function responseCachePlugin(cache: KeyValueCache): ApolloServerPlugin {
+export function responseCachePlugin(cache: KeyValueCache<any>): ApolloServerPlugin {
     console.log(
         "[RESPONSE CACHE PLUGIN] Initialized with cache config:",
         Object.keys(CACHE_CONFIG)
@@ -78,7 +78,7 @@ export function responseCachePlugin(cache: KeyValueCache): ApolloServerPlugin {
                     try {
                         const cached = await cache.get(cacheKey);
                         if (cached) {
-                            cachedResponse = JSON.parse(cached);
+                            cachedResponse = cached;
                         }
                     } catch (error) {
                         console.error(`[CACHE ERROR] ${operationName}:`, error);
@@ -125,7 +125,7 @@ export function responseCachePlugin(cache: KeyValueCache): ApolloServerPlugin {
                                 : null;
 
                         if (responseBody) {
-                            await cache.set(cacheKey, JSON.stringify(responseBody), { ttl });
+                            await cache.set(cacheKey, responseBody, { ttl });
 
                             // Add cache headers
                             if (requestContext.response.http?.headers) {

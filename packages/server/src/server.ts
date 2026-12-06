@@ -62,10 +62,12 @@ export async function startServer(runSchemaSync: boolean, runApiSync: boolean) {
 
     const serverCleanup = useServer({ schema: GQL_SCHEMA }, wsServer);
 
-    // Create shared cache for both APQ and response caching
     const serverCache = new InMemoryLRUCache({
-        maxSize: Math.pow(2, 20) * 100, // ~100MiB
-        ttl: 120, // Default 2 minutes for APQ
+        maxSize: Math.pow(2, 20) * 20,
+        ttl: 120,
+    });
+    const responseCache = new InMemoryLRUCache<any>({
+        maxSize: Math.pow(2, 20) * 100,
     });
 
     let apolloServer = new ApolloServer({
@@ -81,7 +83,7 @@ export async function startServer(runSchemaSync: boolean, runApiSync: boolean) {
                 footer: false,
                 embed: { runTelemetry: false, endpointIsEditable: false },
             }),
-            responseCachePlugin(serverCache),
+            responseCachePlugin(responseCache),
             ApolloServerPluginDrainHttpServer({ httpServer }),
             {
                 async serverWillStart() {
