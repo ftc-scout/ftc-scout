@@ -29,12 +29,12 @@ import {
 
 async function main() {
     await DATA_SOURCE.initialize();
+    initDynamicEntities();
     if (SYNC_DB) {
         await dropQuickStatsMaterializedViews();
         await DATA_SOURCE.synchronize();
+        await rebuildQuickStatsMaterializedViews();
     }
-    initDynamicEntities();
-    await rebuildQuickStatsMaterializedViews();
 
     let app = express();
 
