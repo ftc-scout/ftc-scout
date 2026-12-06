@@ -4,7 +4,8 @@
     import Sidebar from "$lib/components/nav/Sidebar.svelte";
     import OfflineNotice from "$lib/components/nav/OfflineNotice.svelte";
     import PullToRefresh from "$lib/components/nav/PullToRefresh.svelte";
-    import { afterNavigate } from "$app/navigation";
+    import { afterNavigate, beforeNavigate } from "$app/navigation";
+    import { historyTraversal } from "$lib/graphql/getData";
     import { sendAnalyticsRequest } from "./analytics";
 
     if (browser) {
@@ -23,6 +24,9 @@
     }
 
     afterNavigate(sendAnalyticsRequest);
+
+    beforeNavigate((nav) => historyTraversal(nav.type == "popstate"));
+    afterNavigate(() => historyTraversal(false));
 </script>
 
 <svelte:head>

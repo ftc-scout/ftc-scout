@@ -16,6 +16,11 @@ let cache: Record<string, ApolloQueryResult<any>> = {};
 
 const WAIT_MS = 300;
 
+let traversing = false;
+export function historyTraversal(on: boolean) {
+    traversing = on;
+}
+
 function load<Data, Variables extends OperationVariables>(
     client: ApolloClient<NormalizedCacheObject>,
     query: DocumentNode | TypedDocumentNode<Data, Variables>,
@@ -42,10 +47,15 @@ function load<Data, Variables extends OperationVariables>(
         context: browser ? { fetchOptions: { cache: "no-cache" } } : {},
     });
     queryResult.then((r) => {
-        result.set(r);
+        let shown = get(result);
+        if (!(shown && shown == earlier && sameData(shown, r))) result.set(r);
         if (browser && bypassCacheKey) cache[key] = r;
     });
     return { result, queryResult, earlier };
+}
+
+function sameData(a: ApolloQueryResult<unknown>, b: ApolloQueryResult<unknown>): boolean {
+    return !a.errors && !b.errors && JSON.stringify(a.data) == JSON.stringify(b.data);
 }
 
 function fromApolloCache<Data, Variables extends OperationVariables>(
@@ -73,15 +83,15 @@ export async function getData<Data = any, Variables extends OperationVariables =
     if (!browser) {
         // We are doing SSR so we must have the data.
         await queryResult;
-    } else {
+    } else if (!(earlier && traversing)) {
         await Promise.race([
             queryResult.catch((e) => {
                 if (!earlier) throw e;
             }),
             new Promise((r) => setTimeout(r, WAIT_MS)),
         ]);
-        if (earlier && get(result) == null) result.set(earlier);
     }
+    if (browser && earlier && get(result) == null) result.set(earlier);
 
     let operationName = getOperationName(query) ?? "";
     return whileShown(result, { operationName, variables: variables as Record<string, unknown> });
