@@ -27,7 +27,9 @@ async function runPrimary() {
             console.error(
                 `Worker ${worker.process.pid} (${role}) exited (${signal ?? code}), restarting.`
             );
-            setTimeout(() => fork(role), 1000);
+            setTimeout(() => {
+                if (!shuttingDown) fork(role);
+            }, 1000);
         });
     };
 
