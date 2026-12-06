@@ -26,6 +26,11 @@ import { exit } from "process";
 import { IS_DEV } from "../../constants";
 import { newMatchesKey, publishToAllWorkers } from "../../graphql/resolvers/pubsub";
 import { refreshQuickStatsMaterializedView } from "../quickstats-materialized-view";
+import {
+    eventCacheTag,
+    invalidateResponseCache,
+    teamCacheTag,
+} from "../../graphql/plugins/response-cache-plugin";
 
 const IGNORED_MATCHES = [
     //cSpell:disable
@@ -50,6 +55,8 @@ export async function loadAllMatches(season: Season, loadType: LoadType) {
     let events = await eventsToFetch(season, loadType);
 
     console.info(`Got ${events.length} events to fetch.`);
+
+    let changedTeams = new Set<number>();
 
     for (let i = 0; i < events.length; i++) {
         let event = events[i];
@@ -119,6 +126,14 @@ export async function loadAllMatches(season: Season, loadType: LoadType) {
 
             publishMatchUpdates(updatedMatches);
 
+            if (updatedMatches.length) {
+                allTeams.forEach((t) => changedTeams.add(t));
+                invalidateResponseCache([
+                    eventCacheTag(season, event.code),
+                    ...allTeams.map(teamCacheTag),
+                ]);
+            }
+
             console.info(`Loaded ${i + 1}/${events.length}.`);
         } catch (e) {
             console.error(`Loaded ${i + 1}/${events.length} !!! ERROR !!!`);
@@ -137,6 +152,7 @@ export async function loadAllMatches(season: Season, loadType: LoadType) {
 
     try {
         await refreshQuickStatsMaterializedView(season);
+        invalidateResponseCache([...changedTeams].map(teamCacheTag));
     } catch (e) {
         console.error(`Failed to refresh quickstats view for ${season}.`);
         console.error(e);

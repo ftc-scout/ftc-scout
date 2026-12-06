@@ -20,6 +20,7 @@ import { ApolloServerPluginDrainHttpServer } from "@apollo/server/plugin/drainHt
 import { setupSiteMap } from "./sitemap/setupSitemap";
 import { InMemoryLRUCache } from "@apollo/utils.keyvaluecache";
 import { responseCachePlugin } from "./graphql/plugins/response-cache-plugin";
+import { TaggedResponseCache } from "./graphql/plugins/tagged-cache";
 import {
     dropQuickStatsMaterializedViews,
     rebuildQuickStatsMaterializedViews,
@@ -65,9 +66,7 @@ export async function startServer(runSchemaSync: boolean, runApiSync: boolean) {
     const serverCache = new InMemoryLRUCache({
         maxSize: Math.pow(2, 20) * 20,
     });
-    const responseCache = new InMemoryLRUCache<any>({
-        maxSize: Math.pow(2, 20) * 100,
-    });
+    const responseCache = new TaggedResponseCache(Math.pow(2, 20) * 100);
 
     let apolloServer = new ApolloServer({
         introspection: true,

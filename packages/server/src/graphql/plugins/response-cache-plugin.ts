@@ -1,11 +1,22 @@
 import type { ApolloServerPlugin, GraphQLRequestContext } from "@apollo/server";
-import type { KeyValueCache } from "@apollo/utils.keyvaluecache";
 import { HeaderMap } from "@apollo/server";
 import crypto from "crypto";
+import { publishToAllWorkers, pubsub } from "../resolvers/pubsub";
+import { TaggedResponseCache } from "./tagged-cache";
 
 interface CacheControlHint {
     maxAge?: number;
+    edgeMaxAge?: number;
     scope?: "PUBLIC" | "PRIVATE";
+    tagged?: boolean;
+}
+
+export function teamCacheTag(number: number): string {
+    return `team:${number}`;
+}
+
+export function eventCacheTag(season: number, code: string): string {
+    return `event:${season}:${code.toLowerCase()}`;
 }
 
 // Operations that should be cached with their TTL in seconds, lowercase keys for case-insensitive matching
@@ -19,7 +30,30 @@ const CACHE_CONFIG: Record<string, CacheControlHint> = {
     teamsregionsearch: { maxAge: 3600, scope: "PUBLIC" }, // 1 hour
     combinedsearch: { maxAge: 3600, scope: "PUBLIC" },
     teamssearch: { maxAge: 3600, scope: "PUBLIC" },
+    team: { maxAge: 600, edgeMaxAge: 30, scope: "PUBLIC", tagged: true },
 };
+
+const MAX_TAGS_PER_RESPONSE = 2000;
+const CACHE_INVALIDATION_KEY = "RESPONSE_CACHE_INVALIDATE";
+
+export function invalidateResponseCache(tags: string[]) {
+    if (tags.length) publishToAllWorkers(CACHE_INVALIDATION_KEY, { tags });
+}
+
+export function collectCacheTags(typeName: string, source: any, tags: Set<string>) {
+    if (!source || typeof source != "object") return;
+
+    if (typeof source.teamNumber == "number") tags.add(teamCacheTag(source.teamNumber));
+    if (typeName == "Team" && typeof source.number == "number") {
+        tags.add(teamCacheTag(source.number));
+    }
+
+    let season = source.season ?? source.eventSeason;
+    let code = source.eventCode ?? (typeName == "Event" ? source.code : undefined);
+    if (typeof season == "number" && typeof code == "string") {
+        tags.add(eventCacheTag(season, code));
+    }
+}
 
 function generateCacheKey(
     operationName: string,
@@ -33,7 +67,11 @@ function generateCacheKey(
     return `gql:${operationName}:${hash.digest("hex")}`;
 }
 
-export function responseCachePlugin(cache: KeyValueCache<any>): ApolloServerPlugin {
+export function responseCachePlugin(cache: TaggedResponseCache): ApolloServerPlugin {
+    pubsub.subscribe(CACHE_INVALIDATION_KEY, ({ tags }: { tags: string[] }) =>
+        cache.invalidate(tags)
+    );
+
     console.log(
         "[RESPONSE CACHE PLUGIN] Initialized with cache config:",
         Object.keys(CACHE_CONFIG)
@@ -44,7 +82,11 @@ export function responseCachePlugin(cache: KeyValueCache<any>): ApolloServerPlug
             let cacheKey: string | null = null;
             let operationName: string | null = null;
             let shouldCache = false;
+            let tagged = false;
             let ttl = 0;
+            let edgeTtl = 0;
+            let startedAt = 0;
+            let tags = new Set<string>();
             let cachedResponse: any = null;
 
             return {
@@ -62,7 +104,9 @@ export function responseCachePlugin(cache: KeyValueCache<any>): ApolloServerPlug
                     }
 
                     ttl = config.maxAge || 0;
+                    edgeTtl = Math.min(config.edgeMaxAge ?? ttl, ttl);
                     shouldCache = ttl > 0;
+                    tagged = !!config.tagged;
 
                     if (!shouldCache) {
                         return;
@@ -73,10 +117,11 @@ export function responseCachePlugin(cache: KeyValueCache<any>): ApolloServerPlug
                         requestContext.request.query || "",
                         requestContext.request.variables || {}
                     );
+                    startedAt = cache.now();
 
                     // Try to get cached response
                     try {
-                        const cached = await cache.get(cacheKey);
+                        const cached = cache.get(cacheKey);
                         if (cached) {
                             cachedResponse = cached;
                         }
@@ -88,7 +133,7 @@ export function responseCachePlugin(cache: KeyValueCache<any>): ApolloServerPlug
                 async responseForOperation() {
                     if (cachedResponse) {
                         const headers = new HeaderMap();
-                        headers.set("cache-control", `public, max-age=${ttl}`);
+                        headers.set("cache-control", `public, max-age=${edgeTtl}`);
                         headers.set("x-cache", "HIT");
 
                         return {
@@ -104,6 +149,15 @@ export function responseCachePlugin(cache: KeyValueCache<any>): ApolloServerPlug
                     return null;
                 },
 
+                async executionDidStart() {
+                    if (!shouldCache || !tagged) return;
+                    return {
+                        willResolveField({ source, info }) {
+                            collectCacheTags(info.parentType.name, source, tags);
+                        },
+                    };
+                },
+
                 async willSendResponse(requestContext: GraphQLRequestContext<any>) {
                     if (!shouldCache || !cacheKey || !operationName || cachedResponse) {
                         return;
@@ -117,6 +171,10 @@ export function responseCachePlugin(cache: KeyValueCache<any>): ApolloServerPlug
                         return;
                     }
 
+                    if (tags.size > MAX_TAGS_PER_RESPONSE || cache.changedSince(tags, startedAt)) {
+                        return;
+                    }
+
                     // Cache the successful response
                     try {
                         const responseBody =
@@ -125,13 +183,13 @@ export function responseCachePlugin(cache: KeyValueCache<any>): ApolloServerPlug
                                 : null;
 
                         if (responseBody) {
-                            await cache.set(cacheKey, responseBody, { ttl });
+                            cache.set(cacheKey, responseBody, [...tags], ttl);
 
                             // Add cache headers
                             if (requestContext.response.http?.headers) {
                                 requestContext.response.http.headers.set(
                                     "cache-control",
-                                    `public, max-age=${ttl}`
+                                    `public, max-age=${edgeTtl}`
                                 );
                                 requestContext.response.http.headers.set("x-cache", "MISS");
                             }
