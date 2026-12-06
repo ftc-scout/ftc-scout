@@ -6,7 +6,7 @@ import express, { text } from "express";
 import cors from "cors";
 import compression from "compression";
 import { apiLoggerMiddleware } from "./db/entities/ApiReq";
-import { SERVER_PORT, SYNC_API } from "./constants";
+import { SERVER_PORT, SYNC_API, SYNC_DB } from "./constants";
 import { ApolloServer } from "@apollo/server";
 import { ApolloServerPluginLandingPageLocalDefault } from "@apollo/server/plugin/landingPage/default";
 import { expressMiddleware } from "@apollo/server/express4";
@@ -22,10 +22,19 @@ import { ApolloServerPluginDrainHttpServer } from "@apollo/server/plugin/drainHt
 import { setupSiteMap } from "./sitemap/setupSitemap";
 import { InMemoryLRUCache } from "@apollo/utils.keyvaluecache";
 import { responseCachePlugin } from "./graphql/plugins/response-cache-plugin";
+import {
+    dropQuickStatsMaterializedViews,
+    rebuildQuickStatsMaterializedViews,
+} from "./db/quickstats-materialized-view";
 
 async function main() {
     await DATA_SOURCE.initialize();
     initDynamicEntities();
+    if (SYNC_DB) {
+        await dropQuickStatsMaterializedViews();
+        await DATA_SOURCE.synchronize();
+        await rebuildQuickStatsMaterializedViews();
+    }
 
     let app = express();
 

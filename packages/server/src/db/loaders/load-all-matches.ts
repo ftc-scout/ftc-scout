@@ -25,6 +25,7 @@ import {
 import { exit } from "process";
 import { IS_DEV } from "../../constants";
 import { newMatchesKey, pubsub } from "../../graphql/resolvers/pubsub";
+import { refreshQuickStatsMaterializedView } from "../quickstats-materialized-view";
 
 const IGNORED_MATCHES = [
     //cSpell:disable
@@ -133,6 +134,13 @@ export async function loadAllMatches(season: Season, loadType: LoadType) {
         season,
         matches: true,
     }).save();
+
+    try {
+        await refreshQuickStatsMaterializedView(season);
+    } catch (e) {
+        console.error(`Failed to refresh quickstats view for ${season}.`);
+        console.error(e);
+    }
 
     console.info(`Finished loading events.`);
 }

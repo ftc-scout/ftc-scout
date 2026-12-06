@@ -5,11 +5,13 @@ import {
     CreateDateColumn,
     DeepPartial,
     Entity,
+    Index,
     PrimaryColumn,
     UpdateDateColumn,
 } from "typeorm";
 
 @Entity()
+@Index(["teamNumber"])
 export class Award extends BaseEntity {
     @PrimaryColumn("smallint")
     season!: Season;
