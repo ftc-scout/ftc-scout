@@ -30,7 +30,7 @@ import { TeamEventParticipationGQL } from "./TeamEventParticipation";
 import { RegionOptionGQL } from "./enums";
 import { DATA_SOURCE } from "../../db/data-source";
 import { Event } from "../../db/entities/Event";
-import { getQuickStatsViewName } from "../../db/quickstats-materialized-view";
+import { getQuickStatsViewName, quickStatsViewExists } from "../../db/quickstats-materialized-view";
 
 const QuickStatGQL = new GraphQLObjectType({
     name: "QuickStat",
@@ -85,7 +85,9 @@ async function getQuickStatCount(season: Season, region: RegionOption | null) {
 }
 
 export async function getQuickStats(number: number, season: Season, region: RegionOption | null) {
-    if (!region || region == RegionOption.All) {
+    let specialRegion = !!region && region != RegionOption.All;
+
+    if (!specialRegion && (await quickStatsViewExists(season))) {
         let row = await DATA_SOURCE.createQueryBuilder()
             .from(getQuickStatsViewName(season), "qs")
             .select("*")
@@ -130,9 +132,11 @@ export async function getQuickStats(number: number, season: Season, region: Regi
         .andWhere("NOT e.modified_rules")
         .groupBy("team_number");
 
-    max.andWhere("region_code IN (:...regions)", {
-        regions: getRegionCodes(region),
-    });
+    if (specialRegion) {
+        max.andWhere("region_code IN (:...regions)", {
+            regions: getRegionCodes(region!),
+        });
+    }
 
     let ranks = DATA_SOURCE.createQueryBuilder()
         .from("max", "max")

@@ -89,6 +89,15 @@ export async function refreshQuickStatsMaterializedView(season: Season, concurre
     }
 }
 
+let existingViews = new Set<Season>();
+
+export async function quickStatsViewExists(season: Season) {
+    if (existingViews.has(season)) return true;
+    let exists = await relationExists(getQuickStatsMvName(season));
+    if (exists) existingViews.add(season);
+    return exists;
+}
+
 export function getQuickStatsViewName(season: Season) {
     return getQuickStatsMvName(season);
 }
