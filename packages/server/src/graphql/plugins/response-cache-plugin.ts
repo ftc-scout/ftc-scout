@@ -31,6 +31,7 @@ const CACHE_CONFIG: Record<string, CacheControlHint> = {
     combinedsearch: { maxAge: 3600, scope: "PUBLIC" },
     teamssearch: { maxAge: 3600, scope: "PUBLIC" },
     team: { maxAge: 600, edgeMaxAge: 30, scope: "PUBLIC", tagged: true },
+    eventpage: { maxAge: 600, edgeMaxAge: 30, scope: "PUBLIC", tagged: true },
 };
 
 const MAX_TAGS_PER_RESPONSE = 2000;
