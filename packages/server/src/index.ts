@@ -6,7 +6,7 @@ import express, { text } from "express";
 import cors from "cors";
 import compression from "compression";
 import { apiLoggerMiddleware } from "./db/entities/ApiReq";
-import { SERVER_PORT, SYNC_API, SYNC_DB } from "./constants";
+import { COMPRESSION, SERVER_PORT, SYNC_API, SYNC_DB } from "./constants";
 import { ApolloServer } from "@apollo/server";
 import { ApolloServerPluginLandingPageLocalDefault } from "@apollo/server/plugin/landingPage/default";
 import { expressMiddleware } from "@apollo/server/express4";
@@ -44,10 +44,12 @@ async function main() {
             // origin: "*",
             origin: true,
             credentials: false,
-        }),
-        compression(),
-        express.json()
+        })
     );
+    if (COMPRESSION) {
+        app.use(compression());
+    }
+    app.use(express.json());
 
     let httpServer = createServer(app);
     let wsServer = new WebSocketServer({
