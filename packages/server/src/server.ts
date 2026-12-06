@@ -106,6 +106,7 @@ export async function startServer(runSchemaSync: boolean, runApiSync: boolean) {
     setupRest(app);
     setupSiteMap(app);
 
+    app.use("/banners", cacheSuccessfulResponses(3600));
     setupBannerRoutes(app);
 
     httpServer.listen(SERVER_PORT, () => {
