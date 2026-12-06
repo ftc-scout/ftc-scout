@@ -46,6 +46,7 @@ export async function startServer(runSchemaSync: boolean, runApiSync: boolean) {
             // origin: "*",
             origin: true,
             credentials: false,
+            maxAge: 86400,
         })
     );
     if (COMPRESSION) {
