@@ -6,7 +6,7 @@ import { SnakeNamingStrategy } from "typeorm-naming-strategies";
 export const DATA_SOURCE = new DataSource({
     type: "postgres",
     url: DATABASE_URL,
-    synchronize: false,
+    synchronize: false, // schema sync runs manually in index.ts so quickstats views can be dropped first
     logging: LOGGING,
     entities: ENTITIES,
     namingStrategy: new SnakeNamingStrategy(),
