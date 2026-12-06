@@ -21,11 +21,16 @@ import { useServer } from "graphql-ws/lib/use/ws";
 import { ApolloServerPluginDrainHttpServer } from "@apollo/server/plugin/drainHttpServer";
 import { setupSiteMap } from "./sitemap/setupSitemap";
 import { InMemoryLRUCache } from "@apollo/utils.keyvaluecache";
+import {
+    rebuildQuickStatsMaterializedViews,
+    refreshQuickStatsMaterializedViews,
+} from "./db/quickstats-materialized-view";
 import { responseCachePlugin } from "./graphql/plugins/response-cache-plugin";
 
 async function main() {
     await DATA_SOURCE.initialize();
     initDynamicEntities();
+    await rebuildQuickStatsMaterializedViews();
 
     let app = express();
 
@@ -97,8 +102,10 @@ async function main() {
     });
 
     if (SYNC_API) {
-        await fetchPriorSeasons();
-        await watchApi();
+        fetchPriorSeasons().then(async () => {
+            await refreshQuickStatsMaterializedViews(true);
+            await watchApi();
+        });
     }
 }
 

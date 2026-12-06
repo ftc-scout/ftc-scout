@@ -25,6 +25,7 @@ import {
 import { exit } from "process";
 import { IS_DEV } from "../../constants";
 import { newMatchesKey, pubsub } from "../../graphql/resolvers/pubsub";
+import { refreshQuickStatsMaterializedView } from "../quickstats-materialized-view";
 
 const IGNORED_MATCHES = [
     //cSpell:disable
@@ -128,6 +129,9 @@ export async function loadAllMatches(season: Season, loadType: LoadType) {
             }
         }
     }
+
+    console.log("Recomputing Materialized Views...");
+    await refreshQuickStatsMaterializedView(season, false);
 
     await DataHasBeenLoaded.create({
         season,
