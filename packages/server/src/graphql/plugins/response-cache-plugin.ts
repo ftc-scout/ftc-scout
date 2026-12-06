@@ -11,14 +11,14 @@ interface CacheControlHint {
 // Operations that should be cached with their TTL in seconds, lowercase keys for case-insensitive matching
 const CACHE_CONFIG: Record<string, CacheControlHint> = {
     homepage: { maxAge: 120, scope: "PUBLIC" }, // 1 minute
-    teprecords: { maxAge: 120, scope: "PUBLIC" }, // 2 minutes
-    matchrecords: { maxAge: 120, scope: "PUBLIC" },
+    teprecords: { maxAge: 600, scope: "PUBLIC" }, // 10 minutes
+    matchrecords: { maxAge: 600, scope: "PUBLIC" },
     eventbycode: { maxAge: 300, scope: "PUBLIC" }, // 5 minutes
-    eventssearch: { maxAge: 300, scope: "PUBLIC" },
+    eventssearch: { maxAge: 3600, scope: "PUBLIC" },
     activeteamscount: { maxAge: 600, scope: "PUBLIC" }, // 10 minutes
-    teamsregionsearch: { maxAge: 300, scope: "PUBLIC" },
-    combinedsearch: { maxAge: 300, scope: "PUBLIC" },
-    teamssearch: { maxAge: 300, scope: "PUBLIC" },
+    teamsregionsearch: { maxAge: 3600, scope: "PUBLIC" }, // 1 hour
+    combinedsearch: { maxAge: 3600, scope: "PUBLIC" },
+    teamssearch: { maxAge: 3600, scope: "PUBLIC" },
 };
 
 function generateCacheKey(
