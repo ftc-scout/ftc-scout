@@ -64,7 +64,6 @@ export async function startServer(runSchemaSync: boolean, runApiSync: boolean) {
 
     const serverCache = new InMemoryLRUCache({
         maxSize: Math.pow(2, 20) * 20,
-        ttl: 120,
     });
     const responseCache = new InMemoryLRUCache<any>({
         maxSize: Math.pow(2, 20) * 100,
@@ -75,7 +74,7 @@ export async function startServer(runSchemaSync: boolean, runApiSync: boolean) {
         schema: GQL_SCHEMA,
         cache: serverCache,
         persistedQueries: {
-            ttl: 120, // 2 minutes
+            ttl: null,
             cache: serverCache,
         },
         plugins: [
