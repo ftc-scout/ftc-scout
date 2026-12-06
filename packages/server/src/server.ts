@@ -11,6 +11,7 @@ import { expressMiddleware } from "@apollo/server/express4";
 import { GQL_SCHEMA } from "./graphql/schema";
 import { fetchPriorSeasons, watchApi } from "./ftc-api/watch";
 import { setupBannerRoutes } from "./banner";
+import { cacheSuccessfulResponses } from "./cache-headers";
 import { handleAnalytics } from "./analytics";
 import { setupRest } from "./rest/setupRest";
 import { createServer } from "http";
@@ -101,6 +102,7 @@ export async function startServer(runSchemaSync: boolean, runApiSync: boolean) {
 
     app.post("/analytics", text(), handleAnalytics);
 
+    app.use("/rest/v1", cacheSuccessfulResponses(60));
     setupRest(app);
     setupSiteMap(app);
 
