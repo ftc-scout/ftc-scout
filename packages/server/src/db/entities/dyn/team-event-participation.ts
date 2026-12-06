@@ -77,6 +77,7 @@ function makeTep(descriptor: Descriptor): EntitySchema<TeamEventParticipation> {
             dev: { schema: agg },
             opr: { schema: agg },
         },
+        indices: [{ name: `idx_tep_${descriptor.season}_team_number`, columns: ["teamNumber"] }],
         checks: [
             { expression: "rp <> 'NaN'" },
             { expression: "tb1 <> 'NaN'" },
