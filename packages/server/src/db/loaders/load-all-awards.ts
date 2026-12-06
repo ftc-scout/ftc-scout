@@ -5,6 +5,11 @@ import { DATA_SOURCE } from "../data-source";
 import { getEventAwards } from "../../ftc-api/get-event-awards";
 import { Award } from "../entities/Award";
 import { LoadType } from "../../ftc-api/watch";
+import {
+    eventCacheTag,
+    invalidateResponseCache,
+    teamCacheTag,
+} from "../../graphql/plugins/response-cache-plugin";
 
 export async function loadAllAwards(season: Season, loadType: LoadType) {
     console.info(`Loading awards for season ${season}. (${loadType})`);
@@ -26,6 +31,14 @@ export async function loadAllAwards(season: Season, loadType: LoadType) {
             .map((a) => Award.fromApi(season, a))
             .filter(notEmpty);
         await Award.save(dbAwards, { chunk: 100 });
+
+        let changed = dbAwards.filter((a) => "updatedAt" in a);
+        invalidateResponseCache([
+            ...new Set([
+                ...changed.map((a) => eventCacheTag(season, a.eventCode)),
+                ...changed.map((a) => teamCacheTag(a.teamNumber)),
+            ]),
+        ]);
 
         console.info(`Loaded ${Math.min(i + chunkSize, events.length) + 1}/${events.length}.`);
     }
