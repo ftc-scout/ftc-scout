@@ -54,7 +54,9 @@
         margin-top: var(--navbar-size);
         margin-left: var(--sidebar-size);
         padding: var(--md-pad);
-        padding-bottom: 80px;
+        padding-left: calc(var(--md-pad) + var(--safe-left));
+        padding-right: calc(var(--md-pad) + var(--safe-right));
+        padding-bottom: calc(80px + var(--safe-bottom));
 
         overflow: auto;
         max-height: calc(100vh - var(--navbar-size));
@@ -71,8 +73,8 @@
 
     @media (max-width: 550px) {
         #content {
-            padding-left: 0;
-            padding-right: 0;
+            padding-left: var(--safe-left);
+            padding-right: var(--safe-right);
             scrollbar-gutter: initial;
         }
     }

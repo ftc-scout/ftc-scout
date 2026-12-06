@@ -34,7 +34,9 @@
         z-index: 50;
 
         padding: var(--md-pad);
-        padding-bottom: calc(var(--md-pad) + env(safe-area-inset-bottom, 0px));
+        padding-bottom: calc(var(--md-pad) + var(--safe-bottom));
+        padding-left: max(var(--md-pad), var(--safe-left));
+        padding-right: max(var(--md-pad), var(--safe-right));
 
         background: var(--theme-color);
         color: var(--theme-text-color);

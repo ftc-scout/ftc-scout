@@ -56,7 +56,7 @@
         text-decoration: none;
 
         position: fixed;
-        bottom: 0;
+        bottom: var(--safe-bottom);
         margin: var(--md-gap);
         --team-bar-width: 350px;
         --team-bar-ss: var(--sidebar-size);
