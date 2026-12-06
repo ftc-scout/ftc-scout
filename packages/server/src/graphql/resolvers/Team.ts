@@ -141,10 +141,10 @@ export async function getQuickStats(number: number, season: Season, region: Regi
     let ranks = DATA_SOURCE.createQueryBuilder()
         .from("max", "max")
         .select("*")
-        .addSelect("rank() over (order by tot DESC)", "tot_rank")
-        .addSelect("rank() over (order by auto DESC)", "auto_rank")
-        .addSelect("rank() over (order by dc DESC)", "dc_rank")
-        .addSelect("rank() over (order by eg DESC)", "eg_rank");
+        .addSelect("rank() over (order by tot DESC NULLS LAST)", "tot_rank")
+        .addSelect("rank() over (order by auto DESC NULLS LAST)", "auto_rank")
+        .addSelect("rank() over (order by dc DESC NULLS LAST)", "dc_rank")
+        .addSelect("rank() over (order by eg DESC NULLS LAST)", "eg_rank");
 
     let res = await DATA_SOURCE.createQueryBuilder()
         .addCommonTableExpression(max, "max")

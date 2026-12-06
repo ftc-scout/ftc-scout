@@ -65,10 +65,10 @@ export async function rebuildQuickStatsMaterializedViews() {
                 auto,
                 dc,
                 eg,
-                rank() OVER (ORDER BY tot DESC) AS tot_rank,
-                rank() OVER (ORDER BY auto DESC) AS auto_rank,
-                rank() OVER (ORDER BY dc DESC) AS dc_rank,
-                rank() OVER (ORDER BY eg DESC) AS eg_rank,
+                rank() OVER (ORDER BY tot DESC NULLS LAST) AS tot_rank,
+                rank() OVER (ORDER BY auto DESC NULLS LAST) AS auto_rank,
+                rank() OVER (ORDER BY dc DESC NULLS LAST) AS dc_rank,
+                rank() OVER (ORDER BY eg DESC NULLS LAST) AS eg_rank,
                 count(*) OVER () AS team_count
             FROM maxes
         `);
