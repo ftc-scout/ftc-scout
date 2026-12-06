@@ -1,22 +1,15 @@
 import type { ApolloServerPlugin, GraphQLRequestContext } from "@apollo/server";
 import { HeaderMap } from "@apollo/server";
 import crypto from "crypto";
-import { publishToAllWorkers, pubsub } from "../resolvers/pubsub";
 import { TaggedResponseCache } from "./tagged-cache";
+import { onCacheInvalidation } from "./invalidate";
+import { collectCacheTags } from "./tags";
 
 interface CacheControlHint {
     maxAge?: number;
     edgeMaxAge?: number;
     scope?: "PUBLIC" | "PRIVATE";
     tagged?: boolean;
-}
-
-export function teamCacheTag(number: number): string {
-    return `team:${number}`;
-}
-
-export function eventCacheTag(season: number, code: string): string {
-    return `event:${season}:${code.toLowerCase()}`;
 }
 
 // Operations that should be cached with their TTL in seconds, lowercase keys for case-insensitive matching
@@ -35,26 +28,6 @@ const CACHE_CONFIG: Record<string, CacheControlHint> = {
 };
 
 const MAX_TAGS_PER_RESPONSE = 2000;
-const CACHE_INVALIDATION_KEY = "RESPONSE_CACHE_INVALIDATE";
-
-export function invalidateResponseCache(tags: string[]) {
-    if (tags.length) publishToAllWorkers(CACHE_INVALIDATION_KEY, { tags });
-}
-
-export function collectCacheTags(typeName: string, source: any, tags: Set<string>) {
-    if (!source || typeof source != "object") return;
-
-    if (typeof source.teamNumber == "number") tags.add(teamCacheTag(source.teamNumber));
-    if (typeName == "Team" && typeof source.number == "number") {
-        tags.add(teamCacheTag(source.number));
-    }
-
-    let season = source.season ?? source.eventSeason;
-    let code = source.eventCode ?? (typeName == "Event" ? source.code : undefined);
-    if (typeof season == "number" && typeof code == "string") {
-        tags.add(eventCacheTag(season, code));
-    }
-}
 
 function generateCacheKey(
     operationName: string,
@@ -69,9 +42,7 @@ function generateCacheKey(
 }
 
 export function responseCachePlugin(cache: TaggedResponseCache): ApolloServerPlugin {
-    pubsub.subscribe(CACHE_INVALIDATION_KEY, ({ tags }: { tags: string[] }) =>
-        cache.invalidate(tags)
-    );
+    onCacheInvalidation((tags) => cache.invalidate(tags));
 
     console.log(
         "[RESPONSE CACHE PLUGIN] Initialized with cache config:",

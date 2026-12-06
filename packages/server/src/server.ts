@@ -20,8 +20,8 @@ import { useServer } from "graphql-ws/lib/use/ws";
 import { ApolloServerPluginDrainHttpServer } from "@apollo/server/plugin/drainHttpServer";
 import { setupSiteMap } from "./sitemap/setupSitemap";
 import { InMemoryLRUCache } from "@apollo/utils.keyvaluecache";
-import { responseCachePlugin } from "./graphql/plugins/response-cache-plugin";
-import { TaggedResponseCache } from "./graphql/plugins/tagged-cache";
+import { responseCachePlugin } from "./caches/response-cache-plugin";
+import { TaggedResponseCache } from "./caches/tagged-cache";
 import {
     dropQuickStatsMaterializedViews,
     rebuildQuickStatsMaterializedViews,
