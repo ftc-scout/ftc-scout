@@ -15,3 +15,4 @@ export const DB_TIMEOUT = +(process.env.DB_TIMEOUT ?? 30_000);
 export const DB_POOL_SIZE = +(process.env.DB_POOL_SIZE ?? 10);
 export const COMPRESSION = process.env.COMPRESSION !== "0";
 export const WEB_WORKERS = Math.max(1, Math.floor(+(process.env.WEB_WORKERS ?? 1)) || 1);
+export const CACHE_MAX_TTL = +(process.env.CACHE_MAX_TTL ?? 3600);

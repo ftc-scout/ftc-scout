@@ -2,6 +2,7 @@ import { AwardFtcApi, Season, notEmpty } from "@ftc-scout/common";
 import { DataHasBeenLoaded } from "../entities/DataHasBeenLoaded";
 import { Event } from "../entities/Event";
 import { DATA_SOURCE } from "../data-source";
+import { invalidate, tag, wasWritten } from "../../cache";
 import { getEventAwards } from "../../ftc-api/get-event-awards";
 import { Award } from "../entities/Award";
 import { LoadType } from "../../ftc-api/watch";
@@ -26,6 +27,13 @@ export async function loadAllAwards(season: Season, loadType: LoadType) {
             .map((a) => Award.fromApi(season, a))
             .filter(notEmpty);
         await Award.save(dbAwards, { chunk: 100 });
+        invalidate([
+            ...new Set(
+                dbAwards
+                    .filter(wasWritten)
+                    .flatMap((a) => [tag.event(season, a.eventCode), tag.team(a.teamNumber)])
+            ),
+        ]);
 
         console.info(`Loaded ${Math.min(i + chunkSize, events.length) + 1}/${events.length}.`);
     }

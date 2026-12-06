@@ -2,6 +2,7 @@ process.setMaxListeners(0);
 import "dotenv/config";
 import cluster from "cluster";
 import { SYNC_API, SYNC_DB, WEB_WORKERS } from "./constants";
+import { receiveInvalidations, relayInvalidations } from "./cache";
 
 function forkAndWait(role: string) {
     return new Promise<number>((resolve) => {
@@ -33,6 +34,8 @@ async function runPrimary() {
         });
     };
 
+    relayInvalidations();
+
     for (let i = 0; i < WEB_WORKERS; i++) {
         fork(i == 0 ? "sync" : "web");
     }
@@ -63,6 +66,7 @@ async function runWorker() {
         await runSchemaSyncOnly();
         process.exit(0);
     }
+    receiveInvalidations();
     await startServer(false, SYNC_API && role == "sync");
 }
 

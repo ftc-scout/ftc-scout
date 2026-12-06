@@ -1,144 +1,90 @@
-import type { ApolloServerPlugin, GraphQLRequestContext } from "@apollo/server";
+// Caches query responses until the data they were made from changes (see cache.ts). The tags of a
+// response are collected while its fields resolve (cache-rules.ts).
+
+import type { ApolloServerPlugin } from "@apollo/server";
 import type { KeyValueCache } from "@apollo/utils.keyvaluecache";
 import { HeaderMap } from "@apollo/server";
 import crypto from "crypto";
+import { Stamp, invalidationCount, isCurrent, stamp } from "../../cache";
+import { CACHE_MAX_TTL } from "../../constants";
+import { Deps, FIELD_RULES, OBJECT_RULES, QUERY_RULES } from "./cache-rules";
 
-interface CacheControlHint {
-    maxAge?: number;
-    scope?: "PUBLIC" | "PRIVATE";
-}
-
-// Operations that should be cached with their TTL in seconds, lowercase keys for case-insensitive matching
-const CACHE_CONFIG: Record<string, CacheControlHint> = {
-    homepage: { maxAge: 120, scope: "PUBLIC" }, // 1 minute
-    teprecords: { maxAge: 120, scope: "PUBLIC" }, // 2 minutes
-    matchrecords: { maxAge: 120, scope: "PUBLIC" },
-    eventbycode: { maxAge: 300, scope: "PUBLIC" }, // 5 minutes
-    eventssearch: { maxAge: 300, scope: "PUBLIC" },
-    activeteamscount: { maxAge: 600, scope: "PUBLIC" }, // 10 minutes
-    teamsregionsearch: { maxAge: 300, scope: "PUBLIC" },
-    combinedsearch: { maxAge: 300, scope: "PUBLIC" },
-    teamssearch: { maxAge: 300, scope: "PUBLIC" },
-};
-
-function generateCacheKey(
-    operationName: string,
-    query: string,
-    variables: Record<string, any>
-): string {
-    const hash = crypto.createHash("sha256");
-    hash.update(operationName);
-    hash.update(query);
-    hash.update(JSON.stringify(variables));
-    return `gql:${operationName}:${hash.digest("hex")}`;
+interface Entry {
+    body: any;
+    stamp: Stamp;
 }
 
 export function responseCachePlugin(cache: KeyValueCache): ApolloServerPlugin {
-    console.log(
-        "[RESPONSE CACHE PLUGIN] Initialized with cache config:",
-        Object.keys(CACHE_CONFIG)
-    );
-
     return {
         async requestDidStart() {
-            let cacheKey: string | null = null;
-            let operationName: string | null = null;
-            let shouldCache = false;
-            let ttl = 0;
-            let cachedResponse: any = null;
+            // Before anything is read: if data changes while this request runs, don't store it.
+            let invalidationsAtStart = invalidationCount();
+            let key: string | null = null;
+            let hit: Entry | null = null;
+            let tags = new Set<string>();
+            let until = Infinity;
+            let cacheable = true;
+
+            let add = (deps: Deps) => {
+                let list = Array.isArray(deps) ? deps : deps.tags;
+                list.forEach((t) => tags.add(t));
+                if (!Array.isArray(deps) && deps.until) until = Math.min(until, deps.until);
+            };
 
             return {
-                async didResolveOperation(requestContext: GraphQLRequestContext<any>) {
-                    operationName = requestContext.operationName || null;
-
-                    if (!operationName) {
-                        return;
-                    }
-
-                    // Check cache config using lowercase for case-insensitive matching
-                    const config = CACHE_CONFIG[operationName.toLowerCase()];
-                    if (!config) {
-                        return;
-                    }
-
-                    ttl = config.maxAge || 0;
-                    shouldCache = ttl > 0;
-
-                    if (!shouldCache) {
-                        return;
-                    }
-
-                    cacheKey = generateCacheKey(
-                        operationName,
-                        requestContext.request.query || "",
-                        requestContext.request.variables || {}
-                    );
-
-                    // Try to get cached response
-                    try {
-                        const cached = await cache.get(cacheKey);
-                        if (cached) {
-                            cachedResponse = JSON.parse(cached);
-                        }
-                    } catch (error) {
-                        console.error(`[CACHE ERROR] ${operationName}:`, error);
-                    }
+                async didResolveOperation(ctx) {
+                    if (ctx.operation?.operation != "query") return;
+                    let hash = crypto.createHash("sha256");
+                    hash.update(ctx.queryHash ?? "");
+                    hash.update(JSON.stringify(ctx.request.variables ?? {}));
+                    key = `gql:${hash.digest("hex")}`;
+                    let stored = await cache.get(key);
+                    let entry: Entry | null = stored ? JSON.parse(stored) : null;
+                    if (entry && isCurrent(entry.stamp)) hit = entry;
                 },
 
                 async responseForOperation() {
-                    if (cachedResponse) {
-                        const headers = new HeaderMap();
-                        headers.set("cache-control", `public, max-age=${ttl}`);
-                        headers.set("x-cache", "HIT");
-
-                        return {
-                            body: {
-                                kind: "single" as const,
-                                singleResult: cachedResponse,
-                            },
-                            http: {
-                                headers,
-                            },
-                        };
-                    }
-                    return null;
+                    if (!hit) return null;
+                    let headers = new HeaderMap([["x-cache", "HIT"]]);
+                    return { body: { kind: "single", singleResult: hit.body }, http: { headers } };
                 },
 
-                async willSendResponse(requestContext: GraphQLRequestContext<any>) {
-                    if (!shouldCache || !cacheKey || !operationName || cachedResponse) {
-                        return;
-                    }
-
-                    // Don't cache errors
-                    if (
-                        requestContext.response?.body?.kind === "single" &&
-                        requestContext.response.body.singleResult.errors
-                    ) {
-                        return;
-                    }
-
-                    // Cache the successful response
-                    try {
-                        const responseBody =
-                            requestContext.response?.body?.kind === "single"
-                                ? requestContext.response.body.singleResult
-                                : null;
-
-                        if (responseBody) {
-                            await cache.set(cacheKey, JSON.stringify(responseBody), { ttl });
-
-                            // Add cache headers
-                            if (requestContext.response.http?.headers) {
-                                requestContext.response.http.headers.set(
-                                    "cache-control",
-                                    `public, max-age=${ttl}`
-                                );
-                                requestContext.response.http.headers.set("x-cache", "MISS");
+                async executionDidStart() {
+                    if (!key) return;
+                    return {
+                        willResolveField({ source, args, info }) {
+                            if (!cacheable) return;
+                            let type = info.parentType.name;
+                            try {
+                                if (type == "Query") {
+                                    let rule = QUERY_RULES[info.fieldName];
+                                    if (rule) add(rule(args));
+                                    else cacheable = false;
+                                    return;
+                                }
+                                let objectRule = OBJECT_RULES[type];
+                                if (objectRule) add(objectRule(source));
+                                let fieldRule = FIELD_RULES[`${type}.${info.fieldName}`];
+                                if (fieldRule) add(fieldRule(source, args));
+                            } catch (e) {
+                                console.error(`[cache] Rule for ${type}.${info.fieldName}:`, e);
+                                cacheable = false;
                             }
-                        }
-                    } catch (error) {
-                        console.error(`[CACHE SET ERROR] ${operationName}:`, error);
-                    }
+                        },
+                    };
+                },
+
+                async willSendResponse(ctx) {
+                    if (!key || hit || !cacheable) return;
+                    let body = ctx.response.body;
+                    if (body.kind != "single" || body.singleResult.errors) return;
+                    if (invalidationCount() != invalidationsAtStart) return;
+
+                    let ttl = Math.min(CACHE_MAX_TTL, Math.floor((until - Date.now()) / 1000));
+                    if (ttl <= 0) return;
+                    let entry: Entry = { body: body.singleResult, stamp: stamp(tags) };
+                    await cache.set(key, JSON.stringify(entry), { ttl });
+                    ctx.response.http.headers.set("x-cache", "MISS");
                 },
             };
         },

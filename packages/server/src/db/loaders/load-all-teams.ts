@@ -3,6 +3,7 @@ import { getTeams } from "../../ftc-api/get-teams";
 import { Team } from "../entities/Team";
 import { DATA_SOURCE } from "../data-source";
 import { DataHasBeenLoaded } from "../entities/DataHasBeenLoaded";
+import { invalidate, tag, wasWritten } from "../../cache";
 
 export async function loadAllTeams(season: Season) {
     console.info(`Loading teams for season ${season}.`);
@@ -39,6 +40,13 @@ export async function loadAllTeams(season: Season) {
         }
         await em.save(DataHasBeenLoaded.create({ season, teams: true }));
     });
+
+    if (season != CURRENT_SEASON) {
+        invalidate("all"); // Past seasons are only loaded once.
+    } else {
+        let changed = dbTeams.filter(wasWritten).map((t) => tag.team(t.number));
+        if (changed.length) invalidate([tag.allTeams, ...changed]);
+    }
 
     console.info(`Finished loading teams.`);
 }

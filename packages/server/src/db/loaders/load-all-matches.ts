@@ -26,6 +26,7 @@ import { exit } from "process";
 import { IS_DEV } from "../../constants";
 import { newMatchesKey, pubsub } from "../../graphql/resolvers/pubsub";
 import { refreshQuickStatsMaterializedView } from "../quickstats-materialized-view";
+import { invalidate, tag, wasWritten } from "../../cache";
 
 const IGNORED_MATCHES = [
     //cSpell:disable
@@ -107,17 +108,29 @@ export async function loadAllMatches(season: Season, loadType: LoadType) {
                 await em.getRepository(TepSchemas[season]).save(allDbTeps, { chunk: 100 });
             });
 
-            let updatedScores = allDbScores.filter((m) => "updatedAt" in m);
-            let updatedTmps = allDbTmps.filter((tmp) => "updatedAt" in tmp);
+            let updatedScores = allDbScores.filter(wasWritten);
+            let updatedTmps = allDbTmps.filter(wasWritten);
             let updatedMatches = allDbMatches.filter((m) => {
                 return (
-                    "updatedAt" in (m as any) ||
+                    wasWritten(m) ||
                     updatedScores.some((s) => m.eventCode == s.eventCode && m.id == s.matchId) ||
                     updatedTmps.some((tmp) => m.eventCode == tmp.eventCode && m.id == tmp.matchId)
                 );
             });
 
             publishMatchUpdates(updatedMatches);
+
+            let changedTeams = [
+                ...updatedMatches.flatMap((m) => m.teams.map((t) => t.teamNumber)),
+                ...allDbTeps.filter(wasWritten).map((t) => t.teamNumber!),
+            ];
+            if (changedTeams.length) {
+                invalidate([
+                    tag.event(season, event.code),
+                    tag.seasonStats(season),
+                    ...new Set(changedTeams.map(tag.team)),
+                ]);
+            }
 
             console.info(`Loaded ${i + 1}/${events.length}.`);
         } catch (e) {
@@ -137,6 +150,7 @@ export async function loadAllMatches(season: Season, loadType: LoadType) {
 
     try {
         await refreshQuickStatsMaterializedView(season);
+        invalidate([tag.seasonStats(season)]);
     } catch (e) {
         console.error(`Failed to refresh quickstats view for ${season}.`);
         console.error(e);
