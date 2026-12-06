@@ -33,6 +33,8 @@
         remote: boolean;
     };
     export let focusedTeam: number | null = null;
+    export let showNonPenaltyScores = false;
+    export let showHeartLegend = true;
 
     $: timeZone = event.timezone;
     $: remote = event.remote;
@@ -52,6 +54,14 @@
     $: anyDq = matches.some((m) => m.teams.some((t) => t.dq));
 
     $: teamCount = new Set(matches.flatMap((m) => m.teams.map((t) => t.teamNumber))).size;
+    function allianceCountFromTeams(teamCount: number): number {
+        if (teamCount <= 0) return 0;
+        if (teamCount <= 10) return 2;
+        if (teamCount <= 20) return 4;
+        if (teamCount <= 40) return 6;
+        return 8;
+    }
+    $: allianceCount = allianceCountFromTeams(teamCount);
 
     let modalShown = false;
     let modalMatch: FullMatchFragment | null;
@@ -117,7 +127,8 @@
                         {timeZone}
                         {focusedTeam}
                         zebraStripe={i % 2 == 1}
-                        {teamCount}
+                        {allianceCount}
+                        {showNonPenaltyScores}
                     />
                 {/each}
                 {#if finals.length}
@@ -131,6 +142,7 @@
                         {timeZone}
                         {focusedTeam}
                         zebraStripe={i % 2 == 1}
+                        {showNonPenaltyScores}
                     />
                 {/each}
                 {#if semis.length}
@@ -144,6 +156,7 @@
                         {timeZone}
                         {focusedTeam}
                         zebraStripe={i % 2 == 1}
+                        {showNonPenaltyScores}
                     />
                 {/each}
                 {#if quals.length && (finals.length || semis.length || doubleElim.length)}
@@ -157,6 +170,7 @@
                         {timeZone}
                         {focusedTeam}
                         zebraStripe={i % 2 == 1}
+                        {showNonPenaltyScores}
                     />
                 {/each}
             {/if}
@@ -187,7 +201,7 @@
     </div>
 {/if}
 
-{#if doubleElim.length > 0}
+{#if showHeartLegend && doubleElim.length > 0}
     <div style:margin-top="var(--md-gap)" style="display: flex; gap: var(--vl-gap)">
         <div><Fa icon={faHeart} style="color: var(--red-team-color)" /> Elimination Remaining</div>
         <div>

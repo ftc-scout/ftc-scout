@@ -1,4 +1,4 @@
-import { GraphQLFieldConfig, GraphQLObjectType } from "graphql";
+import { GraphQLFieldConfig, GraphQLInt, GraphQLObjectType } from "graphql";
 import { dataLoaderResolverList, dataLoaderResolverSingle } from "../utils";
 import {
     ALL_SEASONS,
@@ -15,6 +15,7 @@ import {
     listTy,
     nn,
     nullTy,
+    CURRENT_SEASON,
 } from "@ftc-scout/common";
 import { Team } from "../../db/entities/Team";
 import { In } from "typeorm";
@@ -29,6 +30,7 @@ import { TeamEventParticipationGQL } from "./TeamEventParticipation";
 import { RegionOptionGQL } from "./enums";
 import { DATA_SOURCE } from "../../db/data-source";
 import { Event } from "../../db/entities/Event";
+import { getQuickStatsViewName, quickStatsViewExists } from "../../db/quickstats-materialized-view";
 
 const QuickStatGQL = new GraphQLObjectType({
     name: "QuickStat",
@@ -83,6 +85,28 @@ async function getQuickStatCount(season: Season, region: RegionOption | null) {
 }
 
 export async function getQuickStats(number: number, season: Season, region: RegionOption | null) {
+    let specialRegion = !!region && region != RegionOption.All;
+
+    if (!specialRegion && (await quickStatsViewExists(season))) {
+        let row = await DATA_SOURCE.createQueryBuilder()
+            .from(getQuickStatsViewName(season), "qs")
+            .select("*")
+            .where("team_number = :number", { number })
+            .getRawOne();
+
+        if (!row) return null;
+
+        return {
+            season,
+            number,
+            tot: { value: row.tot, rank: +row.tot_rank },
+            auto: { value: row.auto, rank: +row.auto_rank },
+            dc: { value: row.dc, rank: +row.dc_rank },
+            eg: { value: row.eg, rank: +row.eg_rank },
+            count: +row.team_count,
+        };
+    }
+
     let total = DESCRIPTORS[season].pensSubtract ? "total_points" : "total_points_np";
     let max = DATA_SOURCE.createQueryBuilder(`tep_${season}`, "t")
         .leftJoin("event", "e", "e.season = t.season AND e.code = t.event_code")
@@ -97,6 +121,8 @@ export async function getQuickStats(number: number, season: Season, region: Regi
         egColumn = "opr_dc_park_points";
     } else if (season == Season.Decode) {
         egColumn = "opr_dc_base_points";
+    } else if (season == Season.BioBuzz) {
+        egColumn = "opr_dc_park_points";
     }
     max = max.addSelect(`max(${egColumn})`, "eg");
 
@@ -106,19 +132,19 @@ export async function getQuickStats(number: number, season: Season, region: Regi
         .andWhere("NOT e.modified_rules")
         .groupBy("team_number");
 
-    if (region && region != RegionOption.All) {
+    if (specialRegion) {
         max.andWhere("region_code IN (:...regions)", {
-            regions: getRegionCodes(region),
+            regions: getRegionCodes(region!),
         });
     }
 
     let ranks = DATA_SOURCE.createQueryBuilder()
         .from("max", "max")
         .select("*")
-        .addSelect("rank() over (order by tot DESC)", "tot_rank")
-        .addSelect("rank() over (order by auto DESC)", "auto_rank")
-        .addSelect("rank() over (order by dc DESC)", "dc_rank")
-        .addSelect("rank() over (order by eg DESC)", "eg_rank");
+        .addSelect("rank() over (order by tot DESC NULLS LAST)", "tot_rank")
+        .addSelect("rank() over (order by auto DESC NULLS LAST)", "auto_rank")
+        .addSelect("rank() over (order by dc DESC NULLS LAST)", "dc_rank")
+        .addSelect("rank() over (order by eg DESC NULLS LAST)", "eg_rank");
 
     let res = await DATA_SOURCE.createQueryBuilder()
         .addCommonTableExpression(max, "max")
@@ -153,10 +179,20 @@ export const TeamGQL: GraphQLObjectType = new GraphQLObjectType({
             resolve: (t) => ({ city: t.city, state: t.state, country: t.country }),
         },
         rookieYear: IntTy,
+        activeSeasons: {
+            type: list(GraphQLInt),
+            resolve: async (t) => {
+                let seasons = await DATA_SOURCE.getRepository(TeamMatchParticipation)
+                    .createQueryBuilder("tmp")
+                    .select("DISTINCT season")
+                    .where("team_number = :number", { number: t.number })
+                    .getRawMany();
+                return seasons.map((s) => s.season).concat(CURRENT_SEASON);
+            },
+        },
         website: nullTy(StrTy),
         createdAt: DateTimeTy,
         updatedAt: DateTimeTy,
-
         awards: {
             type: list(nn(AwardGQL)),
             args: { season: nullTy(IntTy) },

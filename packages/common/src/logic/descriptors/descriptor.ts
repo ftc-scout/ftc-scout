@@ -13,8 +13,14 @@ import {
 import { titleCase } from "../../utils/string";
 
 type RankingsMethod = {
-    rp: "TotalPoints" | "Record" | "DecodeRP";
-    tb: "AutoEndgameTot" | "AutoAscentAvg" | "AutoEndgameAvg" | "LosingScore" | "AvgNpBase";
+    rp: "TotalPoints" | "Record" | "DecodeRP" | "BioBuzzRP";
+    tb:
+        | "AutoEndgameTot"
+        | "AutoAscentAvg"
+        | "AutoEndgameAvg"
+        | "LosingScore"
+        | "AvgNpBase"
+        | "AvgNpTips";
 };
 
 export type Tree<T, F = never> = {
@@ -54,6 +60,8 @@ export class Descriptor {
     pensSubtract: boolean;
     rankings: RankingsMethod;
 
+    rankingPoints?: RankingPointType[];
+
     firstDate: Date;
     lastDate: Date;
     kickoff: Date;
@@ -77,6 +85,7 @@ export class Descriptor {
         hasEndgame: boolean;
         pensSubtract: boolean;
         rankings: RankingsMethod;
+        rankingPoints?: RankingPointType[];
         firstDate: Date;
         lastDate: Date;
         kickoff: Date;
@@ -88,6 +97,9 @@ export class Descriptor {
         this.hasEndgame = opts.hasEndgame;
         this.pensSubtract = opts.pensSubtract;
         this.rankings = opts.rankings;
+        if (!!opts.rankingPoints) {
+            this.rankingPoints = opts.rankingPoints;
+        }
         this.firstDate = opts.firstDate;
         this.lastDate = opts.lastDate;
         this.kickoff = opts.kickoff;
@@ -171,6 +183,11 @@ export type DescriptorDataType = {
         enumName?: string;
     };
     gql: GraphQLOutputType;
+};
+
+export type RankingPointType = {
+    id: string;
+    name: string;
 };
 
 export class MatchScoreComponent {
@@ -268,17 +285,26 @@ export class TepComponent {
             sqlExpr: `${group}${titleCase(this.dbName)}`,
             ty: TEP_GROUP_DATA_TYS[group],
             getNonRankValue: this.tradOnly
-                ? (d: any) =>
-                      this.apiName in d.stats[group]
-                          ? {
-                                ty: TEP_GROUP_DATA_TYS[group],
-                                val: d.stats[group][this.apiName],
-                            }
-                          : null
-                : (d: any) => ({
-                      ty: TEP_GROUP_DATA_TYS[group],
-                      val: d.stats[group][this.apiName],
-                  }),
+                ? (d: any) => {
+                      const groupStats = d.stats?.[group];
+                      if (!groupStats || !(this.apiName in groupStats)) return null;
+                      const val = groupStats[this.apiName];
+                      if (val == null) return null;
+                      return {
+                          ty: TEP_GROUP_DATA_TYS[group],
+                          val,
+                      };
+                  }
+                : (d: any) => {
+                      const groupStats = d.stats?.[group];
+                      if (!groupStats) return null;
+                      const val = groupStats[this.apiName];
+                      if (val == null) return null;
+                      return {
+                          ty: TEP_GROUP_DATA_TYS[group],
+                          val,
+                      };
+                  },
         });
     }
 }

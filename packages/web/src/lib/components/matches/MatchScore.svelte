@@ -24,11 +24,10 @@
 </script>
 
 <script lang="ts">
-    import { Alliance, Season } from "@ftc-scout/common";
+    import { Alliance, DESCRIPTORS, Season } from "@ftc-scout/common";
     import {
         TournamentLevel,
         type FullMatchFragment,
-        type FullMatchScore2025AllianceFragment,
     } from "../../graphql/generated/graphql-operations";
     import { prettyPrintTimeString } from "../../printers/time";
     import { createTippy } from "svelte-tippy";
@@ -41,27 +40,45 @@
 
     export let match: FullMatchFragment;
     export let timeZone: string;
+    export let showNonPenaltyScores = false;
 
     $: winner = computeWinner(match.scores);
 
-    function calculateRP(s: FullMatchFragment["scores"]) {
-        if (s?.season == Season.Decode) {
-            let red = (s as any).red as FullMatchScore2025AllianceFragment;
-            let blue = (s as any).blue as FullMatchScore2025AllianceFragment;
-            return [
-                +red.goalRp + +red.patternRp + +red.movementRp,
-                +blue.goalRp + +blue.patternRp + +blue.movementRp,
-            ];
-        } else {
-            return [0, 0];
+    function calculateRP(s: FullMatchFragment["scores"]): [number, number] {
+        if (s == undefined || !("red" in s)) return [0, 0];
+
+        let rankingPoints = DESCRIPTORS[s.season as Season]?.rankingPoints;
+        if (!rankingPoints || rankingPoints.length == 0) return [0, 0];
+
+        function sumRp(allianceScore: any): number {
+            return rankingPoints!.reduce(
+                (acc, rp) => acc + (rp.id in allianceScore ? +allianceScore[rp.id] : 0),
+                0
+            );
         }
+
+        return [sumRp(s.red), sumRp(s.blue)];
     }
     $: rps = calculateRP(match.scores);
+
+    $: hasRpDots =
+        match.scores != undefined &&
+        "red" in match.scores &&
+        !!DESCRIPTORS[match.season as Season]?.rankingPoints?.length &&
+        match.tournamentLevel == TournamentLevel.Quals;
 
     const tippy = createTippy({ placement: "left", delay: [750, 0], touch: false });
     $: tip = matchTimeTip(match, timeZone, $tippyTheme);
 
     let show: ShowMatchFn = getContext(SHOW_MATCH_SCORE);
+
+    function scoreValue(score: any): number {
+        if (!score || !("totalPoints" in score)) return 0;
+        if (showNonPenaltyScores && "totalPointsNp" in score && score.totalPointsNp != null) {
+            return score.totalPointsNp;
+        }
+        return score.totalPoints;
+    }
 </script>
 
 <td
@@ -83,8 +100,7 @@
             {prettyPrintTimeString(match.scheduledStartTime, timeZone)}
         {:else if "red" in match.scores}
             <div class="left" class:winner={winner == Alliance.Red} class:tie={winner == "Tie"}>
-                <!-- // Help: Season Specific -->
-                {#if match.season == Season.Decode && match.tournamentLevel == TournamentLevel.Quals}
+                {#if hasRpDots}
                     <div class="dots red">
                         {#each new Array(rps[0] + 3 * +(winner == Alliance.Red) + +(winner == "Tie")) as _, i}
                             <div class="dot" style="right: calc({i} * var(--dot-stride))" />
@@ -92,13 +108,13 @@
                     </div>
                 {/if}
 
-                {match.scores.red.totalPoints}
+                {scoreValue(match.scores.red)}
             </div>
             <div class="minus">-</div>
             <div class="right" class:winner={winner == Alliance.Blue} class:tie={winner == "Tie"}>
-                {match.scores.blue.totalPoints}
+                {scoreValue(match.scores.blue)}
 
-                {#if match.season == Season.Decode && match.tournamentLevel == TournamentLevel.Quals}
+                {#if hasRpDots}
                     <div class="dots blue">
                         {#each new Array(rps[1] + 3 * +(winner == Alliance.Blue) + +(winner == "Tie")) as _, i}
                             <div class="dot" style="left: calc({i} * var(--dot-stride))" />
@@ -107,7 +123,7 @@
                 {/if}
             </div>
         {:else}
-            <b>{match.scores.totalPoints}</b>
+            <b>{scoreValue(match.scores)}</b>
         {/if}
     </div>
 </td>
