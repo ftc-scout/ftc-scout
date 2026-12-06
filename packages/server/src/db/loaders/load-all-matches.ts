@@ -24,7 +24,7 @@ import {
 } from "../entities/dyn/team-event-participation";
 import { exit } from "process";
 import { IS_DEV } from "../../constants";
-import { newMatchesKey, pubsub } from "../../graphql/resolvers/pubsub";
+import { newMatchesKey, publishToAllWorkers } from "../../graphql/resolvers/pubsub";
 import { refreshQuickStatsMaterializedView } from "../quickstats-materialized-view";
 
 const IGNORED_MATCHES = [
@@ -195,6 +195,8 @@ function publishMatchUpdates(matches: Match[]) {
 
     for (let eventCode of Object.keys(grouped)) {
         let eMatches = grouped[eventCode];
-        pubsub.publish(newMatchesKey(matches[0].eventSeason, eventCode), { newMatches: eMatches });
+        publishToAllWorkers(newMatchesKey(matches[0].eventSeason, eventCode), {
+            newMatches: eMatches,
+        });
     }
 }
