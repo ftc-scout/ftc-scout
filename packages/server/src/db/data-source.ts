@@ -1,12 +1,12 @@
 import { DataSource } from "typeorm";
-import { DATABASE_URL, DB_POOL_SIZE, DB_TIMEOUT, LOGGING, SYNC_DB } from "../constants";
+import { DATABASE_URL, DB_POOL_SIZE, DB_TIMEOUT, LOGGING } from "../constants";
 import { ENTITIES } from "./entities";
 import { SnakeNamingStrategy } from "typeorm-naming-strategies";
 
 export const DATA_SOURCE = new DataSource({
     type: "postgres",
     url: DATABASE_URL,
-    synchronize: SYNC_DB,
+    synchronize: false,
     logging: LOGGING,
     entities: ENTITIES,
     namingStrategy: new SnakeNamingStrategy(),

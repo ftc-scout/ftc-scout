@@ -130,13 +130,17 @@ export async function loadAllMatches(season: Season, loadType: LoadType) {
         }
     }
 
-    console.log("Recomputing Materialized Views...");
-    await refreshQuickStatsMaterializedView(season, false);
-
     await DataHasBeenLoaded.create({
         season,
         matches: true,
     }).save();
+
+    try {
+        await refreshQuickStatsMaterializedView(season);
+    } catch (e) {
+        console.error(`Failed to refresh quickstats view for ${season}.`);
+        console.error(e);
+    }
 
     console.info(`Finished loading events.`);
 }

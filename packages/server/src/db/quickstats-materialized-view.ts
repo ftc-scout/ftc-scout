@@ -17,21 +17,35 @@ function getTotalColumn(season: Season) {
     return descriptor?.pensSubtract ? "opr_total_points" : "opr_total_points_np";
 }
 
+async function relationExists(name: string) {
+    let rows = await DATA_SOURCE.query(`SELECT to_regclass($1) IS NOT NULL AS exists`, [name]);
+    return rows[0]?.exists === true;
+}
+
+export async function dropQuickStatsMaterializedViews() {
+    for (let descriptor of DESCRIPTORS_LIST) {
+        await DATA_SOURCE.query(
+            `DROP MATERIALIZED VIEW IF EXISTS ${getQuickStatsMvName(descriptor.season)} CASCADE`
+        );
+    }
+}
+
 export async function rebuildQuickStatsMaterializedViews() {
     for (let descriptor of DESCRIPTORS_LIST) {
         let season = descriptor.season;
+        if (!(await relationExists(`tep_${season}`))) continue;
+
         let viewName = getQuickStatsMvName(season);
         let totalColumn = getTotalColumn(season);
         let egColumn = getEgColumn(season);
 
-        await DATA_SOURCE.query(`DROP MATERIALIZED VIEW IF EXISTS ${viewName}`);
+        await DATA_SOURCE.query(`DROP MATERIALIZED VIEW IF EXISTS ${viewName} CASCADE`);
 
         await DATA_SOURCE.query(`
             CREATE MATERIALIZED VIEW ${viewName} AS
             WITH maxes AS (
                 SELECT
                     t.team_number,
-                    max(tm.region_code) AS region_code,
                     max(t.${totalColumn}) AS tot,
                     max(t.opr_auto_points) AS auto,
                     max(t.opr_dc_points) AS dc,
@@ -40,8 +54,6 @@ export async function rebuildQuickStatsMaterializedViews() {
                 JOIN event e
                   ON e.season = t.season
                  AND e.code = t.event_code
-                JOIN team tm
-                  ON tm.number = t.team_number
                 WHERE NOT t.is_remote
                   AND t.has_stats
                   AND NOT e.modified_rules
@@ -49,7 +61,6 @@ export async function rebuildQuickStatsMaterializedViews() {
             )
             SELECT
                 team_number,
-                region_code,
                 tot,
                 auto,
                 dc,
@@ -65,26 +76,12 @@ export async function rebuildQuickStatsMaterializedViews() {
         await DATA_SOURCE.query(
             `CREATE UNIQUE INDEX ${viewName}_team_number_uq ON ${viewName} (team_number)`
         );
-        await DATA_SOURCE.query(
-            `CREATE INDEX ${viewName}_region_code_idx ON ${viewName} (region_code)`
-        );
-        await DATA_SOURCE.query(`CREATE INDEX ${viewName}_tot_rank_idx ON ${viewName} (tot_rank)`);
-        await DATA_SOURCE.query(
-            `CREATE INDEX ${viewName}_auto_rank_idx ON ${viewName} (auto_rank)`
-        );
-        await DATA_SOURCE.query(`CREATE INDEX ${viewName}_dc_rank_idx ON ${viewName} (dc_rank)`);
-        await DATA_SOURCE.query(`CREATE INDEX ${viewName}_eg_rank_idx ON ${viewName} (eg_rank)`);
-    }
-}
-
-export async function refreshQuickStatsMaterializedViews(concurrent = true) {
-    for (let descriptor of DESCRIPTORS_LIST) {
-        await refreshQuickStatsMaterializedView(descriptor.season, concurrent);
     }
 }
 
 export async function refreshQuickStatsMaterializedView(season: Season, concurrent = true) {
     let viewName = getQuickStatsMvName(season);
+    if (!(await relationExists(viewName))) return;
     if (concurrent) {
         await DATA_SOURCE.query(`REFRESH MATERIALIZED VIEW CONCURRENTLY ${viewName}`);
     } else {
