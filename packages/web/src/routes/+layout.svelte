@@ -3,6 +3,7 @@
     import { browser } from "$app/environment";
     import Sidebar from "$lib/components/nav/Sidebar.svelte";
     import OfflineNotice from "$lib/components/nav/OfflineNotice.svelte";
+    import PullToRefresh from "$lib/components/nav/PullToRefresh.svelte";
     import { afterNavigate } from "$app/navigation";
     import { sendAnalyticsRequest } from "./analytics";
 
@@ -43,6 +44,7 @@
 </div>
 
 <OfflineNotice />
+<PullToRefresh />
 
 <style>
     @import "/static/css/global.css";
@@ -59,6 +61,7 @@
         padding-bottom: calc(80px + var(--safe-bottom));
 
         overflow: auto;
+        overscroll-behavior-y: contain;
         max-height: calc(100vh - var(--navbar-size));
         scrollbar-gutter: stable both-edges;
 
