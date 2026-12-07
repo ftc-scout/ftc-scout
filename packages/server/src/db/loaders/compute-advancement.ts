@@ -25,6 +25,7 @@ import { Team } from "../entities/Team";
 import { In } from "typeorm";
 import { exit } from "process";
 import { IS_DEV } from "../../constants";
+import { invalidateEvents } from "../../caches/event";
 import {
     type LeagueSelection,
     countedLeagueMatches,
@@ -978,6 +979,16 @@ export async function computeAdvancementForEvents(season: Season, eventCodes: st
             }
         }
     }
+
+    // Event pages show their advancement and are cached; a division's is computed on its parent.
+    let events = await Event.find({
+        where: { season, code: In(eventCodes) },
+        select: { code: true, divisionCode: true },
+    });
+    invalidateEvents(season, [
+        ...eventCodes,
+        ...events.flatMap((e) => (e.divisionCode ? [e.divisionCode] : [])),
+    ]);
 }
 
 export async function computeAdvancementForEvent(season: Season, eventCode: string) {

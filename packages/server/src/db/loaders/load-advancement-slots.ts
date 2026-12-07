@@ -4,6 +4,7 @@ import { getAdvancementSlots } from "../../ftc-api/get-advancement-slots";
 import { LoadType } from "../../ftc-api/watch";
 import { DataHasBeenLoaded } from "../entities/DataHasBeenLoaded";
 import { QUALIFYING_EVENT_TYPES, computeAdvancementForEvents } from "./compute-advancement";
+import { invalidateEvents } from "../../caches/event";
 
 export async function loadAdvancementSlots(season: Season, loadType: LoadType) {
     if (season < Season.FreightFrenzy) {
@@ -51,6 +52,7 @@ export async function loadAdvancementSlots(season: Season, loadType: LoadType) {
                 }
                 if (dirty) {
                     await ev.save();
+                    invalidateEvents(season, [ev.code]);
                     // Track events with changed advancement info for recomputation
                     if (season >= Season.Decode) {
                         advancementToRecompute.add(ev.code);
