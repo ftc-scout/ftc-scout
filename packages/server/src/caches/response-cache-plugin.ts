@@ -86,7 +86,7 @@ export function responseCachePlugin(cache: TaggedResponseCache): ApolloServerPlu
 
                     cacheKey = generateCacheKey(
                         operationName,
-                        requestContext.request.query || "",
+                        requestContext.source ?? requestContext.request.query ?? "",
                         requestContext.request.variables || {}
                     );
                     startedAt = cache.now();
