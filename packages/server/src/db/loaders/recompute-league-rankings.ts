@@ -23,6 +23,7 @@ import { LeagueRankingSchemas } from "../entities/dyn/league-ranking";
 import { FindOptionsWhere, In, IsNull, Not } from "typeorm";
 import { exit } from "process";
 import { IS_DEV } from "../../constants";
+import { invalidateEvents } from "../../caches/event";
 
 /*This seems to be a mistake in the ftc-events logic, where league meets
  * not in the league were/are being counted towards league rankings, even though they shouldn't be.
@@ -89,6 +90,20 @@ export async function recomputeLeagues(season: Season, leagues: LeagueIdentifier
             }
         }
     }
+
+    // Every event of a league shows its rankings, and their pages are cached.
+    let events = await Event.find({
+        where: leagues.map(({ code, regionCode }) => ({
+            season,
+            leagueCode: code,
+            ...(regionCode != null ? { regionCode } : {}),
+        })),
+        select: { code: true },
+    });
+    invalidateEvents(
+        season,
+        events.map((e) => e.code)
+    );
 }
 
 export async function recomputeLeagueRankings(
