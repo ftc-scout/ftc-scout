@@ -3,6 +3,9 @@ import { Event } from "../../db/entities/Event";
 import { Season, notEmpty } from "@ftc-scout/common";
 import { DataHasBeenLoaded } from "../entities/DataHasBeenLoaded";
 import { getAllEvents } from "../../ftc-api/get-events";
+import { invalidateEvents } from "../../caches/event";
+import { invalidateCacheTags } from "../../caches/invalidate";
+import { tag } from "../../caches/tags";
 
 export async function loadAllEvents(season: Season) {
     console.info(`Loading events for season ${season}.`);
@@ -19,6 +22,12 @@ export async function loadAllEvents(season: Season) {
         await em.save(dbEvents, { chunk: 100 });
         await em.save(DataHasBeenLoaded.create({ season, events: true }));
     });
+
+    let changed = dbEvents.filter((e) => "updatedAt" in e).map((e) => e.code);
+    if (changed.length) {
+        invalidateEvents(season, changed);
+        invalidateCacheTags([tag.allEvents]);
+    }
 
     console.info(`Finished loading events.`);
 }
