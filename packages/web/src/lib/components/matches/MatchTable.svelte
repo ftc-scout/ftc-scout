@@ -48,6 +48,7 @@
         .filter((m) => m.tournamentLevel == TournamentLevel.Finals)
         .sort(matchSorter);
     $: doubleElim = matches.filter((m) => m.tournamentLevel == TournamentLevel.DoubleElim);
+    $: hasPlayoffs = finals.length > 0 || semis.length > 0 || doubleElim.length > 0;
 
     $: soloMatches = groupBy(matches, (m) => m.id - (m.id % 1000));
 
@@ -165,23 +166,23 @@
                         {showNonPenaltyScores}
                     />
                 {/each}
-                {#if quals.length && (finals.length || semis.length || doubleElim.length)}
+                {#if quals.length && hasPlayoffs}
                     <SectionRow name={"Qualification Matches"} id="{tableId}-quals" />
                 {/if}
-                {#each quals as match, i}
-                    <TradMatchRow
-                        section={finals.length || semis.length || doubleElim.length
-                            ? `${tableId}-quals`
-                            : null}
-                        {match}
-                        {eventCode}
-                        {season}
-                        {timeZone}
-                        {focusedTeam}
-                        zebraStripe={i % 2 == 1}
-                        {showNonPenaltyScores}
-                    />
-                {/each}
+                {#key hasPlayoffs}
+                    {#each quals as match, i}
+                        <TradMatchRow
+                            section={hasPlayoffs ? `${tableId}-quals` : null}
+                            {match}
+                            {eventCode}
+                            {season}
+                            {timeZone}
+                            {focusedTeam}
+                            zebraStripe={i % 2 == 1}
+                            {showNonPenaltyScores}
+                        />
+                    {/each}
+                {/key}
             {/if}
         {:else if !event.started}
             <tr class="info">
