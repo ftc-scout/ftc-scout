@@ -60,9 +60,19 @@ function setCacheHeaders(headers: Headers, entry: CacheEntry, maxAge: number) {
 }
 
 // What the cacheKey is for a query before APOLLO parses it
+// Capped by size too, the downside of a long query not being saved is that the normal cache would handle it,
+// but would still return 304 if ETag matches the normal cache. Not a big problem and it is meant for persistent queries
+const MAX_URL_LENGTH = 2048;
 const cachedUrls = new LRUCache<string, { cacheKey: string; clientMaxAge: number }>({
     max: 50_000,
+    maxSize: 10_000_000, // characters of URLs and keys
+    sizeCalculation: (value, search) => search.length + value.cacheKey.length,
 });
+
+function rememberUrl(search: string | null, cacheKey: string, clientMaxAge: number) {
+    if (search == null || search.length > MAX_URL_LENGTH) return;
+    cachedUrls.set(search, { cacheKey, clientMaxAge });
+}
 
 /**
  * Check if the cached response (if available) is the same as the CDN has,
@@ -155,9 +165,7 @@ export function responseCachePlugin(cache: TaggedResponseCache): ApolloServerPlu
                         let maxAge = maxAgeFor(clientMaxAge, cache.secondsLeft(cacheKey));
                         setCacheHeaders(headers, cachedResponse, maxAge);
                         headers.set("x-cache", "HIT");
-                        if (getSearch != null) {
-                            cachedUrls.set(getSearch, { cacheKey, clientMaxAge });
-                        }
+                        rememberUrl(getSearch, cacheKey, clientMaxAge);
 
                         return {
                             body: {
@@ -225,9 +233,7 @@ export function responseCachePlugin(cache: TaggedResponseCache): ApolloServerPlu
                         if (entry && headers) {
                             setCacheHeaders(headers, entry, maxAgeFor(clientMaxAge, storeFor));
                             headers.set("x-cache", "MISS");
-                            if (getSearch != null) {
-                                cachedUrls.set(getSearch, { cacheKey, clientMaxAge });
-                            }
+                            rememberUrl(getSearch, cacheKey, clientMaxAge);
                         }
                     } catch (error) {
                         console.error(`[CACHE SET ERROR] ${operationName}:`, error);
