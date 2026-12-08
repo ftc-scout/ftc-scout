@@ -99,7 +99,7 @@ async function page(request: Request, event: FetchEvent): Promise<Response> {
             .catch(() => {})
     );
     // Offline: the shell right away.
-    // Online: Wait NO_ANSWER_MSto prevent double requests
+    // Online: Wait NO_ANSWER_MS to prevent double requests
     if (!sw.navigator.onLine) return shell;
     try {
         let response = await Promise.race([network, sleep(NO_ANSWER_MS).then(() => null)]);
