@@ -1,6 +1,7 @@
 import { DateTime } from "luxon";
 import { GraphQLSchema, isObjectType } from "graphql";
 import { tag } from "./tags";
+import { GQL_SCHEMA } from "../graphql/schema";
 
 /** Tags, optionally with when the value expires. */
 export type Deps = string[] | { tags: string[]; until: number | undefined };
@@ -43,6 +44,10 @@ const ROW_FIELDS = new Set([
     "Team.location",
 ]);
 
+// Fields with their own resolver ("Event.matches"); the others are columns of the row. Read when
+// this module loads: once Apollo starts, it wraps every field's resolver for its plugins.
+const FIELDS_WITH_RESOLVERS = fieldsWithResolvers(GQL_SCHEMA);
+
 export const OBJECT_RULES: Record<string, (source: any) => string[]> = {
     Event: (e) => [tag.event(e.season, e.code)],
     Team: (t) => [tag.team(t.number)],
@@ -79,14 +84,7 @@ export class CacheTagCollector {
      */
     private queries = new Map<string | number, string>();
 
-    field(
-        type: string,
-        field: string,
-        source: any,
-        args: any,
-        path: ResponsePath,
-        hasResolver: boolean
-    ) {
+    field(type: string, field: string, source: any, args: any, path: ResponsePath) {
         if (!this.cacheable) return;
         try {
             if (type == "Query") {
@@ -99,11 +97,12 @@ export class CacheTagCollector {
 
             // List items only add their own tags for fields that read more than their row (e.g.
             // matches); the site's EventsSearch only asks row fields
-            let rowOnly = !hasResolver || ROW_FIELDS.has(`${type}.${field}`);
+            let key = `${type}.${field}`;
+            let rowOnly = !FIELDS_WITH_RESOLVERS.has(key) || ROW_FIELDS.has(key);
             let objectRule = rowOnly && this.isListItem(path) ? undefined : OBJECT_RULES[type];
             if (objectRule) this.add(objectRule(source));
 
-            let fieldRule = FIELD_RULES[`${type}.${field}`];
+            let fieldRule = FIELD_RULES[key];
             if (fieldRule) this.add(fieldRule(source, args));
         } catch (e) {
             console.error(`[CACHE] Rule for ${type}.${field}:`, e);
@@ -129,7 +128,7 @@ export class CacheTagCollector {
     }
 }
 
-export function fieldsWithResolvers(schema: GraphQLSchema): Set<string> {
+function fieldsWithResolvers(schema: GraphQLSchema): Set<string> {
     let fields = new Set<string>();
     for (let type of Object.values(schema.getTypeMap())) {
         if (!isObjectType(type)) continue;

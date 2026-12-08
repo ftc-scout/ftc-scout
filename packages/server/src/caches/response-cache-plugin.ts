@@ -3,8 +3,7 @@ import { HeaderMap } from "@apollo/server";
 import crypto from "crypto";
 import { TaggedResponseCache } from "./tagged-cache";
 import { onCacheInvalidation } from "./invalidate";
-import { CacheTagCollector, fieldsWithResolvers } from "./rules";
-import { GQL_SCHEMA } from "../graphql/schema";
+import { CacheTagCollector } from "./rules";
 
 interface CacheControlHint {
     maxAge?: number;
@@ -43,7 +42,6 @@ function generateCacheKey(
 
 export function responseCachePlugin(cache: TaggedResponseCache): ApolloServerPlugin {
     onCacheInvalidation((tags) => cache.invalidate(tags));
-    const withResolvers = fieldsWithResolvers(GQL_SCHEMA);
 
     console.log(
         "[RESPONSE CACHE PLUGIN] Initialized with cache config:",
@@ -129,8 +127,7 @@ export function responseCachePlugin(cache: TaggedResponseCache): ApolloServerPlu
                                 info.fieldName,
                                 source,
                                 args,
-                                info.path,
-                                withResolvers.has(`${info.parentType.name}.${info.fieldName}`)
+                                info.path
                             );
                         },
                     };
