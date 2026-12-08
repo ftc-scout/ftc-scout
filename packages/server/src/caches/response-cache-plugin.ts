@@ -13,7 +13,7 @@ interface CacheControlHint {
 
 // their data changes, see rules.ts). Lowercase keys for case-insensitive matching.
 const CACHE_CONFIG: Record<string, CacheControlHint> = {
-    homepage: { maxAge: 120, scope: "PUBLIC" }, // 1 minute
+    homepage: { maxAge: 120, scope: "PUBLIC" }, // 2 minutes
     teprecords: { maxAge: 600, scope: "PUBLIC" }, // 10 minutes
     matchrecords: { maxAge: 600, scope: "PUBLIC" },
     eventbycode: { maxAge: 300, scope: "PUBLIC" }, // 5 minutes
