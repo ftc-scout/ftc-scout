@@ -7,9 +7,10 @@ export const UNREACHABLE = "The server can't be reached";
 export function isUnreachable(error: unknown): boolean {
     if (error == null || typeof error != "object") return false;
     if ("networkError" in error && error.networkError) {
-        // A ServerError (4xx/5xx) has a statusCode: the server answered, so it's an internal error
-        let networkError = error.networkError as { statusCode?: unknown };
-        return typeof networkError.statusCode != "number";
+        // A ServerError (4xx/5xx) has a statusCode: the API answered, so it's an internal error.
+        // Except 502–504: that's the proxy in front of the API saying the API is down.
+        let status = (error.networkError as { statusCode?: unknown }).statusCode;
+        return typeof status != "number" || (status >= 502 && status <= 504);
     }
     return error instanceof TypeError && /fetch|network/i.test(error.message);
 }
