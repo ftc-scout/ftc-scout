@@ -4,6 +4,8 @@ import { MoreThan } from "typeorm";
 import { getTeams } from "../../ftc-api/get-teams";
 import { DATA_SOURCE } from "../data-source";
 import { removeStaleEventTeps } from "./remove-stale-teps";
+import { invalidateEvents } from "../../caches/event";
+import { invalidateTeams } from "../../caches/team";
 
 export async function loadFutureEvents(season: Season) {
     console.info(`Loading future events for season ${season}.`);
@@ -18,7 +20,16 @@ export async function loadFutureEvents(season: Season) {
     for (let { code, remote } of events) {
         let apiTeamNumbers = (await getTeams(season, code)).map((t) => t.teamNumber);
 
-        await removeStaleEventTeps(DATA_SOURCE.manager, season, code, new Set(apiTeamNumbers));
+        let removed = await removeStaleEventTeps(
+            DATA_SOURCE.manager,
+            season,
+            code,
+            new Set(apiTeamNumbers)
+        );
+        if (removed.length) {
+            invalidateEvents(season, [code]);
+            invalidateTeams(removed);
+        }
 
         let dbTeps = calculateTeamEventStats(season, code, remote, [], apiTeamNumbers);
         await DATA_SOURCE.createQueryBuilder()

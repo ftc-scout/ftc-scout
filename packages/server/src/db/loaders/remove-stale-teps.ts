@@ -8,14 +8,17 @@ export async function removeStaleEventTeps(
     season: Season,
     eventCode: string,
     keepNumbers: Set<number>
-) {
-    if (keepNumbers.size === 0) return;
+): Promise<number[]> {
+    // An empty answer from the API is no reason to delete every registration.
+    if (keepNumbers.size === 0) return [];
 
     const tepRepo = em.getRepository(TepSchemas[season]);
-    const dbRows = await tepRepo.findBy({ season, eventCode });
+    const dbRows = await tepRepo.find({
+        where: { season, eventCode },
+        select: { teamNumber: true },
+    });
     const staleNumbers = dbRows.map((r) => r.teamNumber).filter((n) => !keepNumbers.has(n));
-
-    if (staleNumbers.length === 0) return;
+    if (staleNumbers.length === 0) return [];
 
     const teamsWithMatches = new Set(
         (
@@ -25,11 +28,10 @@ export async function removeStaleEventTeps(
             })
         ).map((r) => r.teamNumber)
     );
+    const removed = staleNumbers.filter((n) => !teamsWithMatches.has(n));
+    if (removed.length === 0) return [];
 
-    for (const teamNumber of staleNumbers) {
-        if (!teamsWithMatches.has(teamNumber)) {
-            await tepRepo.delete({ season, eventCode, teamNumber });
-            console.info(`Deleted stale TEP ${season}/${eventCode}/${teamNumber}.`);
-        }
-    }
+    await tepRepo.delete({ season, eventCode, teamNumber: In(removed) });
+    console.info(`Deleted stale TEPs ${season}/${eventCode}: ${removed.join(", ")}.`);
+    return removed;
 }

@@ -9,19 +9,18 @@ export async function removeStaleMatches(
     season: Season,
     eventCode: string,
     apiMatchIds: Set<number>
-) {
-    if (apiMatchIds.size === 0) return;
+): Promise<{ ids: number[]; teams: number[] }> {
+    // An empty answer from the API is no reason to delete every match.
+    if (apiMatchIds.size === 0) return { ids: [], teams: [] };
 
     const dbMatches = await em.find(Match, {
         where: { eventSeason: season, eventCode },
         select: { id: true, hasBeenPlayed: true },
     });
-
     const staleIds = dbMatches
         .filter((m) => !apiMatchIds.has(m.id) && !m.hasBeenPlayed)
         .map((m) => m.id);
-
-    if (staleIds.length === 0) return;
+    if (staleIds.length === 0) return { ids: [], teams: [] };
 
     const withScore = new Set(
         (
@@ -31,12 +30,17 @@ export async function removeStaleMatches(
             })
         ).map((r) => r.matchId)
     );
+    const ids = staleIds.filter((id) => !withScore.has(id));
+    if (ids.length === 0) return { ids: [], teams: [] };
 
-    for (const id of staleIds) {
-        if (!withScore.has(id)) {
-            await em.delete(TeamMatchParticipation, { season, eventCode, matchId: id });
-            await em.delete(Match, { eventSeason: season, eventCode, id });
-            console.info(`Deleted stale match ${season}/${eventCode}/${id}.`);
-        }
-    }
+    const tmps = await em.find(TeamMatchParticipation, {
+        where: { season, eventCode, matchId: In(ids) },
+        select: { teamNumber: true },
+    });
+    // The participations reference the match, so they go first.
+    await em.delete(TeamMatchParticipation, { season, eventCode, matchId: In(ids) });
+    await em.delete(Match, { eventSeason: season, eventCode, id: In(ids) });
+    console.info(`Deleted stale matches ${season}/${eventCode}: ${ids.join(", ")}.`);
+
+    return { ids, teams: [...new Set(tmps.map((t) => t.teamNumber))] };
 }

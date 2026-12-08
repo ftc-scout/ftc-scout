@@ -3,9 +3,9 @@ import { Event } from "../../db/entities/Event";
 import { Season, notEmpty } from "@ftc-scout/common";
 import { DataHasBeenLoaded } from "../entities/DataHasBeenLoaded";
 import { getAllEvents } from "../../ftc-api/get-events";
-import { getTeams } from "../../ftc-api/get-teams";
-import { removeStaleEventTeps } from "./remove-stale-teps";
 import { removeStaleEvents } from "./remove-stale-events";
+import { invalidateEvents } from "../../caches/event";
+import { invalidateTeams } from "../../caches/team";
 
 export async function loadAllEvents(season: Season) {
     console.info(`Loading events for season ${season}.`);
@@ -18,20 +18,18 @@ export async function loadAllEvents(season: Season) {
 
     console.info(`Adding events to database.`);
 
-    await DATA_SOURCE.transaction(async (em) => {
+    // Stale team registrations are removed by the future events and matches loads, which fetch the
+    // events' team lists anyway.
+    let stale = await DATA_SOURCE.transaction(async (em) => {
         await em.save(dbEvents, { chunk: 100 });
-        await removeStaleEvents(em, season, new Set(apiEvents.map((e) => e.code!)));
+        let stale = await removeStaleEvents(em, season, new Set(apiEvents.map((e) => e.code!)));
         await em.save(DataHasBeenLoaded.create({ season, events: true }));
+        return stale;
     });
 
-    for (const event of dbEvents) {
-        const apiTeamNumbers = (await getTeams(season, event.code)).map((t) => t.teamNumber);
-        await removeStaleEventTeps(
-            DATA_SOURCE.manager,
-            season,
-            event.code,
-            new Set(apiTeamNumbers)
-        );
+    if (stale.codes.length) {
+        invalidateEvents(season, stale.codes);
+        invalidateTeams(stale.teams);
     }
 
     console.info(`Finished loading events.`);
