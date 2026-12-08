@@ -20,9 +20,9 @@ interface CacheControlHint {
 //      revalidated with a 304, so doesnt take much resources
 // General rules:
 // - 10 minutes (600) for pages that change often and have tags
-//      + 1 minute (30) for CDN, when fast updates are not as important
+//      + 1 minute (60) for CDN, when fast updates are not as important
 //      + .5 minutes (30) for CDN, when fast updates are more important
-// - 1 hour (3600) for large queries that not change often (also have tags) + 5 minute CDN because low prio
+// - 1 hour (3600) for large queries that not change often (also have tags) + 5 minute (300) CDN because low prio
 const CACHE_CONFIG: Record<string, CacheControlHint> = {
     homepage: { maxAge: 600, clientMaxAge: 60, scope: "PUBLIC" },
     teprecords: { maxAge: 600, clientMaxAge: 60, scope: "PUBLIC" },
