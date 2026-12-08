@@ -66,6 +66,7 @@ sw.addEventListener("activate", (event) => {
             for (let name of await caches.keys()) {
                 if (name.startsWith("code-") && name != CODE) await caches.delete(name);
             }
+            await sw.registration.navigationPreload?.enable().catch(() => {});
             await sw.clients.claim();
         })()
     );
@@ -84,9 +85,12 @@ async function kept(request: Request, keep: boolean): Promise<Response> {
 }
 
 async function page(request: Request, event: FetchEvent): Promise<Response> {
+    // Use the preloadResponse when possible to not create a second network request for the shell load
+    let network = Promise.resolve(event.preloadResponse).then(
+        (preloaded: Response | undefined) => preloaded ?? fetch(request)
+    );
     let shell = await (await caches.open(CODE)).match(SHELL);
-    if (!shell) return fetch(request);
-    let network = fetch(request);
+    if (!shell) return network;
 
     // If the shell is shown, still store the page's data when it comes in
     event.waitUntil(
