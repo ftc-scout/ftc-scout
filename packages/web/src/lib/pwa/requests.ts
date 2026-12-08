@@ -49,14 +49,31 @@ export function asksForQuery(body: string): boolean {
     return /PERSISTED_QUERY_NOT_FOUND|PersistedQueryNotFound/.test(body.slice(0, 500));
 }
 
+/**
+ * Whether a POST body asks a query, so it doesn't cache mutations or subscriptions.
+ */
+export function asksAQuery(sent: { query?: unknown; operationName?: unknown }): boolean {
+    if (typeof sent.query != "string") return false;
+    let text = sent.query.replace(/#.*$/gm, "");
+    let name = sent.operationName;
+    if (typeof name == "string" && /^\w+$/.test(name)) {
+        let found = new RegExp(`\\b(query|mutation|subscription)\\s+${name}\\b`).exec(text);
+        return found?.[1] == "query";
+    }
+    // Without a name only a lone query, and nothing that looks like a mutation or subscription.
+    return /^\s*(\{|query\b)/.test(text) && !/\b(mutation|subscription)\b/.test(text);
+}
+
 /* Creates the hashed address for a persistent query from a post request
  * Makes it so a persistent query request is also cached from a post query.
  * https://api…/graphql?operationName=Team&variables=%7B%22number%22%3A123%7D&extensions=%7B%22persistedQuery%22%3A…%
+ * Only for queries (see asksAQuery); null for anything else.
  */
 export function hashedAddress(url: string, body: string): string | null {
     try {
         let sent = JSON.parse(body);
         if (typeof sent?.extensions?.persistedQuery?.sha256Hash != "string") return null;
+        if (!asksAQuery(sent)) return null;
         let parts: string[] = [];
         if (sent.operationName) {
             parts.push(`operationName=${encodeURIComponent(sent.operationName)}`);

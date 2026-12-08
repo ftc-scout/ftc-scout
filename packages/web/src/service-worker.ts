@@ -8,10 +8,12 @@
  * How a request is handled: (sw.addEventListener("fetch", (event) => { )
  *
  *   POST <api>/graphql (full query) ──► posted()  network; kept copy if it fails or isn't data
+ *                                                  (queries only, never mutations)
  *   GET  /css, /head, /img/*.svg     ──► kept()    cache, else network
  *   GET  /_app/immutable/*           ──► kept()    cache, else network and store
- *   page navigation                  ──► page()    network, or SHELL after PATIENCE_MS / 5xx /
- *                                                  offline; the shell draws from cached code + data
+ *   page navigation                  ──► page()    network, or SHELL when offline / failed / 5xx /
+ *                                                  after NO_ANSWER_MS; the shell draws from cached
+ *                                                  code + data
  *   GET  <api>/graphql?…, /rest/v1/* ──► api()     no copy: wait for network
  *                                                  copy: network, or the copy after PATIENCE_MS
  *
@@ -40,6 +42,9 @@ const CODE = `code-${version}`;
 const API = "api";
 const MAX_API = 150;
 const PATIENCE_MS = 3000;
+// How long a page may take before the shell is shown while online (see page()),
+// this is high on purpose to prevent spamming the server when it is slow
+const NO_ANSWER_MS = 10_000;
 const KEPT_AT = "x-ftcscout-kept-at";
 // PATIENCE_MS but for retry
 const ARRIVED_MS = 30_000;
@@ -83,7 +88,7 @@ async function page(request: Request, event: FetchEvent): Promise<Response> {
     if (!shell) return fetch(request);
     let network = fetch(request);
 
-    // If the site is too slow it will show a caches one but store the new one when it comes in
+    // If the shell is shown, still store the page's data when it comes in
     event.waitUntil(
         network
             .then((response) => {
@@ -93,8 +98,11 @@ async function page(request: Request, event: FetchEvent): Promise<Response> {
             })
             .catch(() => {})
     );
+    // Offline: the shell right away.
+    // Online: Wait NO_ANSWER_MSto prevent double requests
+    if (!sw.navigator.onLine) return shell;
     try {
-        let response = await Promise.race([network, sleep(PATIENCE_MS).then(() => null)]);
+        let response = await Promise.race([network, sleep(NO_ANSWER_MS).then(() => null)]);
         if (!response || response.status >= 500) return shell;
         return response;
     } catch {
