@@ -1,24 +1,12 @@
 <script lang="ts">
-    import { onMount } from "svelte";
+    import { browser } from "$app/environment";
     import { page } from "$app/stores";
     import { UNREACHABLE } from "$lib/constants";
     import { kept } from "$lib/pwa/kept";
+    import { online } from "$lib/pwa/online";
     import { keptLine } from "$lib/pwa/shown";
 
-    let offline = false;
-
-    onMount(() => {
-        let update = () => (offline = !navigator.onLine);
-        update();
-        addEventListener("online", update);
-        addEventListener("offline", update);
-        return () => {
-            removeEventListener("online", update);
-            removeEventListener("offline", update);
-        };
-    });
-
-    $: line = keptLine($kept, offline, UNREACHABLE, new Date());
+    $: line = keptLine($kept, browser && !$online, UNREACHABLE, new Date());
 </script>
 
 {#if line && !$page.error}

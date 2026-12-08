@@ -3,11 +3,11 @@
     import { goto } from "$app/navigation";
     import { THEME_COOKIE_NAME, UNREACHABLE } from "$lib/constants";
     import ErrorPage from "$lib/components/ErrorPage.svelte";
+    import { online } from "$lib/pwa/online";
 
     const TRIED = "offline-tried";
     let here = false;
     let unknown = false;
-    let online = true;
 
     function tried(address: string): boolean {
         try {
@@ -34,7 +34,6 @@
 
     onMount(() => {
         applyTheme();
-        online = navigator.onLine;
         let address = location.pathname + location.search;
         if (location.pathname == "/offline") here = true;
         else if (tried(address)) unknown = true;
@@ -55,5 +54,5 @@
 {#if here}
     <ErrorPage status={404} message="Not Found" />
 {:else if unknown}
-    <ErrorPage message={online ? UNREACHABLE : null} />
+    <ErrorPage message={$online ? UNREACHABLE : null} />
 {/if}
