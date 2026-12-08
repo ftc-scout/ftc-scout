@@ -46,11 +46,14 @@ function load<Data, Variables extends OperationVariables>(
         fetchPolicy: apolloCache ? "network-only" : "no-cache",
         context: browser ? { fetchOptions: { cache: "no-cache" } } : {},
     });
-    queryResult.then((r) => {
-        let shown = get(result);
-        if (!(shown && shown == earlier && sameData(shown, r))) result.set(r);
-        if (browser && bypassCacheKey) cache[key] = r;
-    });
+    queryResult.then(
+        (r) => {
+            let shown = get(result);
+            if (!(shown && shown == earlier && sameData(shown, r))) result.set(r);
+            if (browser && bypassCacheKey) cache[key] = r;
+        },
+        () => {}
+    );
     return { result, queryResult, earlier };
 }
 
