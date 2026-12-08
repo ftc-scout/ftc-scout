@@ -7,10 +7,20 @@
     import { keptLine } from "$lib/pwa/shown";
 
     $: line = keptLine($kept, browser && !$online, UNREACHABLE, new Date());
+    $: shown = !!line && !$page.error;
+
+    // Other things fixed to the bottom (FocusedTeam) move up by this much
+    let height = 0;
+    $: if (browser) {
+        document.documentElement.style.setProperty(
+            "--offline-notice-height",
+            shown ? `${height}px` : "0px"
+        );
+    }
 </script>
 
-{#if line && !$page.error}
-    <div class="offline" role="status">{line}</div>
+{#if shown}
+    <div class="offline" role="status" bind:offsetHeight={height}>{line}</div>
 {/if}
 
 <style>
