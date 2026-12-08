@@ -34,7 +34,7 @@
                 <h1 class="word">{offline ? "Offline" : "Can't reach the server"}</h1>
                 <p class="top">This page isn't saved on this device</p>
                 <p class="bottom">
-                    The site can't reach the server and hasn't been saved this page on your device.
+                    The site can't reach the server and hasn't saved this page on your device.
                 </p>
             {:else}
                 <h1>{computedStatus}</h1>
