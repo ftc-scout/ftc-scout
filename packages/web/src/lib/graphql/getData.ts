@@ -44,7 +44,6 @@ function load<Data, Variables extends OperationVariables>(
         query,
         variables,
         fetchPolicy: apolloCache ? "network-only" : "no-cache",
-        context: browser ? { fetchOptions: { cache: "no-cache" } } : {},
     });
     queryResult.then(
         (r) => {
