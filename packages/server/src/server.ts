@@ -35,7 +35,7 @@ export async function syncSchema() {
     await rebuildQuickStatsMaterializedViews();
 }
 
-export async function startServer(runSchemaSync: boolean, runApiSync: boolean) {
+export async function startServer(runSchemaSync: boolean, runApiSync: boolean, syncDelayMs = 0) {
     await DATA_SOURCE.initialize();
     initDynamicEntities();
     if (runSchemaSync) {
@@ -119,14 +119,18 @@ export async function startServer(runSchemaSync: boolean, runApiSync: boolean) {
     });
 
     if (runApiSync) {
-        fetchPriorSeasons()
-            .then(async () => {
-                await watchApi();
-            })
-            .catch((e) => {
-                console.error("!!! ERROR DURING INITIAL DATA SYNC - watchApi is not started !!!");
-                console.error(e);
-            });
+        if (syncDelayMs > 0) {
+            console.error(`!!! API sync paused for ${Math.round(syncDelayMs / 60_000)} min !!!`);
+        }
+        // The live sync starts even if past seasons failed: it only loads the current season.
+        setTimeout(() => {
+            fetchPriorSeasons()
+                .catch((e) => {
+                    console.error("!!! ERROR DURING INITIAL DATA SYNC !!!");
+                    console.error(e);
+                })
+                .finally(() => watchApi());
+        }, syncDelayMs);
     }
 }
 
