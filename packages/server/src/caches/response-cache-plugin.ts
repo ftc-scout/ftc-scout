@@ -15,11 +15,16 @@ interface CacheControlHint {
 }
 
 // Operations to cache. Lowercase keys for case-insensitive matching.
-// - maxAge: longest the server keeps a response
+// - maxAge: longest the server keeps a response (upper bounds, see QUERY_RULES for tag rules)
 // - clientMaxAge: longest a browser (or CDN) keeps it. We can't invalidate them and can be
 //      revalidated with a 304, so doesnt take much resources
+// General rules:
+// - 10 minutes (600) for pages that change often and have tags
+//      + 1 minute (30) for CDN, when fast updates are not as important
+//      + .5 minutes (30) for CDN, when fast updates are more important
+// - 1 hour (3600) for large queries that not change often (also have tags) + 5 minute CDN because low prio
 const CACHE_CONFIG: Record<string, CacheControlHint> = {
-    homepage: { maxAge: 120, clientMaxAge: 60, scope: "PUBLIC" },
+    homepage: { maxAge: 600, clientMaxAge: 60, scope: "PUBLIC" },
     teprecords: { maxAge: 600, clientMaxAge: 60, scope: "PUBLIC" },
     matchrecords: { maxAge: 600, clientMaxAge: 60, scope: "PUBLIC" },
 
