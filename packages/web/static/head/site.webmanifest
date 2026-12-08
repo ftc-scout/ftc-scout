@@ -2,7 +2,7 @@
     "id": "/",
     "name": "FTCScout",
     "short_name": "FTCScout",
-    "description": "Live scores, rankings, OPR and EPA for every FIRST Tech Challenge team and event.",
+    "description": "Live scores, rankings and OPR for every FIRST Tech Challenge team and event.",
     "lang": "en",
     "start_url": "/",
     "scope": "/",
