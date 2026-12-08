@@ -6,7 +6,11 @@ export const UNREACHABLE = "The server can't be reached";
 /** Whether an error is the API not answering (a network failure), not a bug in the page. */
 export function isUnreachable(error: unknown): boolean {
     if (error == null || typeof error != "object") return false;
-    if ("networkError" in error && error.networkError) return true;
+    if ("networkError" in error && error.networkError) {
+        // A ServerError (4xx/5xx) has a statusCode: the server answered, so it's an internal error
+        let networkError = error.networkError as { statusCode?: unknown };
+        return typeof networkError.statusCode != "number";
+    }
     return error instanceof TypeError && /fetch|network/i.test(error.message);
 }
 
