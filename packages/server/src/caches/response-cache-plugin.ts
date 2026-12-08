@@ -22,13 +22,13 @@ const CACHE_CONFIG: Record<string, CacheControlHint> = {
     homepage: { maxAge: 120, clientMaxAge: 60, scope: "PUBLIC" },
     teprecords: { maxAge: 600, clientMaxAge: 60, scope: "PUBLIC" },
     matchrecords: { maxAge: 600, clientMaxAge: 60, scope: "PUBLIC" },
-    activeteamscount: { maxAge: 600, clientMaxAge: 60, scope: "PUBLIC" },
-    eventbycode: { maxAge: 300, clientMaxAge: 30, scope: "PUBLIC" },
+
     // Lists only change through the hourly events / daily teams loads.
     eventssearch: { maxAge: 3600, clientMaxAge: 300, scope: "PUBLIC" },
     teamsregionsearch: { maxAge: 3600, clientMaxAge: 300, scope: "PUBLIC" },
     combinedsearch: { maxAge: 3600, clientMaxAge: 300, scope: "PUBLIC" },
     teamssearch: { maxAge: 3600, clientMaxAge: 300, scope: "PUBLIC" },
+
     team: { maxAge: 600, clientMaxAge: 30, scope: "PUBLIC" },
     eventpage: { maxAge: 600, clientMaxAge: 30, scope: "PUBLIC" },
 };
