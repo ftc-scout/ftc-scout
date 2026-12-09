@@ -10,7 +10,6 @@ on:
   push:
     branches:
       - main
-      - ci-testtt
     paths:
       - "packages/**"
       - "package.json"
