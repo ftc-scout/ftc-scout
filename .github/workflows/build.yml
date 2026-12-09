@@ -10,6 +10,7 @@ on:
   push:
     branches:
       - main
+      - ci-testtt
     paths:
       - "packages/**"
       - "package.json"
@@ -120,16 +121,11 @@ jobs:
         id: image
         run: echo "name=${IMAGE_PREFIX,,}-${{ matrix.name }}" >> "$GITHUB_OUTPUT"
 
-      - name: Extract metadata (tags, labels) for Docker
+      - name: Extract metadata (labels) for Docker
         id: meta
         uses: docker/metadata-action@v6
         with:
           images: ${{ steps.image.outputs.name }}
-          tags: |
-            type=ref,event=branch
-            type=ref,event=pr
-            type=sha,format=long,enable=${{ github.event_name != 'pull_request' }}
-            type=raw,value=latest,enable={{is_default_branch}}
 
       - name: Log in to the Container registry
         if: env.PUBLISH == 'true' # only if manual dispatch (with publish true) or on main, pr from fork has no GITHUB_TOKEN.
@@ -156,7 +152,7 @@ jobs:
           secrets: ${{ matrix.build-secrets }}
           push: ${{ env.PUBLISH == 'true' }}
           outputs: ${{ env.FORK_PR == 'true' && format('type=oci,dest={0}/image.tar', runner.temp) || '' }}
-          tags: ${{ steps.meta.outputs.tags }}
+          tags: ${{ steps.image.outputs.name }}:sha-${{ github.sha }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: ${{ env.FORK_PR != 'true' && format('type=gha,mode=max,ignore-error=true,scope={0}', matrix.name) || '' }}
@@ -169,3 +165,50 @@ jobs:
           name: image-${{ matrix.name }}
           path: ${{ runner.temp }}/image.tar
           retention-days: 1
+
+  # Gives the sha-<commit> image its real tags
+  tag:
+    name: Tag ${{ matrix.name }}
+    needs: [check, images]
+    if: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && (github.event_name != 'workflow_dispatch' || inputs.publish) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        name: [server, web]
+    env:
+      IMAGE_PREFIX: ${{ vars.IMAGE_PREFIX || format('ghcr.io/{0}', github.repository) }}
+    steps:
+      - name: Image name
+        id: image
+        run: echo "name=${IMAGE_PREFIX,,}-${{ matrix.name }}" >> "$GITHUB_OUTPUT"
+
+      - name: Extract metadata (tags) for Docker
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ steps.image.outputs.name }}
+          tags: |
+            type=ref,event=branch
+            type=ref,event=pr
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Log in to the Container registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tag the image
+        env:
+          IMAGE: ${{ steps.image.outputs.name }}
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          args=()
+          while read -r tag; do
+            if [ -n "$tag" ]; then args+=(--tag "$tag"); fi
+          done <<< "$TAGS"
+          docker buildx imagetools create "${args[@]}" "$IMAGE:sha-$GITHUB_SHA" 
