@@ -87,6 +87,7 @@ jobs:
       - run: npm run web:gen
       - run: npm run check
 
+  # Runs next to check instead of after it: the web image exports the schema itself.
   images:
     name: Build ${{ matrix.name }}
     runs-on: ubuntu-latest

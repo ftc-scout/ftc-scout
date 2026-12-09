@@ -4,6 +4,7 @@
 ARG NODE_VERSION=24
 
 
+# The package files, for the npm installs below
 FROM scratch AS manifests
 COPY package.json package-lock.json /
 COPY packages/common/package.json /packages/common/
@@ -27,6 +28,7 @@ COPY --link --from=manifests / ./
 RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev --ignore-scripts
 
 
+# Use the Node build for the target architecture as a starting ground
 FROM --platform=$BUILDPLATFORM node:${NODE_VERSION}-slim AS build
 WORKDIR /app
 ENV NODE_ENV="production"
@@ -42,7 +44,7 @@ COPY --link . .
 COPY ./packages/web/codegen.yml.${CODEGEN_ENV} ./packages/web/codegen.yml
 COPY ./packages/web/svelte.config.js.${SVELTE_CONFIG_ENV} ./packages/web/svelte.config.js
 
-# Build application
+# Build schema and run codegen on it
 RUN npm run common:build
 RUN if [ "$CODEGEN_ENV" = ci ]; then npm run server:build && npm run server:schema; fi
 RUN npm run web:gen
