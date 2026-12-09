@@ -2,6 +2,15 @@
 
 # Adjust NODE_VERSION as desired
 ARG NODE_VERSION=24
+
+
+FROM scratch AS manifests
+COPY package.json package-lock.json /
+COPY packages/common/package.json /packages/common/
+COPY packages/server/package.json /packages/server/
+COPY packages/web/package.json /packages/web/
+
+
 FROM node:${NODE_VERSION}-slim AS base
 
 LABEL fly_launch_runtime="Node.js"
@@ -12,18 +21,17 @@ WORKDIR /app
 # Set production environment
 ENV NODE_ENV="production"
 
-COPY --link package.json package-lock.json ./
-COPY --link packages/common/package.json packages/common/package.json
-COPY --link packages/server/package.json packages/server/package.json
-COPY --link packages/web/package.json packages/web/package.json
-
 
 FROM base AS deps
+COPY --link --from=manifests / ./
 RUN --mount=type=cache,target=/root/.npm \
     npm ci --omit=dev --ignore-scripts && npm rebuild canvas
 
 
-FROM --platform=$BUILDPLATFORM base AS build
+FROM --platform=$BUILDPLATFORM node:${NODE_VERSION}-slim AS build
+WORKDIR /app
+ENV NODE_ENV="production"
+COPY --link --from=manifests / ./
 
 RUN --mount=type=cache,target=/root/.npm npm ci --include=dev --ignore-scripts
 
