@@ -44,9 +44,7 @@ COPY ./packages/web/svelte.config.js.${SVELTE_CONFIG_ENV} ./packages/web/svelte.
 
 # Build application
 RUN npm run common:build
-RUN if [ "$CODEGEN_ENV" = ci ] && [ ! -f packages/web/schema.graphql ]; then \
-        npm run server:build && npm run server:schema; \
-    fi
+RUN if [ "$CODEGEN_ENV" = ci ]; then npm run server:build && npm run server:schema; fi
 RUN npm run web:gen
 RUN npm run web:build
 
