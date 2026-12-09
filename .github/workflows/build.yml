@@ -87,16 +87,8 @@ jobs:
       - run: npm run web:gen
       - run: npm run check
 
-      - name: Upload graphql schema
-        uses: actions/upload-artifact@v4
-        with:
-          name: web-schema
-          path: packages/web/schema.graphql
-          retention-days: 1
-
   images:
     name: Build ${{ matrix.name }}
-    needs: check
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -152,13 +144,6 @@ jobs:
           buildkitd-config-inline: |
             [registry."docker.io"]
               mirrors = ["mirror.gcr.io"]
-
-      - name: Download web schema
-        if: matrix.name == 'web'
-        uses: actions/download-artifact@v4
-        with:
-          name: web-schema
-          path: packages/web
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v7
