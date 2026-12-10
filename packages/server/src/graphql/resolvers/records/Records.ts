@@ -148,12 +148,13 @@ export const RecordQueries: Record<string, GraphQLFieldConfig<any, any>> = {
             let contextAddedQ = Tep.createQueryBuilder("tep")
                 .select("tep.event_code", "tep_ec")
                 .addSelect("tep.team_number", "tep_tn")
+                // The event code breaks ties, so a team's best event is the same every time.
                 .addSelect(
-                    `ROW_NUMBER() OVER (PARTITION BY "team_number" ORDER BY ${rankerSql} ${sortDirSql} NULLS LAST, ${defaultSortSql})`,
+                    `ROW_NUMBER() OVER (PARTITION BY "team_number" ORDER BY ${rankerSql} ${sortDirSql} NULLS LAST, ${defaultSortSql}, tep.event_code)`,
                     "ranking"
                 )
                 .addSelect(
-                    `ROW_NUMBER() OVER (PARTITION BY "team_number", ${filterSql} ORDER BY ${rankerSql} ${sortDirSql} NULLS LAST, ${defaultSortSql})`,
+                    `ROW_NUMBER() OVER (PARTITION BY "team_number", ${filterSql} ORDER BY ${rankerSql} ${sortDirSql} NULLS LAST, ${defaultSortSql}, tep.event_code)`,
                     "filter_ranking"
                 )
                 .addSelect(`${rankerSql}`, "ranker")
@@ -231,9 +232,7 @@ export const RecordQueries: Record<string, GraphQLFieldConfig<any, any>> = {
                 .addSelect(
                     `RANK() over (partition by is_in order by ranker ${sortDirSql} NULLS LAST, ${defaultSortSql})`,
                     "filter_rank"
-                )
-                .orderBy("ranker", sortDir == SortDir.Asc ? "ASC" : "DESC", "NULLS LAST")
-                .addOrderBy(name(ns, defaultRankerSqlName), "DESC", "NULLS LAST");
+                );
 
             let finalQ = await DATA_SOURCE.createQueryBuilder()
                 .addCommonTableExpression(contextAddedQ, "context_added")
@@ -252,6 +251,12 @@ export const RecordQueries: Record<string, GraphQLFieldConfig<any, any>> = {
                 .addSelect("tep_ec")
                 .addSelect("tep_tn")
                 .where("is_in")
+                // Sorted here, where the page is cut, and ending on a unique key: ties in the
+                // stat otherwise come back in any order, shifting rows between pages.
+                .orderBy("ranker", sortDir == SortDir.Asc ? "ASC" : "DESC", "NULLS LAST")
+                .addOrderBy(name(ns, defaultRankerSqlName), "DESC", "NULLS LAST")
+                .addOrderBy("tep_ec")
+                .addOrderBy("tep_tn")
                 .limit(take)
                 .offset(skip)
                 .getRawMany();
@@ -502,9 +507,7 @@ export const RecordQueries: Record<string, GraphQLFieldConfig<any, any>> = {
                 .addSelect(
                     `RANK() over (partition by is_in order by ranker ${sortDirSql} NULLS LAST, ${defaultSortSql})`,
                     "filter_rank"
-                )
-                .orderBy("ranker", sortDir == SortDir.Asc ? "ASC" : "DESC", "NULLS LAST")
-                .addOrderBy(name(ns, defaultRankerSqlName), "DESC", "NULLS LAST");
+                );
 
             let finalQ = await DATA_SOURCE.createQueryBuilder()
                 .addCommonTableExpression(contextAddedQ, "context_added")
@@ -518,6 +521,12 @@ export const RecordQueries: Record<string, GraphQLFieldConfig<any, any>> = {
                 .addSelect("ms_id")
                 .addSelect("ms_al")
                 .where("is_in")
+                // Add "tiebreakers", still shows same rank but make order deterministic
+                .orderBy("ranker", sortDir == SortDir.Asc ? "ASC" : "DESC", "NULLS LAST")
+                .addOrderBy(name(ns, defaultRankerSqlName), "DESC", "NULLS LAST")
+                .addOrderBy("ms_ec")
+                .addOrderBy("ms_id")
+                .addOrderBy("ms_al")
                 .limit(take)
                 .offset(skip)
                 .getRawMany();

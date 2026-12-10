@@ -11,6 +11,7 @@ import { expressMiddleware } from "@apollo/server/express4";
 import { GQL_SCHEMA } from "./graphql/schema";
 import { fetchPriorSeasons, watchApi } from "./ftc-api/watch";
 import { setupBannerRoutes } from "./banner";
+import { cacheSuccessfulResponses } from "./cache-headers";
 import { handleAnalytics } from "./analytics";
 import { setupRest } from "./rest/setupRest";
 import { createServer } from "http";
@@ -19,7 +20,9 @@ import { useServer } from "graphql-ws/lib/use/ws";
 import { ApolloServerPluginDrainHttpServer } from "@apollo/server/plugin/drainHttpServer";
 import { setupSiteMap } from "./sitemap/setupSitemap";
 import { InMemoryLRUCache } from "@apollo/utils.keyvaluecache";
-import { responseCachePlugin } from "./graphql/plugins/response-cache-plugin";
+import { responseCachePlugin } from "./caches/response-cache-plugin";
+import { TaggedResponseCache } from "./caches/tagged-cache";
+import { SharedPersistedQueryCache } from "./caches/persisted-queries";
 import {
     dropQuickStatsMaterializedViews,
     rebuildQuickStatsMaterializedViews,
@@ -46,6 +49,7 @@ export async function startServer(runSchemaSync: boolean, runApiSync: boolean) {
             // origin: "*",
             origin: true,
             credentials: false,
+            maxAge: 86400,
         })
     );
     if (COMPRESSION) {
@@ -61,26 +65,26 @@ export async function startServer(runSchemaSync: boolean, runApiSync: boolean) {
 
     const serverCleanup = useServer({ schema: GQL_SCHEMA }, wsServer);
 
-    // Create shared cache for both APQ and response caching
     const serverCache = new InMemoryLRUCache({
-        maxSize: Math.pow(2, 20) * 100, // ~100MiB
-        ttl: 120, // Default 2 minutes for APQ
+        maxSize: Math.pow(2, 20) * 20,
     });
+    const responseCache = new TaggedResponseCache(Math.pow(2, 20) * 100);
+    const persistedQueryCache = new SharedPersistedQueryCache(Math.pow(2, 20) * 20);
 
     let apolloServer = new ApolloServer({
         introspection: true,
         schema: GQL_SCHEMA,
         cache: serverCache,
         persistedQueries: {
-            ttl: 120, // 2 minutes
-            cache: serverCache,
+            ttl: null,
+            cache: persistedQueryCache,
         },
         plugins: [
             ApolloServerPluginLandingPageLocalDefault({
                 footer: false,
                 embed: { runTelemetry: false, endpointIsEditable: false },
             }),
-            responseCachePlugin(serverCache),
+            responseCachePlugin(responseCache),
             ApolloServerPluginDrainHttpServer({ httpServer }),
             {
                 async serverWillStart() {
@@ -100,9 +104,11 @@ export async function startServer(runSchemaSync: boolean, runApiSync: boolean) {
 
     app.post("/analytics", text(), handleAnalytics);
 
+    app.use("/rest/v1", cacheSuccessfulResponses(60));
     setupRest(app);
     setupSiteMap(app);
 
+    app.use("/banners", cacheSuccessfulResponses(3600));
     setupBannerRoutes(app);
 
     httpServer.listen(SERVER_PORT, () => {
