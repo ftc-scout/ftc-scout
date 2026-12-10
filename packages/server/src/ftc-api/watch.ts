@@ -13,28 +13,43 @@ export const LoadType = {
 export type LoadType = (typeof LoadType)[keyof typeof LoadType];
 
 export async function fetchPriorSeasons() {
+    let step = async (name: string, loaded: () => Promise<boolean>, load: () => Promise<void>) => {
+        try {
+            if (await loaded()) {
+                console.info(`${name} already loaded.`);
+            } else {
+                await load();
+            }
+        } catch (e) {
+            console.error(
+                `!!! ERROR LOADING ${name.toUpperCase()}, skipped until the next start !!!`
+            );
+            console.error(e);
+        }
+    };
+
     for (let season of PAST_SEASONS) {
         console.info(`Checking load of season ${season}.`);
-        if (!(await DataHasBeenLoaded.teamsHaveBeenLoaded(season))) {
-            await loadAllTeams(season);
-        } else {
-            console.info(`Teams already loaded.`);
-        }
-        if (!(await DataHasBeenLoaded.eventsHaveBeenLoaded(season))) {
-            await loadAllEvents(season);
-        } else {
-            console.info(`Events already loaded.`);
-        }
-        if (!(await DataHasBeenLoaded.matchesHaveBeenLoaded(season))) {
-            await loadAllMatches(season, LoadType.Full);
-        } else {
-            console.info(`Matches already loaded.`);
-        }
-        if (!(await DataHasBeenLoaded.awardsHaveBeenLoaded(season))) {
-            await loadAllAwards(season, LoadType.Full);
-        } else {
-            console.info(`Awards already loaded.`);
-        }
+        await step(
+            `Teams (${season})`,
+            () => DataHasBeenLoaded.teamsHaveBeenLoaded(season),
+            () => loadAllTeams(season)
+        );
+        await step(
+            `Events (${season})`,
+            () => DataHasBeenLoaded.eventsHaveBeenLoaded(season),
+            () => loadAllEvents(season)
+        );
+        await step(
+            `Matches (${season})`,
+            () => DataHasBeenLoaded.matchesHaveBeenLoaded(season),
+            () => loadAllMatches(season, LoadType.Full)
+        );
+        await step(
+            `Awards (${season})`,
+            () => DataHasBeenLoaded.awardsHaveBeenLoaded(season),
+            () => loadAllAwards(season, LoadType.Full)
+        );
     }
 }
 

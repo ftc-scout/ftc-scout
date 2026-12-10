@@ -21,6 +21,7 @@ import { ApolloServerPluginDrainHttpServer } from "@apollo/server/plugin/drainHt
 import { setupSiteMap } from "./sitemap/setupSitemap";
 import { InMemoryLRUCache } from "@apollo/utils.keyvaluecache";
 import { responseCachePlugin } from "./caches/response-cache-plugin";
+import { errorHandler } from "./rest/error-handler";
 import { TaggedResponseCache } from "./caches/tagged-cache";
 import { SharedPersistedQueryCache } from "./caches/persisted-queries";
 import {
@@ -34,7 +35,7 @@ export async function syncSchema() {
     await rebuildQuickStatsMaterializedViews();
 }
 
-export async function startServer(runSchemaSync: boolean, runApiSync: boolean) {
+export async function startServer(runSchemaSync: boolean, runApiSync: boolean, syncDelayMs = 0) {
     await DATA_SOURCE.initialize();
     initDynamicEntities();
     if (runSchemaSync) {
@@ -111,13 +112,25 @@ export async function startServer(runSchemaSync: boolean, runApiSync: boolean) {
     app.use("/banners", cacheSuccessfulResponses(3600));
     setupBannerRoutes(app);
 
+    app.use(errorHandler);
+
     httpServer.listen(SERVER_PORT, () => {
         console.info(`Server started and listening on port ${SERVER_PORT}.`);
     });
 
     if (runApiSync) {
-        await fetchPriorSeasons();
-        await watchApi();
+        if (syncDelayMs > 0) {
+            console.error(`!!! API sync paused for ${Math.round(syncDelayMs / 60_000)} min !!!`);
+        }
+        // The live sync starts even if past seasons failed: it only loads the current season.
+        setTimeout(() => {
+            fetchPriorSeasons()
+                .catch((e) => {
+                    console.error("!!! ERROR DURING INITIAL DATA SYNC !!!");
+                    console.error(e);
+                })
+                .finally(() => watchApi());
+        }, syncDelayMs);
     }
 }
 
