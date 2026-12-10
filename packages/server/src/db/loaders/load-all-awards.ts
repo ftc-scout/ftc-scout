@@ -7,11 +7,13 @@ import { Award } from "../entities/Award";
 import { LoadType } from "../../ftc-api/watch";
 import { invalidateEvents } from "../../caches/event";
 import { invalidateTeams } from "../../caches/team";
+import { computeAdvancementForEvents } from "./compute-advancement";
 
 export async function loadAllAwards(season: Season, loadType: LoadType) {
     console.info(`Loading awards for season ${season}. (${loadType})`);
 
     let events = await eventsToFetch(season, loadType);
+    let advancementToRecompute = new Set<string>();
 
     console.info(`Got ${events.length} events to fetch.`);
 
@@ -27,7 +29,15 @@ export async function loadAllAwards(season: Season, loadType: LoadType) {
             .flat()
             .map((a) => Award.fromApi(season, a))
             .filter(notEmpty);
-        await Award.save(dbAwards, { chunk: 100 });
+        let savedAwards = await Award.save(dbAwards, { chunk: 100 });
+
+        // Track which events had awards updated or inserted
+        let updatedAwards = savedAwards.filter((award) => "updatedAt" in award);
+        for (let award of updatedAwards) {
+            if (season >= Season.Decode) {
+                advancementToRecompute.add(award.eventCode);
+            }
+        }
 
         let changed = dbAwards.filter((a) => "updatedAt" in a);
         invalidateEvents(
@@ -38,6 +48,8 @@ export async function loadAllAwards(season: Season, loadType: LoadType) {
 
         console.info(`Loaded ${Math.min(i + chunkSize, events.length) + 1}/${events.length}.`);
     }
+
+    await computeAdvancementForEvents(season, [...advancementToRecompute]);
 
     await DataHasBeenLoaded.create({
         season,
