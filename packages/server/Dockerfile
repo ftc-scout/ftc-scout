@@ -2,7 +2,17 @@
 
 # Adjust NODE_VERSION as desired
 ARG NODE_VERSION=24
-FROM node:${NODE_VERSION}-slim as base
+
+
+# The package files, for the npm installs below
+FROM scratch AS manifests
+COPY package.json package-lock.json /
+COPY packages/common/package.json /packages/common/
+COPY packages/server/package.json /packages/server/
+COPY packages/web/package.json /packages/web/
+
+
+FROM node:${NODE_VERSION}-slim AS base
 
 LABEL fly_launch_runtime="Node.js"
 
@@ -13,37 +23,37 @@ WORKDIR /app
 ENV NODE_ENV="production"
 
 
-# Throw-away build stage to reduce size of final image
-FROM base as build
+# Rebuild canvas so it downloads and uses the correct prebuild
+FROM base AS deps
+COPY --link --from=manifests / ./
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci --omit=dev --ignore-scripts && npm rebuild canvas
 
-# Install packages needed to build node modules
-RUN apt-get update -qq && \
-    apt-get install -y build-essential pkg-config python-is-python3 libexpat1
 
-COPY --link package.json package-lock.json ./
-COPY --link packages/common/package.json packages/common/package.json
-COPY --link packages/server/package.json packages/server/package.json
-COPY --link packages/web/package.json packages/web/package.json
-RUN --mount=type=cache,target=/root/.npm npm ci --include=dev
+# Use the Node build for the target architecture as a starting ground
+FROM --platform=$BUILDPLATFORM node:${NODE_VERSION}-slim AS build
+WORKDIR /app
+ENV NODE_ENV="production"
+COPY --link --from=manifests / ./
+
+RUN --mount=type=cache,target=/root/.npm npm ci --include=dev --ignore-scripts
 
 COPY --link . .
 
 # Build application
-RUN npm run common:build
-RUN npm run server:build
+RUN npm run common:build && npm run server:build
 
-# Remove development dependencies
-RUN npm prune --omit=dev
+RUN rm -rf node_modules packages/*/node_modules
 
 
 # Final stage for app image
 FROM base
 
-# Copy built application
-COPY --from=build /app /app
-
 # Needed for the arm version of server for canvas to work
 RUN apt-get update -qq && apt-get install -y --no-install-recommends libexpat1 && rm -rf /var/lib/apt/lists/*
+
+COPY --link --from=deps /app /app
+COPY --link --from=build /app /app
 
 # Start the server by default, this can be overwritten at runtime
 EXPOSE 8080

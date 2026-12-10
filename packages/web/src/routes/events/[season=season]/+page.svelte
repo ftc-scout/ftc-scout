@@ -126,7 +126,7 @@
     description="Find and search for FTC events in the {$page.params.season} season."
 />
 
-<WidthProvider width={"850px"}>
+<WidthProvider>
     <Card>
         <h1>{DESCRIPTORS[season].seasonName} Events</h1>
         <Options
