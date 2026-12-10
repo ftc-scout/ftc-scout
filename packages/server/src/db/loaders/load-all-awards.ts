@@ -5,6 +5,8 @@ import { DATA_SOURCE } from "../data-source";
 import { getEventAwards } from "../../ftc-api/get-event-awards";
 import { Award } from "../entities/Award";
 import { LoadType } from "../../ftc-api/watch";
+import { invalidateEvents } from "../../caches/event";
+import { invalidateTeams } from "../../caches/team";
 
 export async function loadAllAwards(season: Season, loadType: LoadType) {
     console.info(`Loading awards for season ${season}. (${loadType})`);
@@ -26,6 +28,13 @@ export async function loadAllAwards(season: Season, loadType: LoadType) {
             .map((a) => Award.fromApi(season, a))
             .filter(notEmpty);
         await Award.save(dbAwards, { chunk: 100 });
+
+        let changed = dbAwards.filter((a) => "updatedAt" in a);
+        invalidateEvents(
+            season,
+            changed.map((a) => a.eventCode)
+        );
+        invalidateTeams(changed.map((a) => a.teamNumber));
 
         console.info(`Loaded ${Math.min(i + chunkSize, events.length) + 1}/${events.length}.`);
     }

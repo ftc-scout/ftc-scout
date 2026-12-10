@@ -2,6 +2,7 @@ process.setMaxListeners(0);
 import "dotenv/config";
 import cluster from "cluster";
 import { SYNC_API, SYNC_DB, WEB_WORKERS } from "./constants";
+import { PUBSUB_RELAY } from "./graphql/resolvers/pubsub";
 
 function forkAndWait(role: string) {
     return new Promise<number>((resolve) => {
@@ -10,6 +11,15 @@ function forkAndWait(role: string) {
 }
 
 async function runPrimary() {
+    cluster.setupPrimary({ serialization: "advanced" });
+
+    cluster.on("message", (_sender, msg) => {
+        if (msg?.type !== PUBSUB_RELAY) return;
+        for (let worker of Object.values(cluster.workers ?? {})) {
+            if (worker?.isConnected()) worker.send(msg);
+        }
+    });
+
     if (SYNC_DB) {
         let code = await forkAndWait("schema");
         if (code != 0) {
