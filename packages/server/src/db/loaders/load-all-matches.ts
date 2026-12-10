@@ -28,6 +28,8 @@ import { newMatchesKey, publishToAllWorkers } from "../../graphql/resolvers/pubs
 import { refreshQuickStatsMaterializedView } from "../quickstats-materialized-view";
 import { invalidateEvents } from "../../caches/event";
 import { invalidateTeams } from "../../caches/team";
+import { removeStaleMatches } from "./remove-stale-matches";
+import { removeStaleEventTeps } from "./remove-stale-teps";
 
 const IGNORED_MATCHES = [
     //cSpell:disable
@@ -104,12 +106,30 @@ export async function loadAllMatches(season: Season, loadType: LoadType) {
                 allDbMatches.map((m) => m.toFrontend()),
                 allTeams
             );
-            await DATA_SOURCE.transaction(async (em) => {
+            let stale = await DATA_SOURCE.transaction(async (em) => {
                 await em.save(allDbMatches, { chunk: 100 });
                 await em.save(allDbTmps, { chunk: 500 });
                 await em.getRepository(MatchScoreSchemas[season]).save(allDbScores, { chunk: 100 });
                 await em.getRepository(TepSchemas[season]).save(allDbTeps, { chunk: 100 });
+                let matches = await removeStaleMatches(
+                    em,
+                    season,
+                    event.code,
+                    new Set(allDbMatches.map((m) => m.id))
+                );
+                // Only with a team list from the API: without one, allTeams is just who played.
+                let teps = await removeStaleEventTeps(
+                    em,
+                    season,
+                    event.code,
+                    new Set(teams.length ? allTeams : [])
+                );
+                return { matches, teps };
             });
+            if (stale.matches.ids.length || stale.teps.length) {
+                invalidateEvents(season, [event.code]);
+                invalidateTeams([...stale.matches.teams, ...stale.teps]);
+            }
 
             let updatedScores = allDbScores.filter((m) => "updatedAt" in m);
             let updatedTmps = allDbTmps.filter((tmp) => "updatedAt" in tmp);
