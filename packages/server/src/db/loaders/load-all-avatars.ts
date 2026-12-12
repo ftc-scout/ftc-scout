@@ -4,6 +4,7 @@ import { ListedAvatar, getAvatars } from "../../ftc-api/get-avatars";
 import { TeamAvatar } from "../entities/TeamAvatar";
 import { DATA_SOURCE } from "../data-source";
 import { R2_ENABLED, r2Delete, r2Put } from "../../r2";
+import { invalidateTeams } from "../../caches/team";
 
 const MIN_FRACTION_PRESENT_FOR_REMOVAL = 0.5;
 
@@ -102,19 +103,27 @@ async function mirrorAvatars(pending: TeamAvatar[]) {
     console.info(`Copied ${copied}/${pending.length} avatars to R2.`);
 }
 
-async function updateTeamAvatarUrls(avatars: TeamAvatar[]) {
-    await DATA_SOURCE.query(
+// The type of what postgress returns
+type UpdatedTeams = [{ number: number }[], number];
+
+// Returns the teams whose avatar_url changed.
+async function updateTeamAvatarUrls(avatars: TeamAvatar[]): Promise<number[]> {
+    let updated = await DATA_SOURCE.query(
         `UPDATE team SET avatar_url = data.url
          FROM (SELECT unnest($1::int[]) AS number, unnest($2::text[]) AS url) AS data
-         WHERE team.number = data.number AND team.avatar_url IS DISTINCT FROM data.url`,
+         WHERE team.number = data.number AND team.avatar_url IS DISTINCT FROM data.url
+         RETURNING team.number`,
         [avatars.map((a) => a.teamNumber), avatars.map((a) => a.url)]
-    );
+    ).then(([rows]: UpdatedTeams) => rows.map((t) => t.number));
 
-    await DATA_SOURCE.query(
+    let cleared = await DATA_SOURCE.query(
         `UPDATE team SET avatar_url = NULL
          WHERE avatar_url IS NOT NULL
-           AND NOT EXISTS (SELECT 1 FROM team_avatar a WHERE a.team_number = team.number)`
-    );
+           AND NOT EXISTS (SELECT 1 FROM team_avatar a WHERE a.team_number = team.number)
+         RETURNING number`
+    ).then(([rows]: UpdatedTeams) => rows.map((t) => t.number));
+
+    return [...updated, ...cleared];
 }
 
 async function deleteFromR2(avatars: TeamAvatar[]) {
@@ -178,7 +187,7 @@ export async function loadAllAvatars() {
 
     let rows = await TeamAvatar.find();
     await mirrorAvatars(rows.filter((a) => !a.mirrored));
-    await updateTeamAvatarUrls(rows);
+    invalidateTeams(await updateTeamAvatarUrls(rows));
     // Last, so no team points at a deleted file.
     await deleteFromR2([...replaced, ...absent].filter((a) => a.mirrored));
 
