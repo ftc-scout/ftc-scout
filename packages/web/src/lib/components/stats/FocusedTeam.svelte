@@ -34,7 +34,7 @@
 <a {href} transition:fly={{ y: 100, duration: 300 }}>
     {#if avatar}
         <div class="avatar-container">
-            <img src={avatar} alt="" class="avatar" width="40" height="40" loading="lazy" />
+            <img src={avatar} alt="" class="avatar" width="50" height="50" loading="lazy" />
         </div>
     {/if}
     <div class="content">
@@ -62,7 +62,7 @@
     a {
         display: flex;
         align-items: stretch;
-        gap: var(--lg-pad);
+        gap: var(--md-pad);
 
         text-decoration: none;
 
@@ -82,7 +82,7 @@
         color: var(--inverse-text-color);
         font-size: var(--lg-font-size);
 
-        padding: var(--lg-pad);
+        padding: var(--md-pad);
         border-radius: 5px;
 
         z-index: var(--focused-team-zi);
@@ -93,10 +93,10 @@
     .avatar {
         flex-shrink: 0;
 
-        width: 40px;
-        height: 40px;
+        width: 50px;
+        height: 50px;
         object-fit: contain;
-        border-radius: 4px;
+        border-radius: 5px;
     }
 
     .avatar-container {
