@@ -13,6 +13,9 @@
     import { tippyTheme } from "$lib/components/nav/DarkModeToggle.svelte";
     import Sponsor from "$lib/components/nav/Sponsor.svelte";
     import Select from "$lib/components/ui/form/Select.svelte";
+    import { visitorGeo } from "$lib/util/geo";
+    import { slide } from "svelte/transition";
+    import { cubicOut } from "svelte/easing";
     // import AlertBar from "$lib/components/nav/AlertBar.svelte";
 
     export let data;
@@ -21,6 +24,55 @@
     $: activeTeamsCount = $homeStore?.data?.activeTeamsCount;
     $: matchesPlayedCount = $homeStore?.data?.matchesPlayedCount;
     $: events = $homeStore?.data?.eventsOnDate;
+
+    // Today's events closest to the visitor's approximate (IP) location.
+    const NEARBY_MAX_KM = 150;
+    const NEARBY_COUNT = 7; // Max would be worlds
+
+    // The earth is flat right, right?
+    function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+        let x = (lon2 - lon1) * Math.cos((((lat1 + lat2) / 2) * Math.PI) / 180);
+        let y = lat2 - lat1;
+        return Math.sqrt(x * x + y * y) * 111.195;
+    }
+
+    $: geo = $visitorGeo;
+    $: nearbyEvents =
+        geo && events
+            ? events
+                  .flatMap((e) => {
+                      let { latitude, longitude } = e.location;
+                      if (latitude == null || longitude == null) return [];
+                      let km = distanceKm(geo!.latitude, geo!.longitude, latitude, longitude);
+                      return km <= NEARBY_MAX_KM ? [{ event: e, km }] : [];
+                  })
+                  .sort((a, b) => a.km - b.km)
+                  .slice(0, NEARBY_COUNT)
+            : [];
+    function countryName(code: string): string {
+        try {
+            return new Intl.DisplayNames(undefined, { type: "region" }).of(code) ?? code;
+        } catch {
+            return code;
+        }
+    }
+
+    $: geoLabel = geo
+        ? [geo.city, geo.region, geo.country && countryName(geo.country)]
+              .filter((part, i, all) => part && part != all[i - 1])
+              .join(", ")
+        : "";
+
+    // Countries that measure road distances in miles.
+    const MILES_COUNTRIES = ["US", "GB", "LR", "MM"];
+    $: useMiles = MILES_COUNTRIES.includes(geo?.country ?? "");
+
+    function printDistance(km: number, miles: boolean): string {
+        let unit = miles ? "mi" : "km";
+        let value = Math.round(miles ? km / 1.6 : km);
+        // IP locations are only accurate to about a city, so closer than that is just "nearby".
+        return value < 10 ? `< 10 ${unit}` : `${value} ${unit}`;
+    }
 
     $: wr = $homeStore?.data.tradWorldRecord;
     $: wrWithPens = $homeStore?.data.tradWorldRecordWithPenalties;
@@ -56,6 +108,31 @@
                 <p class="name">Matches Played</p>
             </a>
         </div>
+
+        {#if nearbyEvents.length}
+            <div class="events nearby" transition:slide={{ duration: 250, easing: cubicOut }}>
+                <div class="head">
+                    <h2>Events Near You</h2>
+                    <p title="Based on your approximate location">{geoLabel}</p>
+                </div>
+
+                <hr />
+
+                <ul>
+                    {#each nearbyEvents as { event: e, km }}
+                        <li>
+                            <a href="/events/{e.season}/{e.code}/matches">
+                                <span>{e.name}</span>
+                                <em class="loc">
+                                    <Location {...e.location} link={false} />
+                                    · {printDistance(km, useMiles)}
+                                </em>
+                            </a>
+                        </li>
+                    {/each}
+                </ul>
+            </div>
+        {/if}
 
         <div class="events">
             <div class="head">
@@ -284,6 +361,15 @@
 
     .events ul a .loc {
         color: var(--secondary-text-color);
+    }
+
+    .nearby {
+        border-color: var(--theme-color);
+    }
+
+    .nearby .head p {
+        color: var(--secondary-text-color);
+        text-align: right;
     }
 
     .wr {
