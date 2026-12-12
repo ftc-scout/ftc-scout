@@ -2,7 +2,10 @@
     import Navbar from "$lib/components/nav/Navbar.svelte";
     import { browser } from "$app/environment";
     import Sidebar from "$lib/components/nav/Sidebar.svelte";
-    import { afterNavigate } from "$app/navigation";
+    import OfflineNotice from "$lib/components/nav/OfflineNotice.svelte";
+    import PullToRefresh from "$lib/components/nav/PullToRefresh.svelte";
+    import { afterNavigate, beforeNavigate } from "$app/navigation";
+    import { historyTraversal } from "$lib/graphql/getData";
     import { sendAnalyticsRequest } from "./analytics";
 
     if (browser) {
@@ -21,6 +24,9 @@
     }
 
     afterNavigate(sendAnalyticsRequest);
+
+    beforeNavigate((nav) => historyTraversal(nav.type == "popstate"));
+    afterNavigate(() => historyTraversal(false));
 </script>
 
 <svelte:head>
@@ -41,6 +47,9 @@
     <slot />
 </div>
 
+<OfflineNotice />
+<PullToRefresh />
+
 <style>
     @import "/static/css/global.css";
     @import "/static/css/form-reset.css";
@@ -51,9 +60,12 @@
         margin-top: var(--navbar-size);
         margin-left: var(--sidebar-size);
         padding: var(--md-pad);
-        padding-bottom: 80px;
+        padding-left: calc(var(--md-pad) + var(--safe-left));
+        padding-right: calc(var(--md-pad) + var(--safe-right));
+        padding-bottom: calc(80px + var(--safe-bottom));
 
         overflow: auto;
+        overscroll-behavior-y: contain;
         max-height: calc(100vh - var(--navbar-size));
         scrollbar-gutter: stable both-edges;
 
@@ -68,8 +80,8 @@
 
     @media (max-width: 550px) {
         #content {
-            padding-left: 0;
-            padding-right: 0;
+            padding-left: var(--safe-left);
+            padding-right: var(--safe-right);
             scrollbar-gutter: initial;
         }
     }

@@ -67,7 +67,8 @@
         text-decoration: none;
 
         position: fixed;
-        bottom: 0;
+        /* The offline notice already pads for the safe area */
+        bottom: max(var(--safe-bottom), var(--offline-notice-height, 0px));
         margin: var(--md-gap);
         --team-bar-width: 350px;
         --team-bar-ss: var(--sidebar-size);
