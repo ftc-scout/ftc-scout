@@ -52,6 +52,8 @@ function geoFromCookie(): Geo | null {
 export const visitorGeo = readable<Geo | null>(null, (set) => {
     if (!browser) return;
     let geo = geoFromCookie();
-    // After hydration, because hydration errors :(
-    if (geo) queueMicrotask(() => set(geo));
+    if (!geo) return;
+    // Wait for after hydration actually finished so cpu is free
+    if ("requestIdleCallback" in window) requestIdleCallback(() => set(geo), { timeout: 1500 });
+    else setTimeout(() => set(geo), 300);
 });
