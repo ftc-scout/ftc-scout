@@ -4,10 +4,7 @@
     import WidthProvider from "$lib/components/WidthProvider.svelte";
 </script>
 
-<Head
-    title="API | FTCScout"
-    description="The developer APIs for FTCScout providing access to all our statistics and data."
-/>
+<Head title="API Terms | FTCScout" description="The Terms for the FTCScout API." />
 
 <WidthProvider width="100ch">
     <Card>
