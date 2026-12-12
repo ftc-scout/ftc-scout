@@ -1,5 +1,4 @@
 import { browser } from "$app/environment";
-import { parse } from "cookie";
 import { readable } from "svelte/store";
 
 export type Geo = {
@@ -31,7 +30,10 @@ function decodeBase64Url(value: string | undefined): string | null {
 }
 
 function geoFromCookie(): Geo | null {
-    let value = parse(document.cookie)[GEO_COOKIE_NAME];
+    let value = document.cookie
+        .split("; ")
+        .find((c) => c.startsWith(`${GEO_COOKIE_NAME}=`))
+        ?.slice(GEO_COOKIE_NAME.length + 1);
     let [lat, lon, country, city, region] = (value ?? "").split(",");
     let latitude = Number.parseFloat(lat);
     let longitude = Number.parseFloat(lon);
