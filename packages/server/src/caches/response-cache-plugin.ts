@@ -3,18 +3,17 @@ import { HeaderMap } from "@apollo/server";
 import crypto from "crypto";
 import { TaggedResponseCache } from "./tagged-cache";
 import { onCacheInvalidation } from "./invalidate";
-import { collectCacheTags } from "./tags";
+import { CacheTagCollector } from "./rules";
 
 interface CacheControlHint {
     maxAge?: number;
     edgeMaxAge?: number;
     scope?: "PUBLIC" | "PRIVATE";
-    tagged?: boolean;
 }
 
-// Operations that should be cached with their TTL in seconds, lowercase keys for case-insensitive matching
+// their data changes, see rules.ts). Lowercase keys for case-insensitive matching.
 const CACHE_CONFIG: Record<string, CacheControlHint> = {
-    homepage: { maxAge: 120, scope: "PUBLIC" }, // 1 minute
+    homepage: { maxAge: 120, scope: "PUBLIC" }, // 2 minutes
     teprecords: { maxAge: 600, scope: "PUBLIC" }, // 10 minutes
     matchrecords: { maxAge: 600, scope: "PUBLIC" },
     eventbycode: { maxAge: 300, scope: "PUBLIC" }, // 5 minutes
@@ -23,8 +22,8 @@ const CACHE_CONFIG: Record<string, CacheControlHint> = {
     teamsregionsearch: { maxAge: 3600, scope: "PUBLIC" }, // 1 hour
     combinedsearch: { maxAge: 3600, scope: "PUBLIC" },
     teamssearch: { maxAge: 3600, scope: "PUBLIC" },
-    team: { maxAge: 600, edgeMaxAge: 30, scope: "PUBLIC", tagged: true },
-    eventpage: { maxAge: 600, edgeMaxAge: 30, scope: "PUBLIC", tagged: true },
+    team: { maxAge: 600, edgeMaxAge: 30, scope: "PUBLIC" },
+    eventpage: { maxAge: 600, edgeMaxAge: 30, scope: "PUBLIC" },
 };
 
 const MAX_TAGS_PER_RESPONSE = 2000;
@@ -54,11 +53,10 @@ export function responseCachePlugin(cache: TaggedResponseCache): ApolloServerPlu
             let cacheKey: string | null = null;
             let operationName: string | null = null;
             let shouldCache = false;
-            let tagged = false;
             let ttl = 0;
             let edgeTtl = 0;
             let startedAt = 0;
-            let tags = new Set<string>();
+            let deps = new CacheTagCollector();
             let cachedResponse: any = null;
 
             return {
@@ -78,7 +76,6 @@ export function responseCachePlugin(cache: TaggedResponseCache): ApolloServerPlu
                     ttl = config.maxAge || 0;
                     edgeTtl = Math.min(config.edgeMaxAge ?? ttl, ttl);
                     shouldCache = ttl > 0;
-                    tagged = !!config.tagged;
 
                     if (!shouldCache) {
                         return;
@@ -122,10 +119,16 @@ export function responseCachePlugin(cache: TaggedResponseCache): ApolloServerPlu
                 },
 
                 async executionDidStart() {
-                    if (!shouldCache || !tagged) return;
+                    if (!shouldCache) return;
                     return {
-                        willResolveField({ source, info }) {
-                            collectCacheTags(info.parentType.name, source, tags);
+                        willResolveField({ source, args, info }) {
+                            deps.field(
+                                info.parentType.name,
+                                info.fieldName,
+                                source,
+                                args,
+                                info.path
+                            );
                         },
                     };
                 },
@@ -143,9 +146,17 @@ export function responseCachePlugin(cache: TaggedResponseCache): ApolloServerPlu
                         return;
                     }
 
-                    if (tags.size > MAX_TAGS_PER_RESPONSE || cache.changedSince(tags, startedAt)) {
+                    let tags = deps.tags;
+                    if (
+                        !deps.cacheable ||
+                        tags.size > MAX_TAGS_PER_RESPONSE ||
+                        cache.changedSince(tags, startedAt)
+                    ) {
                         return;
                     }
+                    // Values that change with time (an event starting) expire then.
+                    let storeFor = Math.min(ttl, Math.floor((deps.until - Date.now()) / 1000));
+                    if (storeFor <= 0) return;
 
                     // Cache the successful response
                     try {
@@ -155,7 +166,7 @@ export function responseCachePlugin(cache: TaggedResponseCache): ApolloServerPlu
                                 : null;
 
                         if (responseBody) {
-                            cache.set(cacheKey, responseBody, [...tags], ttl);
+                            cache.set(cacheKey, responseBody, [...tags], storeFor);
 
                             // Add cache headers
                             if (requestContext.response.http?.headers) {
