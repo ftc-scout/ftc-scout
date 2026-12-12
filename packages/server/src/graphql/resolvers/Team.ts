@@ -30,8 +30,6 @@ import { TeamEventParticipationGQL } from "./TeamEventParticipation";
 import { RegionOptionGQL } from "./enums";
 import { DATA_SOURCE } from "../../db/data-source";
 import { Event } from "../../db/entities/Event";
-import { TeamAvatar } from "../../db/entities/TeamAvatar";
-import { TeamAvatarGQL, avatarHistoryLoader } from "./TeamAvatar";
 import { getQuickStatsViewName, quickStatsViewExists } from "../../db/quickstats-materialized-view";
 
 const QuickStatGQL = new GraphQLObjectType({
@@ -198,14 +196,6 @@ export const TeamGQL: GraphQLObjectType = new GraphQLObjectType({
         avatar: {
             type: nullTy(StrTy).type,
             resolve: (t: Team) => t.avatarUrl ?? null,
-        },
-        avatarHistory: {
-            type: list(nn(TeamAvatarGQL)),
-            resolve: dataLoaderResolverList<Team, TeamAvatar, number>(
-                (t) => t.number,
-                (keys) => avatarHistoryLoader(keys),
-                (k, r) => k == r.teamNumber
-            ),
         },
         awards: {
             type: list(nn(AwardGQL)),

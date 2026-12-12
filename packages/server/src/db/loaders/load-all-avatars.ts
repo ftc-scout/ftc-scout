@@ -1,130 +1,186 @@
-import { Season } from "@ftc-scout/common";
+import { ALL_SEASONS, Season } from "@ftc-scout/common";
 import { In } from "typeorm";
-import { getAvatars } from "../../ftc-api/get-avatars";
+import { ListedAvatar, getAvatars } from "../../ftc-api/get-avatars";
 import { TeamAvatar } from "../entities/TeamAvatar";
 import { DATA_SOURCE } from "../data-source";
+import { R2_ENABLED, r2Delete, r2Put } from "../../r2";
 
 const MIN_FRACTION_PRESENT_FOR_REMOVAL = 0.5;
 
-const GONE_STATUSES = new Set([404, 410, 500]);
-const CHECK_CONCURRENCY = 10;
+const SAVE_CHUNK = 1000;
+const MIRROR_CONCURRENCY = 10;
+// The key contains the uuid, so an object never changes.
+const AVATAR_CACHE_CONTROL = "public, max-age=31536000, immutable";
 
-async function updateTeamAvatarUrls(season: Season, avatars: Map<number, string>) {
-    let numbers = [...avatars.keys()];
-    let urls = numbers.map((n) => TeamAvatar.urlFor(season, n, avatars.get(n)!));
+type ListedInSeason = ListedAvatar & { season: Season };
 
-    await DATA_SOURCE.query(
-        `UPDATE team SET avatar_url = data.url
-         FROM (SELECT unnest($1::int[]) AS number, unnest($2::text[]) AS url) AS data
-         WHERE team.number = data.number`,
-        [numbers, urls]
-    );
+async function getCurrentAvatars(
+    stored: TeamAvatar[]
+): Promise<Map<number, ListedInSeason | null>> {
+    let current = new Map<number, ListedInSeason | null>();
+
+    // Oldest to newest, so a newer stylesheet overrides an older one.
+    for (let season of ALL_SEASONS) {
+        let listed = await getAvatars(season);
+        let fromSeason = stored.filter((a) => a.season == season);
+
+        if (!listed || (listed.size == 0 && fromSeason.length)) {
+            if (listed) {
+                console.warn(
+                    `Found no avatars for season ${season}, but ${fromSeason.length} teams have ` +
+                        `their avatar from it. FIRST may have moved or changed the avatar stylesheet.`
+                );
+            }
+            fromSeason.forEach((a) => current.set(a.teamNumber, null));
+            continue;
+        }
+
+        for (let [team, avatar] of listed) {
+            current.set(team, avatar && { ...avatar, season });
+        }
+    }
+
+    return current;
 }
 
-async function isAvatarGone(avatar: TeamAvatar): Promise<boolean> {
+async function saveAvatars(avatars: TeamAvatar[]) {
+    if (!avatars.length) return;
+
+    console.info(`Saving ${avatars.length} new or changed avatars.`);
+
+    for (let i = 0; i < avatars.length; i += SAVE_CHUNK) {
+        await TeamAvatar.upsert(avatars.slice(i, i + SAVE_CHUNK), ["teamNumber"]);
+    }
+}
+
+async function copyToR2(avatar: TeamAvatar): Promise<boolean> {
     try {
-        let response = await fetch(avatar.url);
-        await response.body?.cancel();
-        return GONE_STATUSES.has(response.status);
+        let response = await fetch(avatar.sourceUrl);
+
+        let contentType = response.headers.get("content-type")?.split(";")[0].trim();
+        if (!response.ok || contentType != "image/png") {
+            await response.body?.cancel();
+            return false;
+        }
+
+        let body = new Uint8Array(await response.arrayBuffer());
+        if (body.length == 0) return false;
+
+        await r2Put(avatar.storageKey, body, "image/png", AVATAR_CACHE_CONTROL);
+        return true;
     } catch (e) {
-        console.error(`Failed to check avatar ${avatar.url}: ${e}`);
+        console.error(`Failed to copy avatar ${avatar.sourceUrl} to R2: ${e}`);
         return false;
     }
 }
 
-async function filterGone(avatars: TeamAvatar[]): Promise<TeamAvatar[]> {
-    let gone: TeamAvatar[] = [];
-    for (let i = 0; i < avatars.length; i += CHECK_CONCURRENCY) {
-        let chunk = avatars.slice(i, i + CHECK_CONCURRENCY);
-        let results = await Promise.all(chunk.map(isAvatarGone));
-        gone.push(...chunk.filter((_, j) => results[j]));
+// Failed copies keep their FIRST url and are retried next run.
+async function mirrorAvatars(pending: TeamAvatar[]) {
+    if (!R2_ENABLED || !pending.length) return;
+
+    console.info(`Copying ${pending.length} avatars to R2.`);
+
+    let copied = 0;
+    for (let i = 0; i < pending.length; i += MIRROR_CONCURRENCY) {
+        let chunk = pending.slice(i, i + MIRROR_CONCURRENCY);
+        let results = await Promise.all(chunk.map(copyToR2));
+
+        let done = chunk.filter((_, j) => results[j]);
+        if (done.length) {
+            // Match the uuid too, in case the team's avatar was replaced in the meantime.
+            await DATA_SOURCE.query(
+                `UPDATE team_avatar SET mirrored = true
+                 FROM (SELECT unnest($1::int[]) AS team_number, unnest($2::text[]) AS uuid) AS data
+                 WHERE team_avatar.team_number = data.team_number AND team_avatar.uuid = data.uuid`,
+                [done.map((a) => a.teamNumber), done.map((a) => a.uuid)]
+            );
+            done.forEach((a) => (a.mirrored = true));
+            copied += done.length;
+        }
     }
-    return gone;
+
+    console.info(`Copied ${copied}/${pending.length} avatars to R2.`);
 }
 
-async function removeDeletedAvatars(season: Season, avatars: Map<number, string>) {
-    let stored = await TeamAvatar.find({ where: { season } });
+async function updateTeamAvatarUrls(avatars: TeamAvatar[]) {
+    await DATA_SOURCE.query(
+        `UPDATE team SET avatar_url = data.url
+         FROM (SELECT unnest($1::int[]) AS number, unnest($2::text[]) AS url) AS data
+         WHERE team.number = data.number AND team.avatar_url IS DISTINCT FROM data.url`,
+        [avatars.map((a) => a.teamNumber), avatars.map((a) => a.url)]
+    );
 
-    let storedTeams = new Set(stored.map((a) => a.teamNumber));
-    let presentTeams = [...storedTeams].filter((t) => avatars.has(t)).length;
+    await DATA_SOURCE.query(
+        `UPDATE team SET avatar_url = NULL
+         WHERE avatar_url IS NOT NULL
+           AND NOT EXISTS (SELECT 1 FROM team_avatar a WHERE a.team_number = team.number)`
+    );
+}
+
+async function deleteFromR2(avatars: TeamAvatar[]) {
+    if (!R2_ENABLED) return;
+
+    for (let avatar of avatars) {
+        try {
+            await r2Delete(avatar.storageKey);
+        } catch (e) {
+            console.error(`Failed to delete avatar ${avatar.storageKey} from R2: ${e}`);
+        }
+    }
+}
+
+export async function loadAllAvatars() {
+    console.info(`Loading avatars.`);
+
+    let stored = await TeamAvatar.find();
+    let storedByTeam = new Map(stored.map((a) => [a.teamNumber, a]));
+    let current = await getCurrentAvatars(stored);
+
+    let changed: TeamAvatar[] = [];
+    let replaced: TeamAvatar[] = [];
+    for (let [team, listed] of current) {
+        if (!listed) continue;
+
+        let row = storedByTeam.get(team);
+        if (row && row.uuid == listed.uuid) {
+            if (row.season == listed.season && row.sourceUrl == listed.url) continue;
+            row.season = listed.season;
+            row.sourceUrl = listed.url;
+            changed.push(row);
+        } else {
+            if (row) replaced.push(row);
+            changed.push(TeamAvatar.fromListed(team, listed.season, listed));
+        }
+    }
+
+    let present = stored.filter((a) => current.has(a.teamNumber)).length;
     let trustAbsence =
-        storedTeams.size == 0 ||
-        presentTeams / storedTeams.size >= MIN_FRACTION_PRESENT_FOR_REMOVAL;
+        stored.length == 0 || present / stored.length >= MIN_FRACTION_PRESENT_FOR_REMOVAL;
 
     if (!trustAbsence) {
         console.warn(
-            `Only ${presentTeams}/${storedTeams.size} teams with stored avatars are present in ` +
-                `the ${season} avatar stylesheet. Not removing avatars of absent teams this run.`
+            `Only ${present}/${stored.length} teams with an avatar are listed by FIRST. ` +
+                `Not removing the avatars of the others this run.`
         );
     }
 
-    let absent = trustAbsence ? stored.filter((a) => !avatars.has(a.teamNumber)) : [];
-    let superseded = stored.filter(
-        (a) => avatars.has(a.teamNumber) && avatars.get(a.teamNumber) != a.uuid
-    );
-    let toDelete = [...absent, ...(await filterGone(superseded))];
+    let absent = trustAbsence ? stored.filter((a) => !current.has(a.teamNumber)) : [];
 
-    if (!toDelete.length) return;
+    await saveAvatars(changed);
 
-    console.info(
-        `Removing ${toDelete.length} avatars deleted by FIRST for season ${season} ` +
-            `(teams: ${[...new Set(toDelete.map((a) => a.teamNumber))].join(", ")}).`
-    );
-
-    await DATA_SOURCE.transaction(async (em) => {
-        await em.delete(TeamAvatar, { id: In(toDelete.map((a) => a.id)) });
-
-        let deletedUrls = toDelete.map((a) => a.url);
-        // URL expression must match TeamAvatar.urlFor.
-        await em.query(
-            `UPDATE team SET avatar_url = (
-                SELECT 'https://event-portal.firstinspires.org/ftc/' || (ta.season + 1)
-                    || '/avatars/composed/' || ta.team_number || '_' || ta.uuid
-                FROM team_avatar ta
-                WHERE ta.team_number = team.number
-                ORDER BY ta.season DESC, ta.id DESC
-                LIMIT 1
-            )
-            WHERE team.avatar_url = ANY($1::text[])`,
-            [deletedUrls]
+    if (absent.length) {
+        console.info(
+            `Removing the avatars of ${absent.length} teams FIRST no longer lists ` +
+                `(teams: ${absent.map((a) => a.teamNumber).join(", ")}).`
         );
-    });
-}
-
-export async function loadAllAvatars(season: Season) {
-    console.info(`Loading avatars for season ${season}.`);
-
-    let avatars = await getAvatars(season);
-
-    if (avatars.size == 0) {
-        // Also covers failed requests, so never treat this as "every avatar was removed".
-        console.info(`No avatars found for season ${season}.`);
-        return;
+        await TeamAvatar.delete({ teamNumber: In(absent.map((a) => a.teamNumber)) });
     }
 
-    console.info(`Fetched ${avatars.size} avatars.`);
+    let rows = await TeamAvatar.find();
+    await mirrorAvatars(rows.filter((a) => !a.mirrored));
+    await updateTeamAvatarUrls(rows);
+    // Last, so no team points at a deleted file.
+    await deleteFromR2([...replaced, ...absent].filter((a) => a.mirrored));
 
-    let numbers = [...avatars.keys()];
-    let existing = await TeamAvatar.find({ where: { teamNumber: In(numbers) } });
-    let existingUuids = new Set(existing.map((e) => `${e.teamNumber}_${e.uuid}`));
-
-    let toInsert = [...avatars.entries()]
-        .filter(([number, uuid]) => !existingUuids.has(`${number}_${uuid}`))
-        .map(([number, uuid]) => TeamAvatar.fromParsed(season, number, uuid));
-
-    if (toInsert.length) {
-        console.info(`Adding ${toInsert.length} new avatar versions to the database.`);
-
-        await DATA_SOURCE.createQueryBuilder()
-            .insert()
-            .into(TeamAvatar)
-            .values(toInsert)
-            .orIgnore()
-            .execute();
-    }
-
-    await updateTeamAvatarUrls(season, avatars);
-    await removeDeletedAvatars(season, avatars);
-
-    console.info(`Finished loading avatars for season ${season}.`);
+    console.info(`Finished loading avatars.`);
 }

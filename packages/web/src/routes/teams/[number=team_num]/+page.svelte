@@ -57,12 +57,6 @@
         killHash: true,
     });
 
-    // Find avatar this season, otherwise use oldest available avatar
-    $: seasonAvatar =
-        (team?.avatarHistory ?? []).find((a) => a.season <= $season) ??
-        team?.avatarHistory.at(-1) ??
-        null;
-
     setContext(SHOW_REMOTE_FOCUS_CTX, false);
 </script>
 
@@ -83,8 +77,8 @@
 
         <Card>
             <div class="title-row">
-                {#if seasonAvatar}
-                    <img src={seasonAvatar.url} alt="" class="avatar" />
+                {#if team.avatar}
+                    <img src={team.avatar} alt="" class="avatar" />
                 {/if}
                 <h1>{team.number} - {team.name}</h1>
             </div>

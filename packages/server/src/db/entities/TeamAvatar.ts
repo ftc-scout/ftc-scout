@@ -1,56 +1,49 @@
 import { Season } from "@ftc-scout/common";
-import {
-    BaseEntity,
-    Column,
-    CreateDateColumn,
-    DeepPartial,
-    Entity,
-    Index,
-    PrimaryGeneratedColumn,
-} from "typeorm";
+import { BaseEntity, Column, DeepPartial, Entity, PrimaryColumn } from "typeorm";
+import { r2PublicUrl } from "../../r2";
+import { ListedAvatar } from "../../ftc-api/get-avatars";
 
+// A team's current avatar.
 @Entity()
-@Index(["teamNumber", "uuid"], { unique: true })
 export class TeamAvatar extends BaseEntity {
-    @PrimaryGeneratedColumn()
-    id!: number;
-
-    @Column("int")
-    @Index()
+    @PrimaryColumn("int")
     teamNumber!: number;
-
-    @Column("smallint")
-    season!: Season;
 
     @Column()
     uuid!: string;
 
-    @CreateDateColumn({ type: "timestamptz" })
-    createdAt!: Date;
+    // The newest season whose stylesheet lists this avatar.
+    @Column("smallint")
+    season!: Season;
+
+    @Column("text")
+    sourceUrl!: string;
+
+    // Whether the image has been copied to R2.
+    @Column("boolean", { default: false })
+    mirrored!: boolean;
 
     get url(): string {
-        return TeamAvatar.urlFor(this.season, this.teamNumber, this.uuid);
+        return this.r2Url ?? this.sourceUrl;
     }
 
-    // needed for url getter
-    toJSON() {
-        return {
-            id: this.id,
-            teamNumber: this.teamNumber,
-            season: this.season,
-            uuid: this.uuid,
-            url: this.url,
-            createdAt: this.createdAt,
-        };
+    get r2Url(): string | null {
+        return this.mirrored ? r2PublicUrl(this.storageKey) : null;
     }
 
-    static urlFor(season: Season, teamNumber: number, uuid: string): string {
-        return `https://event-portal.firstinspires.org/ftc/${
-            season + 1
-        }/avatars/composed/${teamNumber}_${uuid}`;
+    // FIRST keeps the uuid when an avatar carries over to a new season, so the key has no season.
+    // Cloudflare only caches known extensions by default, so keep .png or every view is an R2 read.
+    get storageKey(): string {
+        return `avatars/${this.teamNumber}_${this.uuid}.png`;
     }
 
-    static fromParsed(season: Season, teamNumber: number, uuid: string): TeamAvatar {
-        return TeamAvatar.create({ season, teamNumber, uuid } satisfies DeepPartial<TeamAvatar>);
+    static fromListed(teamNumber: number, season: Season, listed: ListedAvatar): TeamAvatar {
+        return TeamAvatar.create({
+            teamNumber,
+            season,
+            uuid: listed.uuid,
+            sourceUrl: listed.url,
+            mirrored: false,
+        } satisfies DeepPartial<TeamAvatar>);
     }
 }

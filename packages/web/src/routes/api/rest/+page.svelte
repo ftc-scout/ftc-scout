@@ -116,21 +116,6 @@
             </section>
 
             <section>
-                <code class="route">/teams/<span class="var">:number</span>/avatars</code>
-                <p>
-                    Get a team's full avatar history. A team can change their avatar, so this
-                    returns all avatars a team has used over time, from new to old. Newest is the
-                    same as the <code>avatar</code>
-                    field on the <code>/teams/:number</code> route.
-                </p>
-                <p>Returns all fields of the <code>TeamAvatar</code> GraphQL type.</p>
-                <p>
-                    Does <b>not</b> <code class="resp-code">404</code> if the team does not exist;
-                    instead returns <code>[]</code>.
-                </p>
-            </section>
-
-            <section>
                 <code class="route">
                     /teams/search?region=<span class="var">RegionOption</span
                     >&ZeroWidthSpace;&limit=<span class="var">Int</span

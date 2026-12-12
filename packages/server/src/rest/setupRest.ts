@@ -13,7 +13,6 @@ import {
     DESCRIPTORS,
 } from "@ftc-scout/common";
 import { Award } from "../db/entities/Award";
-import { avatarHistoryLoader } from "../graphql/resolvers/TeamAvatar";
 import { TeamMatchParticipation } from "../db/entities/TeamMatchParticipation";
 import { Event } from "../db/entities/Event";
 import { DateTime } from "luxon";
@@ -52,7 +51,6 @@ export function setupRest(app: Express) {
     app.get(pre + "teams/:number(\\d+)/awards", teamAwards);
     app.get(pre + "teams/:number(\\d+)/matches", teamMatches);
     app.get(pre + "teams/:number(\\d+)/quick-stats", teamQuickStats);
-    app.get(pre + "teams/:number(\\d+)/avatars", teamAvatars);
     app.get(pre + "teams/search", teamSearch);
 
     app.get(pre + "events/:season(\\d+)/:code", eventByCode);
@@ -74,12 +72,6 @@ async function teamByNumber(req: Request<{ number: string }>, res: Response) {
 
     let { avatarUrl, ...rest } = team;
     res.send({ ...rest, avatar: avatarUrl ?? null });
-}
-
-async function teamAvatars(req: Request<{ number: string }>, res: Response) {
-    let teamNumber = +req.params.number;
-
-    res.send(await avatarHistoryLoader([teamNumber]));
 }
 
 async function getTeps(
