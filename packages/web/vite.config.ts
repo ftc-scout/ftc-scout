@@ -7,6 +7,12 @@ export default defineConfig((mode) => ({
     },
     optimizeDeps: {
         exclude: ["@graphql-typed-document-node/core", "svelte-fa"],
+        esbuildOptions: {
+            target: "safari14",
+        },
+    },
+    build: {
+        target: ["es2020", "safari14"],
     },
     // Resolves importing common.
     resolve: {
