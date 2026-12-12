@@ -24,7 +24,10 @@ import {
 } from "../entities/dyn/team-event-participation";
 import { exit } from "process";
 import { IS_DEV } from "../../constants";
-import { newMatchesKey, pubsub } from "../../graphql/resolvers/pubsub";
+import { newMatchesKey, publishToAllWorkers } from "../../graphql/resolvers/pubsub";
+import { refreshQuickStatsMaterializedView } from "../quickstats-materialized-view";
+import { invalidateEvents } from "../../caches/event";
+import { invalidateTeams } from "../../caches/team";
 
 const IGNORED_MATCHES = [
     //cSpell:disable
@@ -49,6 +52,8 @@ export async function loadAllMatches(season: Season, loadType: LoadType) {
     let events = await eventsToFetch(season, loadType);
 
     console.info(`Got ${events.length} events to fetch.`);
+
+    let changedTeams = new Set<number>();
 
     for (let i = 0; i < events.length; i++) {
         let event = events[i];
@@ -118,6 +123,12 @@ export async function loadAllMatches(season: Season, loadType: LoadType) {
 
             publishMatchUpdates(updatedMatches);
 
+            if (updatedMatches.length) {
+                allTeams.forEach((t) => changedTeams.add(t));
+                invalidateEvents(season, [event.code]);
+                invalidateTeams(allTeams);
+            }
+
             console.info(`Loaded ${i + 1}/${events.length}.`);
         } catch (e) {
             console.error(`Loaded ${i + 1}/${events.length} !!! ERROR !!!`);
@@ -133,6 +144,14 @@ export async function loadAllMatches(season: Season, loadType: LoadType) {
         season,
         matches: true,
     }).save();
+
+    try {
+        await refreshQuickStatsMaterializedView(season);
+        invalidateTeams(changedTeams);
+    } catch (e) {
+        console.error(`Failed to refresh quickstats view for ${season}.`);
+        console.error(e);
+    }
 
     console.info(`Finished loading events.`);
 }
@@ -187,6 +206,8 @@ function publishMatchUpdates(matches: Match[]) {
 
     for (let eventCode of Object.keys(grouped)) {
         let eMatches = grouped[eventCode];
-        pubsub.publish(newMatchesKey(matches[0].eventSeason, eventCode), { newMatches: eMatches });
+        publishToAllWorkers(newMatchesKey(matches[0].eventSeason, eventCode), {
+            newMatches: eMatches,
+        });
     }
 }

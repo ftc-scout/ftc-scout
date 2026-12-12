@@ -19,11 +19,14 @@
 
     $: if (!shownTabs.some((t) => t[2] == selectedTab) && shownTabs.length)
         selectedTab = shownTabs[0][2];
+
+    let tabsWidth = 0;
+    let cardWidth = 0;
 </script>
 
 {#if shownTabs.length}
     <Card vis={false}>
-        <div class="tabs">
+        <div class="tabs" bind:offsetWidth={tabsWidth}>
             {#each shownTabs as [icon, name, id]}
                 <a
                     class="tab"
@@ -37,7 +40,11 @@
             {/each}
         </div>
 
-        <div class="card" class:flat-top={shownTabs[0][2] == selectedTab}>
+        <div
+            class="card"
+            class:flat-top={shownTabs[0][2] == selectedTab && cardWidth <= tabsWidth}
+            bind:offsetWidth={cardWidth}
+        >
             <slot />
         </div>
     </Card>
@@ -51,6 +58,12 @@
         gap: var(--md-gap);
         align-items: center;
         justify-content: left;
+
+        /* Make sure tabs don't move when switching to tab with contents wider than requested size */
+        max-width: var(--requested-width);
+        margin: 0 auto;
+        /* Avoid border weirdness if last tab is up against right side */
+        padding-right: 8px;
     }
 
     .tab {
@@ -63,11 +76,15 @@
         border-top-left-radius: 8px;
         border-top-right-radius: 8px;
         border: 1px solid transparent;
-        border-bottom: 1px solid var(--sep-color);
+        border-bottom: none !important;
 
         transform: translate(0, 1px);
 
         cursor: pointer;
+
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     .tab:hover {
@@ -75,23 +92,22 @@
         background: var(--tab-hover-color);
     }
 
+    /* Far left tab shows "under" the card where the border radius is, so extend hover color down */
+    .tabs:has(.tab:first-child:hover:not(.selected)):after {
+        position: absolute;
+        content: "";
+        background: var(--tab-hover-color);
+        top: 100%;
+        height: 20px;
+        left: 0px;
+        width: 20px;
+    }
+
     .tab.selected {
         background: var(--fg-color);
 
         border: 1px solid var(--sep-color);
-        border-bottom: 1px solid transparent;
-    }
-
-    .tab:first-child:not(.selected):not(:focus-visible) {
-        /* Fix extra border */
-        clip-path: polygon(
-            0 0,
-            100% 0,
-            100% 100%,
-            8px 100%,
-            8px calc(100% - 1px),
-            0 calc(100% - 1px)
-        );
+        z-index: 1; /* Stack selected tab above card, so top border of card in selected tab's area is hidden behind selected tab */
     }
 
     .card {
@@ -100,13 +116,16 @@
         border-radius: 8px;
 
         padding: var(--lg-pad);
+
+        /* Stack card over non-selected tabs, so tab hover background is behind card */
+        position: relative;
     }
 
     .flat-top {
         border-top-left-radius: 0;
     }
 
-    @media (max-width: 650px) {
+    @media (max-width: 825px) {
         .tab:not(.selected) .maybe-hide {
             display: none;
         }

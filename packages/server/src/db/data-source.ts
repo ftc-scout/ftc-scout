@@ -1,18 +1,18 @@
 import { DataSource } from "typeorm";
-import { DATABASE_URL, LOGGING, SYNC_DB } from "../constants";
+import { DATABASE_URL, DB_POOL_SIZE, DB_TIMEOUT, LOGGING } from "../constants";
 import { ENTITIES } from "./entities";
 import { SnakeNamingStrategy } from "typeorm-naming-strategies";
 
 export const DATA_SOURCE = new DataSource({
     type: "postgres",
     url: DATABASE_URL,
-    synchronize: SYNC_DB,
+    synchronize: false, // schema sync runs manually in index.ts so quickstats views can be dropped first
     logging: LOGGING,
     entities: ENTITIES,
     namingStrategy: new SnakeNamingStrategy(),
-    // extra: {
-    //     connectionTimeoutMillis: DB_TIMEOUT,
-    //     query_timeout: DB_TIMEOUT,
-    //     statement_timeout: DB_TIMEOUT,
-    // },
+    extra: {
+        max: DB_POOL_SIZE,
+        statement_timeout: DB_TIMEOUT,
+        idle_in_transaction_session_timeout: DB_TIMEOUT,
+    },
 });
