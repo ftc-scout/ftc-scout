@@ -44,7 +44,11 @@
             <section>
                 <code class="route">/teams/<span class="var">:number</span></code>
                 <p>Get a team by their number.</p>
-                <p>Returns all scalar fields of the <code>Team</code> GraphQL type.</p>
+                <p>
+                    Returns all scalar fields of the <code>Team</code> GraphQL type, plus an
+                    <code>avatar</code> field with the team's current avatar, or <code>null</code> if
+                    they don't have one.
+                </p>
                 <p><code class="resp-code">404</code>s if the team does not exist.</p>
             </section>
 

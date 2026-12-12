@@ -193,6 +193,10 @@ export const TeamGQL: GraphQLObjectType = new GraphQLObjectType({
         website: nullTy(StrTy),
         createdAt: DateTimeTy,
         updatedAt: DateTimeTy,
+        avatar: {
+            type: nullTy(StrTy).type,
+            resolve: (t: Team) => t.avatarUrl ?? null,
+        },
         awards: {
             type: list(nn(AwardGQL)),
             args: { season: nullTy(IntTy) },

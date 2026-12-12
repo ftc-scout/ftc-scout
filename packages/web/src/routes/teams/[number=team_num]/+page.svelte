@@ -76,7 +76,12 @@
         </ErrorPage>
 
         <Card>
-            <h1>{team.number} - {team.name}</h1>
+            <div class="title-row">
+                {#if team.avatar}
+                    <img src={team.avatar} alt="" class="avatar" />
+                {/if}
+                <h1>{team.number} - {team.name}</h1>
+            </div>
 
             <InfoIconRow icon={faSchool}>{team.schoolName}</InfoIconRow>
 
@@ -181,5 +186,28 @@
         align-items: center;
         gap: var(--md-gap);
         text-align: center;
+    }
+
+    .avatar {
+        object-fit: contain;
+        image-rendering: pixelated;
+        border-radius: 4px;
+        flex-shrink: 0;
+    }
+
+    .title-row {
+        display: flex;
+        align-items: center;
+        gap: var(--lg-gap);
+        margin-bottom: var(--lg-gap);
+    }
+
+    .title-row .avatar {
+        width: 40px;
+        height: 40px;
+    }
+
+    .title-row h1 {
+        margin: 0;
     }
 </style>
