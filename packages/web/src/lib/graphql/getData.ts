@@ -32,10 +32,14 @@ export async function getData<Data = any, Variables extends OperationVariables =
 
     let result: Writable<ApolloQueryResult<Data> | null> = writable(null);
 
-    queryResult.then((r) => {
-        result.set(r);
-        if (bypassCacheKey) cache[keyWithVars] = r;
-    });
+    queryResult.then(
+        (r) => {
+            result.set(r);
+            if (bypassCacheKey) cache[keyWithVars] = r;
+        },
+        // An error with SSR would crash the web server
+        () => {}
+    );
 
     if (!browser) {
         // We are doing SSR so we must have the data.
@@ -70,10 +74,15 @@ export function getDataSync<Data = any, Variables extends OperationVariables = o
 
     let result: Writable<ApolloQueryResult<Data> | null> = writable(null);
 
-    queryResult.then((r) => {
-        result.set(r);
-        if (bypassCacheKey) cache[keyWithVars] = r;
-    });
+    queryResult.then(
+        (r) => {
+            result.set(r);
+            if (bypassCacheKey) cache[keyWithVars] = r;
+        },
+        // A failed query leaves the result null. Without this handler the failure is an
+        // unhandled rejection, which ends the whole server when rendering on it (SSR).
+        () => {}
+    );
 
     return result;
 }
