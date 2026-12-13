@@ -57,6 +57,8 @@
                 >.
             </p>
             <p>You can view the full documentation for this API <a href="/api/rest">here</a>.</p>
+
+            <b>All users of the API are required to follow its <a href="/api/terms/">terms</a></b>
         </div>
     </Card>
 </WidthProvider>

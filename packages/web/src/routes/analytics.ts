@@ -8,10 +8,11 @@ const ANALYTICS_URL = `http${s}://${env.PUBLIC_SERVER_ORIGIN}/analytics`;
 
 let lastPath = "";
 let lastRest = "";
-let sessionId = crypto.randomUUID();
+let sessionId = crypto.randomUUID? crypto.randomUUID() : null;
 let timeout: NodeJS.Timeout;
 
 export function sendAnalyticsRequest(navigate: AfterNavigate) {
+    if (!sessionId) return;
     if (!browser) return;
     if (!navigator.sendBeacon) return;
 

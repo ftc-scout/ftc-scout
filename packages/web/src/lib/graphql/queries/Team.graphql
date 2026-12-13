@@ -13,6 +13,7 @@ query Team($number: Int!, $season: Int!) {
         sponsors
         rookieYear
         activeSeasons
+        avatar
         quickStats(season: $season) {
             tot {
                 value
