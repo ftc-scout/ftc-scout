@@ -137,12 +137,25 @@ export async function recomputeLeagueRankings(
         `Recomputing league rankings for ${leagueCode} (${season}, region: ${leagueRegion})`
     );
 
+    // Don't fail back to parent leagues
+    let strictTeamNumbers = new Set(
+        (
+            await LeagueTeam.find({
+                where: { season, leagueCode: league.code, regionCode: leagueRegion },
+                select: ["teamNumber"],
+            })
+        ).map((t) => t.teamNumber)
+    );
+    if (!strictTeamNumbers.size) {
+        await clearLeagueRankings(season, leagueCode, leagueRegion);
+        return;
+    }
+
     let { leagueMeetCodes, tournamentCodes, includedLeagues } = await eventsForLeague(
         season,
         league
     );
     let allEventCodes = [...new Set([...leagueMeetCodes, ...tournamentCodes])];
-    let allEventCodesLeague = [...new Set([...leagueMeetCodes, ...tournamentCodes])];
 
     if (!allEventCodes.length) {
         await clearLeagueRankings(season, leagueCode, leagueRegion);
@@ -161,18 +174,6 @@ export async function recomputeLeagueRankings(
         let allLeagueMeetCodesInRegion = allLeaugeMeetsInRegion.map((e) => e.code);
         allEventCodes = allEventCodes.concat(allLeagueMeetCodesInRegion);
     }
-
-    let strictTeamNumbers = new Set(
-        (
-            await LeagueTeam.find({
-                where: {
-                    season,
-                    leagueCode: league.code,
-                    regionCode: regionCondition(league.regionCode),
-                },
-            })
-        ).map((t) => t.teamNumber)
-    );
 
     let matches = await DATA_SOURCE.getRepository(Match)
         .createQueryBuilder("m")
@@ -215,20 +216,10 @@ export async function recomputeLeagueRankings(
         leagueCode: l.code,
         regionCode: regionCondition(l.regionCode),
     }));
-    let leagueTeams = leagueTeamWhere.length
-        ? await LeagueTeam.find({
-              where: leagueTeamWhere,
-          })
-        : [];
-    let eventTeamNumbers = allFrontendMatches
-        .filter((m) => allEventCodesLeague.includes(m.eventCode))
-        .flatMap((m) => m.teams.map((t) => t.teamNumber))
-        .filter((n): n is number => n != null);
+    let leagueTeams = await LeagueTeam.find({ where: leagueTeamWhere });
 
     // Parent leagues list the members of their children, so teams can appear more than once.
-    let teamNumbers = [
-        ...new Set(leagueTeams.length ? leagueTeams.map((t) => t.teamNumber) : eventTeamNumbers),
-    ];
+    let teamNumbers = [...new Set(leagueTeams.map((t) => t.teamNumber))];
     let isLeagueTeam = new Set(teamNumbers);
 
     let descriptor = DESCRIPTORS[season];
@@ -274,7 +265,7 @@ export async function recomputeLeagueRankings(
     );
 
     stats = stats
-        .filter((s) => strictTeamNumbers.size === 0 || strictTeamNumbers.has(s.teamNumber))
+        .filter((s) => strictTeamNumbers.has(s.teamNumber))
         .sort((a, b) => a.rank - b.rank)
         .map((s, i) => ({ ...s, rank: i + 1 }));
     let totalsByTeam = new Map(allMatchStats.map((s) => [s.teamNumber, s]));
