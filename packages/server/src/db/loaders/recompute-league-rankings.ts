@@ -23,7 +23,7 @@ import { LeagueRankingSchemas } from "../entities/dyn/league-ranking";
 import { FindOptionsWhere, In, IsNull, Not } from "typeorm";
 import { exit } from "process";
 import { IS_DEV } from "../../constants";
-import { invalidateEvents } from "../../caches/event";
+import { invalidateLeagues } from "../../caches/league";
 
 /*This seems to be a mistake in the ftc-events logic, where league meets
  * not in the league were/are being counted towards league rankings, even though they shouldn't be.
@@ -96,19 +96,15 @@ export async function recomputeLeagues(
         }
     }
 
-    // Every event of a league shows its rankings, and their pages are cached.
-    let events = await Event.find({
-        where: leagues.map(({ code, regionCode }) => ({
-            season,
-            leagueCode: code,
-            ...(regionCode != null ? { regionCode } : {}),
-        })),
-        select: { code: true },
-    });
-    invalidateEvents(
-        season,
-        events.map((e) => e.code)
-    );
+    // Invalidating leagues needs a region code
+    let unresolved = leagues.filter((l) => l.regionCode == null);
+    let resolved = unresolved.length
+        ? await League.find({
+              where: unresolved.map((l) => ({ season, code: l.code })),
+              select: ["code", "regionCode"],
+          })
+        : [];
+    invalidateLeagues(season, [...leagues, ...resolved]);
     return failures;
 }
 
@@ -290,17 +286,6 @@ export async function recomputeLeagueRankings(
         return s;
     });
 
-    let repo = DATA_SOURCE.getRepository(LeagueRankingSchemas[season]);
-    await repo
-        .createQueryBuilder()
-        .delete()
-        .where("season = :season AND league_code = :leagueCode AND region_code = :regionCode", {
-            season,
-            leagueCode,
-            regionCode: leagueRegion,
-        })
-        .execute();
-
     let rows = stats
         .filter((s) => s.hasStats)
         .map((s) => ({
@@ -328,9 +313,21 @@ export async function recomputeLeagueRankings(
             opr: s.opr,
         }));
 
-    if (rows.length) {
-        await repo.save(rows, { chunk: 200 });
-    }
+    await DATA_SOURCE.transaction(async (em) => {
+        let repo = em.getRepository(LeagueRankingSchemas[season]);
+        await repo
+            .createQueryBuilder()
+            .delete()
+            .where("season = :season AND league_code = :leagueCode AND region_code = :regionCode", {
+                season,
+                leagueCode,
+                regionCode: leagueRegion,
+            })
+            .execute();
+        if (rows.length) {
+            await repo.save(rows, { chunk: 200 });
+        }
+    });
 }
 
 async function clearLeagueRankings(season: Season, leagueCode: string, regionCode: string) {

@@ -8,6 +8,7 @@ import { LeagueTeam } from "../entities/LeagueTeam";
 import { getLeagueMembership } from "../../ftc-api/get-league-membership";
 import { LeagueRankingSchemas } from "../entities/dyn/league-ranking";
 import { In, Not } from "typeorm";
+import { invalidateLeagues } from "../../caches/league";
 
 type LoadAllLeaguesOptions = {
     markMatchesStale?: boolean;
@@ -70,10 +71,11 @@ export async function loadAllLeagues(season: Season, opts: LoadAllLeaguesOptions
         );
     }
 
+    let removed: League[] = [];
     await DATA_SOURCE.transaction(async (em) => {
         // FIRST moves and renames leagues during the season, so remove the ones it no longer lists.
         let listed = new Set(deduped.map((l) => `${l.code}-${l.regionCode}`));
-        let removed = (await em.find(League, { where: { season } })).filter(
+        removed = (await em.find(League, { where: { season } })).filter(
             (l) => !listed.has(`${l.code}-${l.regionCode}`)
         );
         for (let { code, regionCode } of removed) {
@@ -116,6 +118,7 @@ export async function loadAllLeagues(season: Season, opts: LoadAllLeaguesOptions
             await em.save(status);
         }
     });
+    invalidateLeagues(season, removed);
 
     let failedRecomputes = recomputeRankings ? await recomputeLeagues(season, deduped) : 0;
 

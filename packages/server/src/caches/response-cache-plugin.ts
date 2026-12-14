@@ -125,7 +125,7 @@ export function responseCachePlugin(cache: TaggedResponseCache): ApolloServerPlu
                     if (!shouldCache || !tagged) return;
                     return {
                         willResolveField({ source, info }) {
-                            collectCacheTags(info.parentType.name, source, tags);
+                            collectCacheTags(info.parentType.name, info.fieldName, source, tags);
                         },
                     };
                 },
