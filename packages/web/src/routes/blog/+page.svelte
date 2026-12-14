@@ -18,6 +18,7 @@
     import Week5 from "./posts/Week5.svelte";
     import Week6 from "./posts/Week6.svelte";
     import Week7 from "./posts/Week7.svelte";
+    import Week50 from "./posts/Week50.svelte";
 </script>
 
 <Head
@@ -26,6 +27,7 @@
 />
 
 <WidthProvider width="90ch">
+    <Week50 />
     <Week7 />
     <SeasonMarker season={Season.PowerPlay} />
     <Week6 />
