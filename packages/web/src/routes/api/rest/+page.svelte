@@ -195,6 +195,23 @@
                 </p>
                 <section>
                     <code class="route">
+                        /events/<span class="var">:season</span>/<span class="var">:code</span
+                        >/quick-stats?region=<span class="var">RegionOption</span>
+                    </code>
+                    <p>
+                        Get the quick stats of every team at the event for the event's season: each
+                        team's best OPRs of the season and how they rank. If the region is specified
+                        the rankings are for inside that region.
+                    </p>
+                    <p>
+                        Returns a list of all fields of the <code>QuickStats</code> GraphQL type,
+                        the same as <code>/teams/:number/quick-stats</code>, ordered by team number.
+                        Teams without stats in the season are left out.
+                    </p>
+                    <p><code class="resp-code">404</code>s if the event does not exist.</p>
+                </section>
+                <section>
+                    <code class="route">
                         /events/search/<span class="var">:season</span>?region=<span class="var"
                             >RegionOption</span
                         >&ZeroWidthSpace;&type=<span class="var">EventType</span

@@ -20,7 +20,7 @@ import { Match } from "../db/entities/Match";
 import { DATA_SOURCE } from "../db/data-source";
 import { frontendMSFromDB } from "../graphql/dyn/match-score";
 import { FindOptionsWhere, In } from "typeorm";
-import { getQuickStats } from "../graphql/resolvers/Team";
+import { getQuickStats, getQuickStatsOfTeams } from "../graphql/resolvers/Team";
 import { addTypename } from "../graphql/dyn/tep";
 
 const pre = "/rest/v1/";
@@ -58,6 +58,7 @@ export function setupRest(app: Express) {
     app.get(pre + "events/:season(\\d+)/:code/awards", eventAwards);
     app.get(pre + "events/:season(\\d+)/:code/teams", eventTeams);
     app.get(pre + "events/:season(\\d+)/:code/preview", eventPreview);
+    app.get(pre + "events/:season(\\d+)/:code/quick-stats", eventQuickStats);
     app.get(pre + "events/search/:season(\\d+)", eventSearch);
 }
 
@@ -534,5 +535,41 @@ async function eventPreview(req: Request<{ season: string; code: string }>, res:
                 event: eventMap.get(entry?.eventCode ?? "") ?? null,
             };
         })
+    );
+}
+
+async function eventQuickStats(req: Request<{ season: string; code: string }>, res: Response) {
+    let season = +req.params.season;
+    let code = req.params.code;
+    let region = req.query.region as RegionOption | undefined;
+
+    if (!isSeason(season)) {
+        res.status(400).send(`Invalid season ${season}.`);
+        return;
+    }
+
+    if (region && !isRegion(region)) {
+        res.status(400).send(`Invalid region ${region}.`);
+        return;
+    }
+
+    let event = await Event.findOneBy({ season, code });
+
+    if (!event) {
+        res.status(404).send(`No event in season ${season} with code ${code}.`);
+        return;
+    }
+
+    let roster = await TeamEventParticipation[season].find({
+        where: { season, eventCode: event.code },
+        select: ["teamNumber"],
+    });
+
+    res.send(
+        await getQuickStatsOfTeams(
+            roster.map((r) => r.teamNumber),
+            season,
+            region ?? null
+        )
     );
 }
