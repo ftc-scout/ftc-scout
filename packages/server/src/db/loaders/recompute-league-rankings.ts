@@ -71,17 +71,22 @@ export async function leaguesAffectedByEvent(
 
 /**
  * Recomputes the rankings of each league. Failures are logged instead of thrown so one league can't
- * stop the others, or the loader that changed them, from finishing.
+ * stop the others, or the loader that changed them, from finishing. Returns how many failed.
  */
-export async function recomputeLeagues(season: Season, leagues: LeagueIdentifier[]) {
+export async function recomputeLeagues(
+    season: Season,
+    leagues: LeagueIdentifier[]
+): Promise<number> {
     leagues = dedupeLeagues(leagues);
-    if (!leagues.length) return;
+    if (!leagues.length) return 0;
 
     console.info(`Recomputing rankings for ${leagues.length} leagues.`);
+    let failures = 0;
     for (let { code, regionCode } of leagues) {
         try {
             await recomputeLeagueRankings(season, code, regionCode);
         } catch (e) {
+            failures++;
             console.error(`!!! ERROR recomputing league rankings for ${code} (${regionCode}) !!!`);
             console.error(e);
 
@@ -104,6 +109,7 @@ export async function recomputeLeagues(season: Season, leagues: LeagueIdentifier
         season,
         events.map((e) => e.code)
     );
+    return failures;
 }
 
 export async function recomputeLeagueRankings(
