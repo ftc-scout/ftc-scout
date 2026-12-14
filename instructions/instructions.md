@@ -78,6 +78,30 @@ After that finishes, run `npm run web:dev` in the root directory. It will give y
 
 You should now see your very own FTCScout instance running on your computer!
 
+## Testing avatar storage locally (optional)
+
+In production, team avatars are copied to a Cloudflare R2 bucket. Without the `R2_*` variables the server skips this and links avatars straight from FIRST, which is fine for dev environments.
+
+If you want to test R2/S3 locally, you can use [S3Mock](https://github.com/adobe/S3Mock):
+
+```bash
+docker run -d --name ftcscout-r2-local -p 127.0.0.1:9090:9090 \
+  -e COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS=ftc-avatars \
+  -e COM_ADOBE_TESTING_S3MOCK_STORE_ROOT=/tmp/s3mock \
+  -e COM_ADOBE_TESTING_S3MOCK_STORE_RETAIN_FILES_ON_EXIT=true \
+  adobe/s3mock
+```
+
+Then add these to `packages/server/.env` (S3Mock accepts any keys):
+
+```
+R2_ENDPOINT=http://127.0.0.1:9090
+R2_ACCESS_KEY_ID=local
+R2_SECRET_ACCESS_KEY=local
+R2_BUCKET=ftc-avatars
+R2_PUBLIC_URL=http://127.0.0.1:9090/ftc-avatars
+```
+
 ## Errors
 
 If you see an `unexpected end of JSON input` error, it means the API key is incorrect.

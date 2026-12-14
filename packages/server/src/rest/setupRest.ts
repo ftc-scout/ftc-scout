@@ -70,7 +70,8 @@ async function teamByNumber(req: Request<{ number: string }>, res: Response) {
         return;
     }
 
-    res.send(team);
+    let { avatarUrl, ...rest } = team;
+    res.send({ ...rest, avatar: avatarUrl ?? null });
 }
 
 async function getTeps(
@@ -246,7 +247,12 @@ async function teamSearch(req: Request, res: Response) {
         }
     }
 
-    res.send(entities);
+    res.send(
+        entities.map((e) => {
+            let { avatarUrl, ...rest } = e;
+            return { ...rest, avatar: avatarUrl ?? null };
+        })
+    );
 }
 
 async function eventByCode(req: Request<{ season: string; code: string }>, res: Response) {

@@ -15,3 +15,12 @@ export const DB_TIMEOUT = +(process.env.DB_TIMEOUT ?? 30_000);
 export const DB_POOL_SIZE = +(process.env.DB_POOL_SIZE ?? 10);
 export const COMPRESSION = process.env.COMPRESSION !== "0";
 export const WEB_WORKERS = Math.max(1, Math.floor(+(process.env.WEB_WORKERS ?? 1)) || 1);
+
+// Cloudflare R2, avatars are copied here. Without all of these, avatars are linked from FIRST.
+export const R2_ACCOUNT_ID = process.env.R2_ACCOUNT_ID;
+// Replaces the account endpoint (R2_ACCOUNT_ID isn't needed then), e.g. a local S3 server.
+export const R2_ENDPOINT = process.env.R2_ENDPOINT || undefined;
+export const R2_ACCESS_KEY_ID = process.env.R2_ACCESS_KEY_ID;
+export const R2_SECRET_ACCESS_KEY = process.env.R2_SECRET_ACCESS_KEY;
+export const R2_BUCKET = process.env.R2_BUCKET;
+export const R2_PUBLIC_URL = process.env.R2_PUBLIC_URL?.replace(/\/+$/, "");
