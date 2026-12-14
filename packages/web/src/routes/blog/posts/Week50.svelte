@@ -9,10 +9,10 @@
 
     <p>
         Welcome back (finally after 3 years) to a new FTC<em>Scout</em> Scouting Report. It has sure
-        been a while since the last one. I'm Aaron, and I'm a fairly new contributor to FTCScout. If
-        you were on the site during a competition weekend, you probably noticed it was really slow, or
-        just straight up dead. These unfortunately were optimization issues from us, and we've been working
-        on them.
+        been a while since the last one. I'm Aaron (a.k.a. awdev), and I'm a fairly new contributor to
+        FTCScout. If you were on the site during a competition weekend, you probably noticed it was really
+        slow, or just straight up dead. These unfortunately were optimization issues from us, and we've
+        been working on them.
     </p>
 
     <p>Here's what we did within the past 2 weeks:</p>
@@ -69,6 +69,14 @@
             <b>Nuking runaway queries:</b> When we initially looked into the server, certain database
             queries were running for hours and hogging every core. Postgres now (hopefully) cancels anything
             that takes longer than 30 seconds.
+        </li>
+        <li>
+            <b>API rate limits:</b> Our API is free and doesn't need an account, but every request
+            still costs our server some work, and a few heavy users can slow the site down for
+            everyone else. So effective immediately, Cloudflare will limit each user to 2.5 requests
+            per second. If you're building something on top of FTC<em>Scout</em>, please stay around
+            1 to 2 requests per second and check out our
+            <a class="norm-link" href="/api/terms">API terms</a>.
         </li>
         <li>
             <b>Fixing the path to our server:</b> Even after all of this, production was still
@@ -147,8 +155,8 @@
     </table>
 
     <p>
-        Big thanks to Mathijs for helping out and reviewing all of this. If anything still feels
-        slow, let us know on Discord! See you soon!
+        Big thanks to Liv and Mathijs for helping out and reviewing all of this. If anything still
+        feels slow, let us know on Discord! See you soon!
     </p>
 </BlogTemplate>
 
