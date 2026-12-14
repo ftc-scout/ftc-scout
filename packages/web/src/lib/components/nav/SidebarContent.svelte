@@ -21,6 +21,14 @@
     import { EMAIL, DISCORD, STATUS, GITHUB, DONATIONS } from "../../constants";
     import { CURRENT_SEASON } from "@ftc-scout/common";
     import Sponsor from "./Sponsor.svelte";
+    import { page } from "$app/stores";
+    import { onMount } from "svelte";
+    import { loadSeenBlogPost, seenBlogPost } from "$lib/blogSeen";
+
+    onMount(loadSeenBlogPost);
+
+    $: newPost = $page.data.newPost;
+    $: showBlogBadge = newPost && $seenBlogPost !== undefined && $seenBlogPost !== newPost.slug;
 </script>
 
 <b>
@@ -37,7 +45,12 @@
 
 <hr />
 
-<SidebarItem icon={faBinoculars} name="The Scouting Report" link="/blog" />
+<SidebarItem
+    icon={faBinoculars}
+    name="The Scouting Report"
+    link="/blog"
+    badge={showBlogBadge ? "1" : null}
+/>
 
 <hr />
 

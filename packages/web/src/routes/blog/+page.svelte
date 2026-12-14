@@ -19,6 +19,13 @@
     import CircuitousCircuits from "./posts/CircuitousCircuits.svelte";
     import Season2ChangeLog from "./posts/Season2ChangeLog.svelte";
     import MakingFTCScoutFaster from "./posts/MakingFTCScoutFaster.svelte";
+    import { page } from "$app/stores";
+    import { onMount } from "svelte";
+    import { markBlogPostSeen } from "$lib/blogSeen";
+
+    onMount(() => {
+        if ($page.data.newPost) markBlogPostSeen($page.data.newPost.slug);
+    });
 </script>
 
 <Head
