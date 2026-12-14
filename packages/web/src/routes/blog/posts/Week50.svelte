@@ -73,7 +73,7 @@
         <li>
             <b>API rate limits:</b> Our API is free and doesn't need an account, but every request
             still costs our server some work, and a few heavy users can slow the site down for
-            everyone else. So effective immediately, Cloudflare will limit each user to 2.5 requests
+            everyone else. So effective immediately, Cloudflare will limit each IP to 2.5 requests
             per second. If you're building something on top of FTC<em>Scout</em>, please stay around
             1 to 2 requests per second and check out our
             <a class="norm-link" href="/api/terms">API terms</a>.
