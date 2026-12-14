@@ -24,8 +24,6 @@ const posts: BlogPostInfo[] = Object.values(sources)
     .filter((post): post is BlogPostInfo => post != null)
     .sort((a, b) => b.date - a.date);
 
-export function getNewBlogPost(now = Date.now()): BlogPostInfo | null {
-    let latest = posts[0];
-    if (!latest || now - latest.date > NEW_POST_DAYS * 24 * 60 * 60 * 1000) return null;
-    return latest;
+export function getNewBlogPosts(now = Date.now()): BlogPostInfo[] {
+    return posts.filter((post) => now - post.date <= NEW_POST_DAYS * 24 * 60 * 60 * 1000);
 }

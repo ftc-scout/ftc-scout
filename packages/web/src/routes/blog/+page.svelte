@@ -21,11 +21,11 @@
     import MakingFTCScoutFaster from "./posts/MakingFTCScoutFaster.svelte";
     import { page } from "$app/stores";
     import { onMount } from "svelte";
-    import { markBlogPostSeen } from "$lib/blogSeen";
+    import { markBlogPostsSeen } from "$lib/blogSeen";
 
-    onMount(() => {
-        if ($page.data.newPost) markBlogPostSeen($page.data.newPost.slug);
-    });
+    onMount(() =>
+        markBlogPostsSeen(($page.data.newPosts as { slug: string }[]).map((post) => post.slug))
+    );
 </script>
 
 <Head

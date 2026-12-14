@@ -23,12 +23,14 @@
     import Sponsor from "./Sponsor.svelte";
     import { page } from "$app/stores";
     import { onMount } from "svelte";
-    import { loadSeenBlogPost, seenBlogPost } from "$lib/blogSeen";
+    import { loadSeenBlogPosts, seenBlogPosts } from "$lib/blogSeen";
 
-    onMount(loadSeenBlogPost);
+    onMount(loadSeenBlogPosts);
 
-    $: newPost = $page.data.newPost;
-    $: showBlogBadge = newPost && $seenBlogPost !== undefined && $seenBlogPost !== newPost.slug;
+    $: newPosts = ($page.data.newPosts ?? []) as { slug: string }[];
+    $: unseenCount = $seenBlogPosts
+        ? newPosts.filter((post) => !$seenBlogPosts?.includes(post.slug)).length
+        : 0;
 </script>
 
 <b>
@@ -49,7 +51,7 @@
     icon={faBinoculars}
     name="The Scouting Report"
     link="/blog"
-    badge={showBlogBadge ? "1" : null}
+    badge={unseenCount ? `${unseenCount}` : null}
 />
 
 <hr />
