@@ -84,27 +84,33 @@ async function getQuickStatCount(season: Season, region: RegionOption | null) {
     return count;
 }
 
-export async function getQuickStats(number: number, season: Season, region: RegionOption | null) {
+export async function getQuickStatsOfTeams(
+    numbers: number[],
+    season: Season,
+    region: RegionOption | null
+) {
+    if (!numbers.length) return [];
+
     let specialRegion = !!region && region != RegionOption.All;
 
     if (!specialRegion && (await quickStatsViewExists(season))) {
-        let row = await DATA_SOURCE.createQueryBuilder()
+        let rows = await DATA_SOURCE.createQueryBuilder()
             .from(getQuickStatsViewName(season), "qs")
             .select("*")
-            .where("team_number = :number", { number })
-            .getRawOne();
+            .where("team_number IN (:...numbers)", { numbers })
+            .getRawMany();
 
-        if (!row) return null;
-
-        return {
-            season,
-            number,
-            tot: { value: row.tot, rank: +row.tot_rank },
-            auto: { value: row.auto, rank: +row.auto_rank },
-            dc: { value: row.dc, rank: +row.dc_rank },
-            eg: { value: row.eg, rank: +row.eg_rank },
-            count: +row.team_count,
-        };
+        return rows
+            .map((row) => ({
+                season,
+                number: row.team_number as number,
+                tot: { value: row.tot, rank: +row.tot_rank },
+                auto: { value: row.auto, rank: +row.auto_rank },
+                dc: { value: row.dc, rank: +row.dc_rank },
+                eg: { value: row.eg, rank: +row.eg_rank },
+                count: +row.team_count,
+            }))
+            .sort((a, b) => a.number - b.number);
     }
 
     let total = DESCRIPTORS[season].pensSubtract ? "total_points" : "total_points_np";
@@ -146,25 +152,32 @@ export async function getQuickStats(number: number, season: Season, region: Regi
         .addSelect("rank() over (order by dc DESC NULLS LAST)", "dc_rank")
         .addSelect("rank() over (order by eg DESC NULLS LAST)", "eg_rank");
 
-    let res = await DATA_SOURCE.createQueryBuilder()
+    let rows = await DATA_SOURCE.createQueryBuilder()
         .addCommonTableExpression(max, "max")
         .addCommonTableExpression(ranks, "ranks")
         .from("ranks", "ranks")
         .select("*")
-        .where("team_number = :number", { number })
-        .getRawOne();
+        .where("team_number IN (:...numbers)", { numbers })
+        .getRawMany();
 
-    if (!res) return null;
+    if (!rows.length) return [];
 
-    return {
-        season,
-        number: number,
-        tot: { value: res.tot, rank: +res.tot_rank },
-        auto: { value: res.auto, rank: +res.auto_rank },
-        dc: { value: res.dc, rank: +res.dc_rank },
-        eg: { value: res.eg, rank: +res.eg_rank },
-        count: await getQuickStatCount(season, region),
-    };
+    let count = await getQuickStatCount(season, region);
+    return rows
+        .map((res) => ({
+            season,
+            number: res.team_number as number,
+            tot: { value: res.tot, rank: +res.tot_rank },
+            auto: { value: res.auto, rank: +res.auto_rank },
+            dc: { value: res.dc, rank: +res.dc_rank },
+            eg: { value: res.eg, rank: +res.eg_rank },
+            count,
+        }))
+        .sort((a, b) => a.number - b.number);
+}
+
+export async function getQuickStats(number: number, season: Season, region: RegionOption | null) {
+    return (await getQuickStatsOfTeams([number], season, region))[0] ?? null;
 }
 
 export const TeamGQL: GraphQLObjectType = new GraphQLObjectType({
