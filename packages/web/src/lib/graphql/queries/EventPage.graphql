@@ -84,6 +84,7 @@ query EventPage($season: Int!, $code: String!) {
                 team {
                     number
                     name
+                    avatar
                     location {
                         city
                         state
