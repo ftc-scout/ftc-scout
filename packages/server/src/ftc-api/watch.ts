@@ -5,6 +5,7 @@ import { loadAllEvents } from "../db/loaders/load-all-events";
 import { loadAllMatches } from "../db/loaders/load-all-matches";
 import { loadAllAwards } from "../db/loaders/load-all-awards";
 import { loadFutureEvents } from "../db/loaders/load-future-events";
+import { loadAllLeagues } from "../db/loaders/load-all-leagues";
 import { loadAllAvatars } from "../db/loaders/load-all-avatars";
 
 export const LoadType = {
@@ -36,6 +37,11 @@ export async function fetchPriorSeasons() {
         } else {
             console.info(`Awards already loaded.`);
         }
+        if (!(await DataHasBeenLoaded.leaguesHaveBeenLoaded(season))) {
+            await loadAllLeagues(season, { recomputeRankings: true });
+        } else {
+            console.info(`Leagues already loaded.`);
+        }
     }
 
     // So cheap we dont need a flag imo
@@ -66,6 +72,10 @@ export async function watchApi() {
         await runJob(async () => await loadAllEvents(CURRENT_SEASON), MINS_PER_HOUR);
         await runJob(async () => await loadAllMatches(CURRENT_SEASON, LoadType.Partial), 1);
         await runJob(async () => await loadAllMatches(CURRENT_SEASON, LoadType.Full), MINS_PER_DAY);
+        await runJob(
+            async () => await loadAllLeagues(CURRENT_SEASON, { recomputeRankings: true }),
+            MINS_PER_DAY
+        );
         await runJob(async () => await loadAllAwards(CURRENT_SEASON, LoadType.Partial), 5);
         await runJob(async () => await loadAllAwards(CURRENT_SEASON, LoadType.Full), MINS_PER_HOUR);
         await runJob(async () => await loadFutureEvents(CURRENT_SEASON), MINS_PER_DAY / 2);

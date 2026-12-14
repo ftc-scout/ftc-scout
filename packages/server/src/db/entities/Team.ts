@@ -44,6 +44,9 @@ export class Team extends BaseEntity {
     website?: string | null;
 
     @Column({ type: "varchar", nullable: true })
+    regionCode?: string | null;
+
+    @Column({ type: "varchar", nullable: true })
     avatarUrl?: string | null;
 
     @CreateDateColumn({ type: "timestamptz" })
@@ -99,6 +102,7 @@ export class Team extends BaseEntity {
             city: fixLocations(api.city ?? ""),
             rookieYear: api.rookieYear,
             website: api.website,
+            regionCode: (api as any).homeRegion ?? null,
         } satisfies DeepPartial<Team>);
     }
 }
