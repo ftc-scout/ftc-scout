@@ -4,7 +4,11 @@
     export let state: string;
     export let country: string;
 
+    export let latitude: number | null = null;
+    export let longitude: number | null = null;
     export let __typename: "Location" | undefined = undefined;
+    latitude;
+    longitude;
     __typename;
 
     export let link = true;
