@@ -16,6 +16,11 @@ export const DB_POOL_SIZE = +(process.env.DB_POOL_SIZE ?? 10);
 export const COMPRESSION = process.env.COMPRESSION !== "0";
 export const WEB_WORKERS = Math.max(1, Math.floor(+(process.env.WEB_WORKERS ?? 1)) || 1);
 
+export const UNCACHED_MAX_CONCURRENT = +(process.env.UNCACHED_MAX_CONCURRENT ?? 0) || 0;
+export const UNCACHED_MAX_QUEUE = +(process.env.UNCACHED_MAX_QUEUE ?? 100) || 0;
+export const UNCACHED_QUEUE_TIMEOUT_MS =
+    +(process.env.UNCACHED_QUEUE_TIMEOUT_MS ?? 10_000) || 10_000;
+
 // Cloudflare R2, avatars are copied here. Without all of these, avatars are linked from FIRST.
 export const R2_ACCOUNT_ID = process.env.R2_ACCOUNT_ID;
 // Replaces the account endpoint (R2_ACCOUNT_ID isn't needed then), e.g. a local S3 server.

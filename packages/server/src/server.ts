@@ -4,7 +4,13 @@ import express, { text } from "express";
 import cors from "cors";
 import compression from "compression";
 import { apiLoggerMiddleware } from "./db/entities/ApiReq";
-import { COMPRESSION, SERVER_PORT } from "./constants";
+import {
+    COMPRESSION,
+    SERVER_PORT,
+    UNCACHED_MAX_CONCURRENT,
+    UNCACHED_MAX_QUEUE,
+    UNCACHED_QUEUE_TIMEOUT_MS,
+} from "./constants";
 import { ApolloServer } from "@apollo/server";
 import { ApolloServerPluginLandingPageLocalDefault } from "@apollo/server/plugin/landingPage/default";
 import { expressMiddleware } from "@apollo/server/express4";
@@ -23,6 +29,8 @@ import { InMemoryLRUCache } from "@apollo/utils.keyvaluecache";
 import { responseCachePlugin } from "./caches/response-cache-plugin";
 import { TaggedResponseCache } from "./caches/tagged-cache";
 import { SharedPersistedQueryCache } from "./caches/persisted-queries";
+import { UncachedLimits } from "./rate-limit/limiter";
+import { uncachedRateLimitMiddleware, uncachedRateLimitPlugin } from "./rate-limit/middleware";
 import {
     dropQuickStatsMaterializedViews,
     rebuildQuickStatsMaterializedViews,
@@ -71,6 +79,12 @@ export async function startServer(runSchemaSync: boolean, runApiSync: boolean) {
     const responseCache = new TaggedResponseCache(Math.pow(2, 20) * 100);
     const persistedQueryCache = new SharedPersistedQueryCache(Math.pow(2, 20) * 20);
 
+    const uncachedLimits = new UncachedLimits({
+        maxConcurrent: UNCACHED_MAX_CONCURRENT,
+        maxQueue: UNCACHED_MAX_QUEUE,
+        queueTimeoutMs: UNCACHED_QUEUE_TIMEOUT_MS,
+    });
+
     let apolloServer = new ApolloServer({
         introspection: true,
         schema: GQL_SCHEMA,
@@ -85,6 +99,8 @@ export async function startServer(runSchemaSync: boolean, runApiSync: boolean) {
                 embed: { runTelemetry: false, endpointIsEditable: false },
             }),
             responseCachePlugin(responseCache),
+            // After the response cache
+            ...(uncachedLimits.enabled ? [uncachedRateLimitPlugin(uncachedLimits)] : []),
             ApolloServerPluginDrainHttpServer({ httpServer }),
             {
                 async serverWillStart() {
@@ -104,6 +120,9 @@ export async function startServer(runSchemaSync: boolean, runApiSync: boolean) {
 
     app.post("/analytics", text(), handleAnalytics);
 
+    if (uncachedLimits.enabled) {
+        app.use("/rest/v1", uncachedRateLimitMiddleware(uncachedLimits));
+    }
     app.use("/rest/v1", cacheSuccessfulResponses(60));
     setupRest(app);
     setupSiteMap(app);

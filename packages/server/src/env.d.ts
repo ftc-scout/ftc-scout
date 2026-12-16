@@ -14,6 +14,11 @@ declare namespace NodeJS {
         // Secrets
         FRONTEND_CODE: string;
 
+        // Limits for uncached requests (optional, see .env.example)
+        UNCACHED_MAX_CONCURRENT?: string;
+        UNCACHED_MAX_QUEUE?: string;
+        UNCACHED_QUEUE_TIMEOUT_MS?: string;
+
         // Cloudflare R2 (optional)
         R2_ACCOUNT_ID?: string;
         R2_ENDPOINT?: string;
