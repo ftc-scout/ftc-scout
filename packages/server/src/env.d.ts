@@ -15,9 +15,15 @@ declare namespace NodeJS {
         FRONTEND_CODE: string;
 
         // Limits for uncached requests (optional, see .env.example)
+        RATE_LIMIT_UNCACHED_PER_MINUTE?: string;
         UNCACHED_MAX_CONCURRENT?: string;
         UNCACHED_MAX_QUEUE?: string;
         UNCACHED_QUEUE_TIMEOUT_MS?: string;
+        RATE_LIMIT_IP_HEADER?: string;
+        RATE_LIMIT_IP_HEADER_CLOUDFLARE_ONLY?: string;
+        RATE_LIMIT_SSR_SECRET?: string;
+        RATE_LIMIT_BYPASS_TOKENS?: string;
+        RATE_LIMIT_EXEMPT_IPS?: string;
 
         // Cloudflare R2 (optional)
         R2_ACCOUNT_ID?: string;

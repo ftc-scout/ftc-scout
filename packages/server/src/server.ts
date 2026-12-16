@@ -6,6 +6,11 @@ import compression from "compression";
 import { apiLoggerMiddleware } from "./db/entities/ApiReq";
 import {
     COMPRESSION,
+    RATE_LIMIT_BYPASS_TOKENS,
+    RATE_LIMIT_EXEMPT_IPS,
+    RATE_LIMIT_IP_HEADER,
+    RATE_LIMIT_IP_HEADER_CLOUDFLARE_ONLY,
+    RATE_LIMIT_SSR_SECRET,
     SERVER_PORT,
     UNCACHED_MAX_CONCURRENT,
     UNCACHED_MAX_QUEUE,
@@ -30,7 +35,13 @@ import { responseCachePlugin } from "./caches/response-cache-plugin";
 import { TaggedResponseCache } from "./caches/tagged-cache";
 import { SharedPersistedQueryCache } from "./caches/persisted-queries";
 import { UncachedLimits } from "./rate-limit/limiter";
-import { uncachedRateLimitMiddleware, uncachedRateLimitPlugin } from "./rate-limit/middleware";
+import { ClientIdentifier } from "./rate-limit/client";
+import { clientBuckets } from "./rate-limit/shared-buckets";
+import {
+    RateLimitContext,
+    uncachedRateLimitMiddleware,
+    uncachedRateLimitPlugin,
+} from "./rate-limit/middleware";
 import {
     dropQuickStatsMaterializedViews,
     rebuildQuickStatsMaterializedViews,
@@ -80,12 +91,20 @@ export async function startServer(runSchemaSync: boolean, runApiSync: boolean) {
     const persistedQueryCache = new SharedPersistedQueryCache(Math.pow(2, 20) * 20);
 
     const uncachedLimits = new UncachedLimits({
+        clientBuckets: clientBuckets(),
         maxConcurrent: UNCACHED_MAX_CONCURRENT,
         maxQueue: UNCACHED_MAX_QUEUE,
         queueTimeoutMs: UNCACHED_QUEUE_TIMEOUT_MS,
     });
+    const clients = new ClientIdentifier({
+        ipHeader: RATE_LIMIT_IP_HEADER,
+        ipHeaderCloudflareOnly: RATE_LIMIT_IP_HEADER_CLOUDFLARE_ONLY,
+        ssrSecret: RATE_LIMIT_SSR_SECRET,
+        bypassTokens: RATE_LIMIT_BYPASS_TOKENS,
+        exemptIps: RATE_LIMIT_EXEMPT_IPS,
+    });
 
-    let apolloServer = new ApolloServer({
+    let apolloServer = new ApolloServer<RateLimitContext>({
         introspection: true,
         schema: GQL_SCHEMA,
         cache: serverCache,
@@ -116,12 +135,18 @@ export async function startServer(runSchemaSync: boolean, runApiSync: boolean) {
 
     await apolloServer.start();
 
-    app.use("/graphql", apiLoggerMiddleware, expressMiddleware(apolloServer));
+    app.use(
+        "/graphql",
+        apiLoggerMiddleware,
+        expressMiddleware(apolloServer, {
+            context: async ({ req }) => ({ rateLimitKey: clients.key(req) }),
+        })
+    );
 
     app.post("/analytics", text(), handleAnalytics);
 
     if (uncachedLimits.enabled) {
-        app.use("/rest/v1", uncachedRateLimitMiddleware(uncachedLimits));
+        app.use("/rest/v1", uncachedRateLimitMiddleware(uncachedLimits, clients));
     }
     app.use("/rest/v1", cacheSuccessfulResponses(60));
     setupRest(app);

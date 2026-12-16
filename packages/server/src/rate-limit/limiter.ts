@@ -10,6 +10,12 @@ export class LimitError extends Error {
     }
 }
 
+/** The per-client limit (see shared-buckets.ts). */
+export interface ClientBuckets {
+    take(key: string): Promise<number>;
+    refund(key: string): void;
+}
+
 type Waiter = { grant: () => void; timer: ReturnType<typeof setTimeout> };
 
 export class ConcurrencyGate {
@@ -75,15 +81,18 @@ export class ConcurrencyGate {
 }
 
 export type UncachedLimitsConfig = {
+    clientBuckets: ClientBuckets | null;
     maxConcurrent: number;
     maxQueue: number;
     queueTimeoutMs: number;
 };
 
 export class UncachedLimits {
+    readonly buckets: ClientBuckets | null;
     readonly gate: ConcurrencyGate | null;
 
     constructor(config: UncachedLimitsConfig) {
+        this.buckets = config.clientBuckets;
         this.gate =
             config.maxConcurrent > 0
                 ? new ConcurrencyGate(
@@ -95,14 +104,33 @@ export class UncachedLimits {
     }
 
     get enabled() {
-        return !!this.gate;
+        return !!(this.buckets || this.gate);
     }
 
     /**
      * The actual function the middleware calls (after cache, so it cached responses always answer)
+     * `clientKey` is null for clients that are exempt from the per-client limit.
      */
-    async admit(): Promise<() => void> {
+    async admit(clientKey: string | null): Promise<() => void> {
+        if (this.buckets && clientKey != null) {
+            let wait = await this.buckets.take(clientKey);
+            if (wait > 0) {
+                throw new LimitError(
+                    `Too many requests. Please try again in ${wait} seconds.`,
+                    429,
+                    "RATE_LIMITED",
+                    wait
+                );
+            }
+        }
+
         if (!this.gate) return () => {};
-        return this.gate.acquire();
+        try {
+            return await this.gate.acquire();
+        } catch (e) {
+            // Dont count a request that didn't pass through
+            if (this.buckets && clientKey != null) this.buckets.refund(clientKey);
+            throw e;
+        }
     }
 }
