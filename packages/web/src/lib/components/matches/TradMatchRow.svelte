@@ -18,6 +18,7 @@
     export let zebraStripe: boolean;
     export let showNonPenaltyScores = false;
     export let allianceCount = 0;
+    export let delayMs: number | null = null;
 
     $: teams = match.teams;
     $: redTeams = teams.filter((t) => t.alliance == Alliance.Red);
@@ -90,7 +91,7 @@
 </script>
 
 <tr class:zebraStripe class:isDoubleElim class:new-round={isNewRound}>
-    <MatchScore {match} {timeZone} {showNonPenaltyScores} />
+    <MatchScore {match} {timeZone} {showNonPenaltyScores} {delayMs} />
 
     {#if isDoubleElim}
         <DeLives
