@@ -33,6 +33,8 @@
 
         padding: var(--md-pad);
         padding-top: var(--lg-pad);
+        padding-left: calc(var(--md-pad) + var(--safe-left));
+        padding-bottom: calc(var(--md-pad) + var(--safe-bottom));
 
         overflow-y: auto;
     }

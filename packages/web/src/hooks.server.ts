@@ -1,10 +1,10 @@
-import type { Handle, HandleFetch } from "@sveltejs/kit";
+import type { Handle, HandleFetch, HandleServerError } from "@sveltejs/kit";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { BlockList, isIP, isIPv6 } from "node:net";
 import { type CloudflareRanges, watchCloudflareRanges } from "@ftc-scout/common";
 import { env as privateEnv } from "$env/dynamic/private";
 import { env as publicEnv } from "$env/dynamic/public";
-import { THEME_COOKIE_NAME } from "./lib/constants";
+import { THEME_COOKIE_NAME, UNREACHABLE, isUnreachable } from "./lib/constants";
 
 const visitor = new AsyncLocalStorage<string | null>();
 
@@ -63,6 +63,12 @@ export const handle: Handle = async ({ event, resolve }) => {
     );
 
     return response;
+};
+
+export const handleError: HandleServerError = ({ error }) => {
+    if (isUnreachable(error)) return { message: UNREACHABLE };
+    console.error(error);
+    return { message: "Internal Error" };
 };
 
 export const handleFetch: HandleFetch = async ({ request, fetch }) => {

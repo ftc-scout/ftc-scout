@@ -26,6 +26,8 @@
         height: var(--navbar-size);
 
         padding: var(--md-pad);
+        padding-left: max(var(--md-pad), var(--safe-left));
+        padding-right: max(var(--md-pad), var(--safe-right));
 
         background: var(--theme-color);
         z-index: var(--navbar-zi);
