@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
     import { faArrowRotateRight } from "@fortawesome/free-solid-svg-icons";
 
     // Our own drag to reload, because the browser doesn't do it

@@ -1,7 +1,7 @@
 <script lang="ts">
     import { CURRENT_SEASON, DESCRIPTORS, Season } from "@ftc-scout/common";
     import type { EventPageQuery } from "$lib/graphql/generated/graphql-operations";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
     import { faAngleRight } from "@fortawesome/free-solid-svg-icons";
     import { preloadData } from "$app/navigation";
     import { fly } from "svelte/transition";

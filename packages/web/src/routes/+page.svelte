@@ -6,7 +6,7 @@
     import SkeletonRow from "$lib/components/skeleton/SkeletonRow.svelte";
     import { prettyPrintDateRange } from "$lib/printers/dateRange";
     import { faBolt, faHashtag, faQuestionCircle } from "@fortawesome/free-solid-svg-icons";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
     import { CURRENT_SEASON } from "@ftc-scout/common";
     import Head from "$lib/components/Head.svelte";
     import { createTippy } from "svelte-tippy";

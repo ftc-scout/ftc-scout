@@ -2,7 +2,7 @@
     import { faRobot } from "@fortawesome/free-solid-svg-icons";
     import { Alliance } from "@ftc-scout/common";
     import type { RankingPointType } from "@ftc-scout/common";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
 
     export let rp: RankingPointType;
     export let active: boolean;

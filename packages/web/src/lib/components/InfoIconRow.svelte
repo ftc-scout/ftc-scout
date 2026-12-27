@@ -1,6 +1,6 @@
 <script lang="ts">
     import { fa0, type IconDefinition } from "@fortawesome/free-solid-svg-icons";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
 
     export let icon: IconDefinition | null = null;
     $: color = icon ? "var(--inline-theme-color)" : "transparent";

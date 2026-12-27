@@ -1,6 +1,6 @@
 <script lang="ts">
     import { slide } from "svelte/transition";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
     import { faFolderPlus, faPlus, faXmark } from "@fortawesome/free-solid-svg-icons";
     import Select from "../../ui/form/Select.svelte";
     import {

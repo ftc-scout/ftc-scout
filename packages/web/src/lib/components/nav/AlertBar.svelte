@@ -11,7 +11,7 @@
 <script lang="ts">
     import { serialize, parse } from "cookie";
     import { writable } from "svelte/store";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
     import { faClose, faArrowRight, faInfoCircle } from "@fortawesome/free-solid-svg-icons";
     import { ALERT_COOKIE_AGE, ALERT_COOKIE_NAME } from "../../constants";
     import { browser } from "$app/environment";

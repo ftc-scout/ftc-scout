@@ -1,6 +1,6 @@
 <script lang="ts">
     import { faXmark } from "@fortawesome/free-solid-svg-icons";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
     import { fade } from "svelte/transition";
     import { clickOutside, quickFocus } from "../util/directives";
 

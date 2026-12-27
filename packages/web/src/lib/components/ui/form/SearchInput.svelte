@@ -1,6 +1,6 @@
 <script lang="ts">
     import { faSearch, faXmark } from "@fortawesome/free-solid-svg-icons";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
 
     export let value: string;
     export let placeholder = "Search";

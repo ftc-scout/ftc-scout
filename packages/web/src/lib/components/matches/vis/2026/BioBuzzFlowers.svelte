@@ -27,7 +27,7 @@
 
 <script lang="ts">
     import { faCaretRight } from "@fortawesome/free-solid-svg-icons";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
     import type { Season } from "@ftc-scout/common";
     import type { FullMatchFragment } from "$lib/graphql/generated/graphql-operations";
     import { SM_OPEN_SECTIONS } from "../../score-modal/ScoreModal.svelte";

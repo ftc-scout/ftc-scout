@@ -1,7 +1,7 @@
 <script lang="ts">
     import type { IconDefinition as IconDefinition1 } from "@fortawesome/free-solid-svg-icons";
     import type { IconDefinition as IconDefinition2 } from "@fortawesome/free-brands-svg-icons";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
 
     export let icon: IconDefinition1 | IconDefinition2;
     export let name: string;

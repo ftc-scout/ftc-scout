@@ -1,7 +1,7 @@
 <script lang="ts">
     import { page } from "$app/stores";
     import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
     import { sidebarOpen } from "./Sidebar.svelte";
 
     export let icon: IconDefinition;

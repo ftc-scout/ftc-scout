@@ -7,7 +7,7 @@
     import { setContext } from "svelte";
     import { writable } from "svelte/store";
     import Card from "../Card.svelte";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
 
     export let tabs: [icon: IconDefinition, name: string, id: string, shown: boolean][];
     $: shownTabs = tabs.filter((n) => n[3]);
@@ -34,7 +34,7 @@
                     on:click|preventDefault={() => (selectedTab = id)}
                     href={id}
                 >
-                    <Fa {icon} scale="0.75x" />
+                    <Fa {icon} />
                     <span class="maybe-hide"> {name} </span>
                 </a>
             {/each}
@@ -108,6 +108,10 @@
 
         border: 1px solid var(--sep-color);
         z-index: 1; /* Stack selected tab above card, so top border of card in selected tab's area is hidden behind selected tab */
+    }
+
+    .tab :global(svg) {
+        transform: scale(0.75);
     }
 
     .card {

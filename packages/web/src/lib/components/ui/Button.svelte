@@ -1,6 +1,6 @@
 <script lang="ts">
     import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
 
     export let icon: IconDefinition | null = null;
     export let style = "";
@@ -10,7 +10,9 @@
 </script>
 
 <button on:click {style} disabled={!!disabled} title={disabled ?? title}>
-    <Fa {icon} {fw} />
+    {#if icon}
+        <Fa {icon} {fw} />
+    {/if}
     <slot />
 </button>
 

@@ -9,7 +9,7 @@
         type IconDefinition as IconDefinitionOutline,
     } from "@fortawesome/free-regular-svg-icons";
     import { Alliance } from "@ftc-scout/common";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
 
     export let alliance: Alliance;
     export let alreadyLost: boolean;

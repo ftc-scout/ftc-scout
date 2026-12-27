@@ -2,7 +2,7 @@
     import { tippyTheme } from "../../nav/DarkModeToggle.svelte";
     import { maybeTip } from "../../../util/tippy";
     import { createTippy } from "svelte-tippy";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
     import { faQuestionCircle } from "@fortawesome/free-solid-svg-icons";
     import type { StatSetSection } from "@ftc-scout/common";
 

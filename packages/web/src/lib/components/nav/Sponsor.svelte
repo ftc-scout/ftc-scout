@@ -1,5 +1,5 @@
 <script lang="ts">
-    // import Fa from "svelte-fa";
+    // import Fa from "$lib/components/ui/Fa.svelte";
 
     // Ensure animations work properly
     // function cycleFeatures(container: HTMLElement) {

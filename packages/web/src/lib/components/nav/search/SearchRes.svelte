@@ -5,7 +5,7 @@
         TeamsSearchTeamFragment,
     } from "../../../graphql/generated/graphql-operations";
     import { faCalendarAlt, faHashtag } from "@fortawesome/free-solid-svg-icons";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
     import { prettyPrintDateRangeString } from "../../../printers/dateRange";
     import { watchForFocus } from "../../../util/directives";
     import type { Writable } from "svelte/store";

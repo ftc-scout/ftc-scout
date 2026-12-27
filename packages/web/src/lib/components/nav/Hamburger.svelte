@@ -1,5 +1,5 @@
 <script lang="ts">
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
     import { faBars } from "@fortawesome/free-solid-svg-icons";
     import { sidebarOpen } from "./Sidebar.svelte";
 

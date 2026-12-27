@@ -26,7 +26,7 @@ export default defineConfig((mode) => ({
         noExternal: ["@graphql-typed-document-node/core", "three"],
     },
     optimizeDeps: {
-        exclude: ["@graphql-typed-document-node/core", "svelte-fa"],
+        exclude: ["@graphql-typed-document-node/core"],
         esbuildOptions: {
             target: "safari14",
         },

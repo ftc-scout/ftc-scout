@@ -1,5 +1,5 @@
 <script lang="ts">
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
     import { faEdit } from "@fortawesome/free-solid-svg-icons";
     import type { StatSet, FilterVal } from "@ftc-scout/common";
     import ChooseStatsModal from "../choose-stats/ChooseStatsModal.svelte";
