@@ -20,6 +20,7 @@
     let wentOffline = false;
     $: if (offline) wentOffline = true;
     $: if (!offline && wentOffline && cantLoad) location.reload();
+    $: retryAfter = $page?.error?.retryAfter;
 </script>
 
 <Head title="FTCScout" />
@@ -33,6 +34,20 @@
                 <p class="bottom">
                     The page you are looking for doesn't exist. If we linked you here, reach out at
                     <a href="mailto:{EMAIL}">{EMAIL}</a>.
+                </p>
+            {:else if computedStatus == 429 || computedStatus == 503}
+                <h1>{computedStatus}</h1>
+                <p class="top">
+                    {computedStatus == 429 ? "Too many requests" : "FTCScout is busy right now"}
+                </p>
+                <p class="bottom">
+                    {computedStatus == 429
+                        ? "You've loaded a lot of pages in a short time."
+                        : "A lot of people are using FTCScout at the moment."}
+                    Please try again {retryAfter ? `in ${retryAfter} seconds` : "in a moment"}.
+                </p>
+                <p class="bottom">
+                    <a class="retry" href={$page.url.href} data-sveltekit-reload>Try again</a>
                 </p>
             {:else if computedStatus == 404}
                 <h1>{computedStatus}</h1>
@@ -63,6 +78,11 @@
     a {
         text-decoration: none;
         color: inherit;
+    }
+
+    .retry {
+        color: var(--theme-color);
+        font-weight: 600;
     }
 
     h1 {

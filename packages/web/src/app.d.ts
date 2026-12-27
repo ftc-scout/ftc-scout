@@ -2,7 +2,10 @@
 // for information about these interfaces
 declare global {
     namespace App {
-        // interface Error {}
+        interface Error {
+            message: string;
+            retryAfter?: number | undefined;
+        }
         // interface Locals {}
         // interface PageData {}
         // interface Platform {}

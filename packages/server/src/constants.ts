@@ -16,6 +16,25 @@ export const DB_POOL_SIZE = +(process.env.DB_POOL_SIZE ?? 10);
 export const COMPRESSION = process.env.COMPRESSION !== "0";
 export const WEB_WORKERS = Math.max(1, Math.floor(+(process.env.WEB_WORKERS ?? 1)) || 1);
 
+export const RATE_LIMIT_UNCACHED_PER_MINUTE =
+    +(process.env.RATE_LIMIT_UNCACHED_PER_MINUTE ?? 0) || 0;
+export const UNCACHED_MAX_CONCURRENT = +(process.env.UNCACHED_MAX_CONCURRENT ?? 0) || 0;
+export const UNCACHED_MAX_QUEUE = +(process.env.UNCACHED_MAX_QUEUE ?? 100) || 0;
+export const UNCACHED_QUEUE_TIMEOUT_MS =
+    +(process.env.UNCACHED_QUEUE_TIMEOUT_MS ?? 10_000) || 10_000;
+export const RATE_LIMIT_IP_HEADER = process.env.RATE_LIMIT_IP_HEADER ?? "";
+export const RATE_LIMIT_IP_HEADER_CLOUDFLARE_ONLY =
+    process.env.RATE_LIMIT_IP_HEADER_CLOUDFLARE_ONLY === "1";
+export const RATE_LIMIT_SSR_SECRET = process.env.RATE_LIMIT_SSR_SECRET ?? "";
+export const RATE_LIMIT_BYPASS_TOKENS = (process.env.RATE_LIMIT_BYPASS_TOKENS ?? "")
+    .split(",")
+    .map((token) => token.trim())
+    .filter(Boolean);
+export const RATE_LIMIT_EXEMPT_IPS = (process.env.RATE_LIMIT_EXEMPT_IPS ?? "")
+    .split(",")
+    .map((ip) => ip.trim())
+    .filter(Boolean);
+
 // Cloudflare R2, avatars are copied here. Without all of these, avatars are linked from FIRST.
 export const R2_ACCOUNT_ID = process.env.R2_ACCOUNT_ID;
 // Replaces the account endpoint (R2_ACCOUNT_ID isn't needed then), e.g. a local S3 server.

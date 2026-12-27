@@ -18,6 +18,7 @@ export * from "./logic/stats/filter";
 export * from "./logic/stats/make-tep-stats";
 export * from "./logic/stats/make-match-stats";
 export * from "./logic/TournamentLevel";
+export * from "./utils/cloudflare-ips";
 export * from "./utils/filter";
 export * from "./utils/gql/enum";
 export * from "./utils/gql/types";

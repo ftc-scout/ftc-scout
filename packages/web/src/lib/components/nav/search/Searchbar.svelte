@@ -48,10 +48,13 @@
         }
     }
 
+    // Only preload if 300ms of no activity
+    let preloadTimer: ReturnType<typeof setTimeout> | undefined;
     function preload() {
-        if (searchResults.length == 0) return;
-        let r = searchResults[Math.max(0, $focusNum)];
-        preloadData(getURL(r));
+        clearTimeout(preloadTimer);
+        if (!browser || searchResults.length == 0) return;
+        let url = getURL(searchResults[Math.max(0, $focusNum)]);
+        preloadTimer = setTimeout(() => preloadData(url), 300);
     }
 
     function submit() {

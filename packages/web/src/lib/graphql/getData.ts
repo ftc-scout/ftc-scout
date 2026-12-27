@@ -11,8 +11,26 @@ import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
 import type { DocumentNode } from "graphql";
 import { writable, type Readable, readable, get } from "svelte/store";
 import { whileShown } from "$lib/pwa/kept";
+import { error } from "@sveltejs/kit";
 
 let cache: Record<string, ApolloQueryResult<any>> = {};
+
+function rethrowLimitError(e: unknown): never {
+    let networkError = (e as { networkError?: { statusCode?: number; result?: any } } | null)
+        ?.networkError;
+    let status = networkError?.statusCode;
+    if (status == 429 || status == 503) {
+        let first =
+            typeof networkError?.result == "object" ? networkError.result?.errors?.[0] : null;
+        let retryAfter = first?.extensions?.retryAfter;
+        throw error(status, {
+            message:
+                first?.message ?? (status == 429 ? "Too many requests." : "The server is busy."),
+            retryAfter: typeof retryAfter == "number" ? retryAfter : undefined,
+        });
+    }
+    throw e;
+}
 
 const WAIT_MS = 300;
 
@@ -84,11 +102,11 @@ export async function getData<Data = any, Variables extends OperationVariables =
 
     if (!browser) {
         // We are doing SSR so we must have the data.
-        await queryResult;
+        await queryResult.catch(rethrowLimitError);
     } else if (!(earlier && traversing)) {
         await Promise.race([
             queryResult.catch((e) => {
-                if (!earlier) throw e;
+                if (!earlier) rethrowLimitError(e);
             }),
             new Promise((r) => setTimeout(r, WAIT_MS)),
         ]);

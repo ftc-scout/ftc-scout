@@ -3,6 +3,7 @@ import "dotenv/config";
 import cluster from "cluster";
 import { SYNC_API, SYNC_DB, WEB_WORKERS } from "./constants";
 import { PUBSUB_RELAY } from "./graphql/resolvers/pubsub";
+import { serveClientBuckets } from "./rate-limit/shared-buckets";
 
 function forkAndWait(role: string) {
     return new Promise<number>((resolve) => {
@@ -19,6 +20,8 @@ async function runPrimary() {
             if (worker?.isConnected()) worker.send(msg);
         }
     });
+
+    serveClientBuckets();
 
     if (SYNC_DB) {
         let code = await forkAndWait("schema");
