@@ -29,7 +29,8 @@
 <style>
     span {
         height: 1em;
-        background: linear-gradient(
+        background:
+            linear-gradient(
                 to right,
                 rgba(255, 255, 255, 0),
                 rgba(var(--fg-color-vs), 0.25) 50%,
@@ -46,7 +47,9 @@
 
     @keyframes shine {
         to {
-            background-position: 100% 0, /* move highlight to right */ 0 0;
+            background-position:
+                100% 0,
+                /* move highlight to right */ 0 0;
         }
     }
 

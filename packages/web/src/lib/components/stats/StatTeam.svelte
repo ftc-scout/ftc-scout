@@ -13,8 +13,7 @@
     $: href = `/teams/${number}`;
 
     let clickAction = getContext(TEAM_CLICK_ACTION_CTX) as
-        | ((num: number, name: string, eventCode: string | null) => void)
-        | undefined;
+        ((num: number, name: string, eventCode: string | null) => void) | undefined;
 </script>
 
 <td

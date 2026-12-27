@@ -16,8 +16,8 @@
     disabled={shownStats.length == 0
         ? "Select statistics to export csv."
         : data.length == 0
-        ? "Select data to export csv."
-        : null}
+          ? "Select data to export csv."
+          : null}
     on:click={() => exportCSV(data, shownStats, csv.filename, csv.title)}
 >
     Export CSV

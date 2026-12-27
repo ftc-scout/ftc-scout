@@ -113,7 +113,11 @@
 
         /* Hidden under the navbar until pulled */
         transform: translate(-50%, calc(var(--pull) - var(--size) - 4px));
-        transition: transform 0.2s, opacity 0.2s, background-color 0.15s, color 0.15s;
+        transition:
+            transform 0.2s,
+            opacity 0.2s,
+            background-color 0.15s,
+            color 0.15s;
         pointer-events: none;
 
         border-radius: 50%;
@@ -124,7 +128,9 @@
     }
 
     .dragging {
-        transition: background-color 0.15s, color 0.15s;
+        transition:
+            background-color 0.15s,
+            color 0.15s;
     }
 
     .ready,

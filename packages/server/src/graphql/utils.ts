@@ -43,7 +43,7 @@ export function dataLoaderResolverSingle<
     Result,
     Key,
     Args = {},
-    LookupResult extends Result = NonNullable<Result>
+    LookupResult extends Result = NonNullable<Result>,
 >(
     argsToKey: (s: Source, a: Args) => Key,
     keysToResults: (k: Key[], i: GraphQLResolveInfo[]) => Promise<LookupResult[]>,

@@ -23,8 +23,8 @@
         Since the number of surrogates required in an event is equal to <span class="code">
             #Teams mod 4
         </span>
-        we would expect about 75% of events to contain surrogates. That is indeed what we see. 389 /
-        526 relevant events (74%) contain surrogates. There are however two events where the match scheduler
+        we would expect about 75% of events to contain surrogates. That is indeed what we see. 389 / 526
+        relevant events (74%) contain surrogates. There are however two events where the match scheduler
         seems to have gone haywire. At the
         <a href="/events/2021/USCHSHAQ1/matches"> 2022 VA Harrisonburg Qualifier 1 </a>
         and the
@@ -63,8 +63,8 @@
             Team #20394 Mustangs2.0
         </a>. The Mustangs were averaging just 89 points a match at the
         <a href="/events/2021/USTXHOSLLT/matches"> 2022 TX-Houston South-West League Tournament </a>
-        when they pulled in by far their largest score (and the second best score of the day) with a
-        244 in Q-7 with
+        when they pulled in by far their largest score (and the second best score of the day) with a 244
+        in Q-7 with
         <a href="/teams/14503">Team #14503 Robo Sapiens</a>.
     </p>
 

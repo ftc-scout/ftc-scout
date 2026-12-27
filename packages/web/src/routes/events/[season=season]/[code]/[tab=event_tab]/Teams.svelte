@@ -10,8 +10,7 @@
     export let focusedTeam: number | null;
 
     let clickAction = getContext(TEAM_CLICK_ACTION_CTX) as
-        | ((num: number, name: string) => void)
-        | undefined;
+        ((num: number, name: string) => void) | undefined;
 </script>
 
 <ul>

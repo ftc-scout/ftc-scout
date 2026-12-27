@@ -231,7 +231,7 @@ export class MatchScoreComponent {
     }
 
     getApiName(remote: boolean): string {
-        return remote ? this.remoteApiName ?? this.tradApiName : this.tradApiName;
+        return remote ? (this.remoteApiName ?? this.tradApiName) : this.tradApiName;
     }
 }
 

@@ -28,8 +28,8 @@
         </li>
         <li>
             <b>Vote for the best team name:</b> We are running a competition to see which team has the
-            best name. On the home screen you will see two random teams. Vote for your favorite name
-            by clicking it. Once we have enough votes we will write a blog post about the winners.
+            best name. On the home screen you will see two random teams. Vote for your favorite name by
+            clicking it. Once we have enough votes we will write a blog post about the winners.
         </li>
         <li>
             <b>Quick Stats:</b> On the page for individual teams you will now see a "Quick Stats" section.
@@ -95,8 +95,8 @@
         </li>
         <li>
             <b>Backend Improvements:</b> The backend of the website has been redone so that all the information
-            needed to define a season is located in a single file. This will make it much quicker to
-            add future seasons.
+            needed to define a season is located in a single file. This will make it much quicker to add
+            future seasons.
         </li>
         <li>
             <b>Performance Improvements:</b> Certain actions are now much faster. For instance season

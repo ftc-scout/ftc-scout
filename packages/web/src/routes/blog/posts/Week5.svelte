@@ -47,8 +47,8 @@
         <a href="/teams/21338">21338 </a>,
         <a href="/teams/22852">22852</a>, and
         <a href="/teams/22709">22709</a>, with 4 draws each. These teams are all in the same league.
-        A league which had a <i>suspicious</i> scrimmage with three 0-0 ties. These teams have a lot
-        of draws, but that isn’t very hard to do when most of them are 0-0.
+        A league which had a <i>suspicious</i> scrimmage with three 0-0 ties. These teams have a lot of
+        draws, but that isn’t very hard to do when most of them are 0-0.
     </p>
 
     <p>

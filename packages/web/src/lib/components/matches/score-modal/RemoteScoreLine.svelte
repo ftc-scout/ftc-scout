@@ -17,7 +17,7 @@
 
     $: id = prop.id;
     $: openSections = SM_OPEN_SECTIONS[scores.season as Season];
-    $: shownList = $openSections[id] ? children ?? [] : [];
+    $: shownList = $openSections[id] ? (children ?? []) : [];
 </script>
 
 <tr

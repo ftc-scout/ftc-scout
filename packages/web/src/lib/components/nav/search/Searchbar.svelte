@@ -129,7 +129,7 @@
 
     $: searchResults = search(searchText.trim().slice(0, 50), relevantEvents, relevantTeams);
 
-    $: searchResults, $focusNum, preload();
+    $: (searchResults, $focusNum, preload());
 
     afterNavigate(() => (searchText = ""));
 </script>
@@ -270,8 +270,8 @@
         max-height: 0px;
         padding: 0 var(--lg-pad);
         overflow-y: hidden;
-        transition-property: max-height, padding-top, padding-bottom, overflow-y, clip-path,
-            border-color;
+        transition-property:
+            max-height, padding-top, padding-bottom, overflow-y, clip-path, border-color;
         transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
         transition-duration: 0.3s;
 

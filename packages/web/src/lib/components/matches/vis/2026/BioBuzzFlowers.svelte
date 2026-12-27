@@ -245,7 +245,9 @@
         display: grid;
         grid-template-rows: 0fr;
         visibility: hidden;
-        transition: grid-template-rows 0.25s cubic-bezier(0.33, 1, 0.68, 1), visibility 0s 0.25s;
+        transition:
+            grid-template-rows 0.25s cubic-bezier(0.33, 1, 0.68, 1),
+            visibility 0s 0.25s;
     }
     .body.open {
         grid-template-rows: 1fr;

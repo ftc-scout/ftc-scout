@@ -17,7 +17,9 @@
 
 {#if val == null}
     <td class="{stat.color} {stat.ty == StatType.Rank ? '' : 'na'}" title={stat.titleName}>
-        {#if stat.ty != StatType.Rank} N/A {/if}
+        {#if stat.ty != StatType.Rank}
+            N/A
+        {/if}
     </td>
 {:else if val.ty == "team"}
     <StatTeam {val} {eventCode} {focusedTeam} />
