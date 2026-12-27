@@ -37,8 +37,8 @@
     import EventTypeSelect from "../../../../lib/components/ui/form/EventTypeSelect.svelte";
 
     function go(tab: string, season: Season) {
-        let tabChanged = tab != $page.params.tab;
-        let seasonChanged = season != +$page.params.season;
+        let tabChanged = tab != $page.params.tab!;
+        let seasonChanged = season != +$page.params.season!;
         if (browser && (tabChanged || seasonChanged)) {
             let toKeep = ["region", "type", "filter"];
             if (DESCRIPTORS[season].hasRemote) toKeep.push("remote");
@@ -51,13 +51,13 @@
         }
     }
 
-    let season = +$page.params.season as Season;
-    let selectedTab = $page.params.tab;
+    let season = +$page.params.season! as Season;
+    let selectedTab = $page.params.tab!;
     $: go(selectedTab, season);
 
     afterNavigate(() => {
-        season = +$page.params.season as Season;
-        selectedTab = $page.params.tab;
+        season = +$page.params.season! as Season;
+        selectedTab = $page.params.tab!;
     });
 
     export let data: PageData;

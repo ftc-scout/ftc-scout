@@ -1,5 +1,6 @@
 <script lang="ts">
     import { page } from "$app/stores";
+    import { readable } from "svelte/store";
     import { DESCRIPTORS, SortDir, type Season, getMatchStatSet } from "@ftc-scout/common";
     import ServerStatTableControls from "$lib/components/stats/ServerStatTableControls.svelte";
     import type { PageData } from "./$types";
@@ -7,11 +8,13 @@
     import { PAGE_SIZE } from "./+page.svelte";
     import { getMatchScoresForAlliance } from "../../../../lib/components/stats/getMatchScores";
 
-    $: season = +$page.params.season as Season;
+    $: season = +$page.params.season! as Season;
     export let matchData: PageData["matchData"];
     export let focusedTeam: number | null;
 
-    $: info = $matchData?.data.matchRecords;
+    // Undefined while the other tab is shown.
+    $: matchStore = matchData ?? (readable(null) as NonNullable<typeof matchData>);
+    $: info = $matchStore?.data.matchRecords;
     $: data = info?.data?.map((d) => ({
         data: getMatchScoresForAlliance(d.data.match, d.data.alliance),
         filterRank: d.filterRank,

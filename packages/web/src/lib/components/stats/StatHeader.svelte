@@ -176,26 +176,28 @@
 </script>
 
 <thead use:stickTableHead>
-    {#if rankStat}
-        <th class="{rankStat.color} empty" />
-    {/if}
+    <tr>
+        {#if rankStat}
+            <th class="{rankStat.color} empty" />
+        {/if}
 
-    {#each stats as stat, i}
-        {@const sort = stat.id == currentSort.id ? currentSort.dir : null}
-        <th
-            class={stat.color}
-            class:expand={stat.shouldExpand()}
-            bind:this={elements[i]}
-            use:draggable={i}
-        >
-            {stat.columnName}
-            <SortButton
-                name={stat.columnName}
-                {sort}
-                on:click={() => dispatch("change_sort", stat.id)}
-            />
-        </th>
-    {/each}
+        {#each stats as stat, i}
+            {@const sort = stat.id == currentSort.id ? currentSort.dir : null}
+            <th
+                class={stat.color}
+                class:expand={stat.shouldExpand()}
+                bind:this={elements[i]}
+                use:draggable={i}
+            >
+                {stat.columnName}
+                <SortButton
+                    name={stat.columnName}
+                    {sort}
+                    on:click={() => dispatch("change_sort", stat.id)}
+                />
+            </th>
+        {/each}
+    </tr>
 </thead>
 
 <style>

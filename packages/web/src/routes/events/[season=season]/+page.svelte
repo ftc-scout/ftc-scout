@@ -38,7 +38,7 @@
         .sort((a, b) => sortString(a.name, b.name))
         .sort((a, b) => new Date(a.start).valueOf() - new Date(b.start).valueOf());
 
-    let season = +$page.params.season as Season;
+    let season = +$page.params.season! as Season;
     $: gotoSubPage(season);
 
     function calcFirstMonday(season: Season): Date {

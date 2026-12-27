@@ -25,6 +25,7 @@
 
 <script lang="ts">
     import { Canvas } from "@threlte/core";
+    import { ACESFilmicToneMapping } from "three";
     import Field from "../Field.svelte";
     import Camera from "../Camera.svelte";
     import PPTape from "./PPTape.svelte";
@@ -47,7 +48,8 @@
 </script>
 
 <div>
-    <Canvas>
+    <!-- Threlte 6's default; Threlte 8 defaults to AgX, which washes out the cone colors. -->
+    <Canvas toneMapping={ACESFilmicToneMapping}>
         <Cones cones={layout} color={Color.Red} />
         <Cones cones={layout} color={Color.Blue} />
         <Beacons cones={layout} />

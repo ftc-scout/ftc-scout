@@ -3,7 +3,7 @@
     "compilerOptions": {
         /* Modules */
         "resolveJsonModule": true,
-        "moduleResolution": "node",
+        "moduleResolution": "bundler",
 
         /* Compilation */
         "incremental": true,

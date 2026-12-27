@@ -1,6 +1,6 @@
 <script lang="ts" context="module">
     import type { BufferGeometry, InstancedMesh } from "three";
-    import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader";
+    import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
     import { writable, type Writable } from "svelte/store";
 
     let coneGeometry: Writable<BufferGeometry | null> = writable(null);

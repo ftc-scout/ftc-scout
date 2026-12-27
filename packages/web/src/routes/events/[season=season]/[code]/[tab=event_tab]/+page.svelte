@@ -50,7 +50,7 @@
     $: eventStore = data.event;
     $: event = $eventStore?.data?.eventByCode!;
 
-    $: season = +$page.params.season as Season;
+    $: season = +$page.params.season! as Season;
 
     $: stats = event?.teams?.filter((t) => notEmpty(t.stats)) ?? [];
     $: insights = event?.matches?.flatMap(getMatchScores) ?? [];
@@ -101,7 +101,7 @@
         }
     }
 
-    let selectedTab = $page.params.tab;
+    let selectedTab = $page.params.tab!;
     $: gotoTab(selectedTab);
 
     let focusedTeam: number | null = null;
@@ -117,7 +117,7 @@
 
     // async function refresh() {
     //     let args = {
-    //         season: +$page.params.season as Season,
+    //         season: +$page.params.season! as Season,
     //         code: $page.params.code,
     //     };
 

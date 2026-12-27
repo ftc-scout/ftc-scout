@@ -89,8 +89,4 @@
     .dark {
         color: white;
     }
-
-    .light {
-        color: #1c1c1e;
-    }
 </style>

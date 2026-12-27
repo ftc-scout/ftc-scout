@@ -7,6 +7,8 @@
     import { afterNavigate, beforeNavigate } from "$app/navigation";
     import { historyTraversal } from "$lib/graphql/getData";
     import { sendAnalyticsRequest } from "./analytics";
+    import "../../static/css/global.css";
+    import "../../static/css/form-reset.css";
 
     if (browser) {
         // Svelte uses window.scrollTo to emulate the scroll resetting when navigation. However we
@@ -51,9 +53,6 @@
 <PullToRefresh />
 
 <style>
-    @import "/static/css/global.css";
-    @import "/static/css/form-reset.css";
-
     #content {
         position: relative;
 

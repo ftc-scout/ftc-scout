@@ -18,21 +18,27 @@
 </script>
 
 <thead>
-    <th class="name" style="grid-column: span {colspan}"> {section.name} </th>
-    {#each singleGroup ? [] : section.columns as column}
-        <th class="{column.color} col" use:tippy={maybeTip(column.description, $tippyTheme)}>
-            <div>
-                {column.name}
-                {#if column.description}
-                    <span> <Fa icon={faQuestionCircle} /> </span>
-                {/if}
-            </div>
-        </th>
-    {/each}
+    <tr>
+        <th class="name" style="grid-column: span {colspan}"> {section.name} </th>
+        {#each singleGroup ? [] : section.columns as column}
+            <th class="{column.color} col" use:tippy={maybeTip(column.description, $tippyTheme)}>
+                <div>
+                    {column.name}
+                    {#if column.description}
+                        <span> <Fa icon={faQuestionCircle} /> </span>
+                    {/if}
+                </div>
+            </th>
+        {/each}
+    </tr>
 </thead>
 
 <style>
     thead {
+        display: contents;
+    }
+
+    tr {
         display: grid;
         grid-template-columns:
             minmax(var(--name-min-len), 1fr)

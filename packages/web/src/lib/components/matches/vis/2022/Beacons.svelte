@@ -1,6 +1,6 @@
 <script lang="ts" context="module">
     import type { BufferGeometry } from "three";
-    import { STLLoader } from "three/examples/jsm/loaders/STLLoader";
+    import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
     import { writable, type Writable } from "svelte/store";
 
     let beaconGeometry: Writable<BufferGeometry | null> = writable(null);

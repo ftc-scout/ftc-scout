@@ -2,7 +2,8 @@
     import { interactivity } from "@threlte/extras";
     import { JUNCTION_HEIGHTS, JUNCTION_TYPES } from "./PowerPlayVis.svelte";
     import { INCH_TO_METER, fPos3 } from "../Field.svelte";
-    import { T, useFrame, useThrelte } from "@threlte/core";
+    import { T, useTask, useThrelte } from "@threlte/core";
+    import type * as THREE from "three";
     import type { ConeLayout } from "../../../../graphql/generated/graphql-operations";
 
     export let cones: ConeLayout;
@@ -31,7 +32,7 @@
         hoverJunction = target.userData.junctionNumber;
     }
 
-    function handleHit(e: { object: THREE.Object3D; camera: THREE.Camera }) {
+    function handleHit(e: { object: THREE.Object3D }) {
         target = e.object;
         updatePosition();
     }
@@ -41,7 +42,7 @@
         hoverPos = null;
     }
 
-    useFrame(updatePosition);
+    useTask(updatePosition);
 
     const LOCS: [number, number][] = [
         [0.25, 0.25],
@@ -68,8 +69,8 @@
             position={fPos3(x + 1, y + 1, height / 2)}
             visible={false}
             userData.junctionNumber={x * 5 + y}
-            on:pointerenter={handleHit}
-            on:pointerleave={handleOut}
+            onpointerenter={handleHit}
+            onpointerleave={handleOut}
         >
             <T.CylinderGeometry
                 args={[3 * INCH_TO_METER, 3 * INCH_TO_METER, height * INCH_TO_METER, 20]}
@@ -85,8 +86,8 @@
             position={fPos3(x, y, height / 2)}
             visible={false}
             userData.junctionNumber={-i - 1}
-            on:pointerenter={handleHit}
-            on:pointerleave={handleOut}
+            onpointerenter={handleHit}
+            onpointerleave={handleOut}
         >
             <T.CylinderGeometry
                 args={[3 * INCH_TO_METER, 3 * INCH_TO_METER, height * INCH_TO_METER, 20]}
