@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
     import DarkModeToggle from "./DarkModeToggle.svelte";
     import Hamburger from "./Hamburger.svelte";
     import Logo from "./Logo.svelte";
@@ -26,6 +26,8 @@
         height: var(--navbar-size);
 
         padding: var(--md-pad);
+        padding-left: max(var(--md-pad), var(--safe-left));
+        padding-right: max(var(--md-pad), var(--safe-right));
 
         background: var(--theme-color);
         z-index: var(--navbar-zi);

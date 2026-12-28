@@ -16,8 +16,8 @@
 
 {#each [...Array(5).keys()] as x}
     {#each [...Array(5).keys()] as y}
-        {@const type = JUNCTION_TYPES[x][y]}
-        {@const height = JUNCTION_HEIGHTS[type]}
+        {const type = $derived(JUNCTION_TYPES[x][y])}
+        {const height = $derived(JUNCTION_HEIGHTS[type])}
 
         {#if type == JType.G}
             <T.Mesh position={fPos3(x + 1, y + 1, height / 2)}>

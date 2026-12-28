@@ -1,9 +1,16 @@
 <script lang="ts">
-    export let checked = false;
-    export let disabled = false;
+    import type { MouseEventHandler } from "svelte/elements";
+
+    interface Props {
+        checked?: boolean;
+        disabled?: boolean;
+        onclick?: MouseEventHandler<HTMLInputElement> | undefined;
+    }
+
+    let { checked = $bindable(false), disabled = false, onclick }: Props = $props();
 </script>
 
-<input type="checkbox" bind:checked on:click {disabled} />
+<input type="checkbox" bind:checked {onclick} {disabled} />
 
 <style>
     input {

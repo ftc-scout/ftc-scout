@@ -1,16 +1,22 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     export const REQUESTED_WIDTH = {};
 </script>
 
 <script lang="ts">
     import { setContext } from "svelte";
-    import { writable } from "svelte/store";
+    import { toStore } from "svelte/store";
 
-    export let width = "1000px";
+    interface Props {
+        width?: string;
+        children?: import("svelte").Snippet;
+    }
 
-    let requestedWidth = writable(width);
-    $: $requestedWidth = width;
-    setContext(REQUESTED_WIDTH, requestedWidth);
+    let { width = "1000px", children }: Props = $props();
+
+    setContext(
+        REQUESTED_WIDTH,
+        toStore(() => width)
+    );
 </script>
 
-<slot />
+{@render children?.()}

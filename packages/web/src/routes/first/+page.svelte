@@ -39,8 +39,10 @@
                 larger robots, please find more information on the <a
                     href="https://www.firstinspires.org/"
                     target="_blank"
-                    rel="noopener">FIRST website</a
-                >. If FTC is the right program for you, read on!
+                    rel="noopener"
+                >
+                    FIRST website
+                </a>. If FTC is the right program for you, read on!
             </p>
             <h2>How do I get started?</h2>
             <p>You have 2 options - join a team, or start a team.</p>
@@ -51,8 +53,10 @@
                 <a
                     href="https://www.firstinspires.org/team-event-search"
                     target="_blank"
-                    rel="noopener">here</a
-                >. You can sort by region, and look into each one from there. Some are affiliated
+                    rel="noopener"
+                >
+                    here
+                </a>. You can sort by region, and look into each one from there. Some are affiliated
                 with schools, and therefore may not be accepting students from other schools. Others
                 are community teams made up of participants from the local area. While we don't
                 maintain contact information on every team, you can search the internet for that
@@ -65,19 +69,25 @@
                 listing out the expected costs associcated with starting an FTC team, <a
                     href="https://www.firstinspires.org/robotics/ftc/cost-and-registration"
                     target="_blank"
-                    rel="noopener">located here</a
-                >. They also have an example budget spreadsheet
+                    rel="noopener"
+                >
+                    located here
+                </a>. They also have an example budget spreadsheet
                 <a
                     href="https://www.firstinspires.org/sites/default/files/uploads/resource_library/ftc/sample-budget.xlsx"
                     target="_blank"
-                    rel="noopener">here</a
-                >. You may be able to offset that cost with grants and sponsorships. FIRST has a
+                    rel="noopener"
+                >
+                    here
+                </a>. You may be able to offset that cost with grants and sponsorships. FIRST has a
                 webpage with information on grants and sponsorships,
                 <a
                     href="https://www.firstinspires.org/robotics/team-grants-faq"
                     target="_blank"
-                    rel="noopener">located here</a
-                >. You may also be able to encourage your kid's school to fund and maintain a
+                    rel="noopener"
+                >
+                    located here
+                </a>. You may also be able to encourage your kid's school to fund and maintain a
                 robotics team.
             </p>
             <h2>Timeline</h2>
@@ -85,8 +95,10 @@
                 Here is the timeline assocated with FTC: <a
                     href="https://www.firstinspires.org/robotics/ftc/season-timeline"
                     target="_blank"
-                    rel="noopener">Source</a
+                    rel="noopener"
                 >
+                    Source
+                </a>
             </p>
             <div class="image-wrap">
                 <img
@@ -127,8 +139,10 @@
                 each person. More information is available in the <a
                     href="https://www.firstinspires.org/sites/default/files/uploads/resource_library/ftc/mentor-manual.pdf"
                     target="_blank"
-                    rel="noopener">Mentor Manual</a
-                >, from FIRST.
+                    rel="noopener"
+                >
+                    Mentor Manual
+                </a>, from FIRST.
             </p>
             <h3>How often do teams meet?</h3>
             <p>
@@ -140,8 +154,10 @@
                 You can find the FIRST Help Center <a
                     href="https://help.firstinspires.org"
                     target="_blank"
-                    rel="noopener">here</a
-                >, or you can chat with people in the FTC (unofficial) Discord Chat
+                    rel="noopener"
+                >
+                    here
+                </a>, or you can chat with people in the FTC (unofficial) Discord Chat
                 <a href="https://discord.com/invite/ftc" target="_blank" rel="noopener">here</a>.
             </p>
         </div>

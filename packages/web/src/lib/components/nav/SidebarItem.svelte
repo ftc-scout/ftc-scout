@@ -1,29 +1,43 @@
 <script lang="ts">
     import { page } from "$app/stores";
     import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
     import { sidebarOpen } from "./Sidebar.svelte";
 
-    export let icon: IconDefinition;
-    export let name: string;
-    export let link: string;
-    export let strict = false;
-    export let internal = true;
-    export let newTab: boolean | null = null;
-    export let badge: string | null = null;
+    interface Props {
+        icon: IconDefinition;
+        name: string;
+        link: string;
+        strict?: boolean;
+        internal?: boolean;
+        newTab?: boolean | null;
+        badge?: string | null;
+    }
 
-    $: activePath = "/" + link.split("/")[1];
-    $: active = strict
-        ? $page.url.pathname == activePath && internal
-        : $page.url.pathname.startsWith(activePath) && internal;
+    let {
+        icon,
+        name,
+        link,
+        strict = false,
+        internal = true,
+        newTab = null,
+        badge = null,
+    }: Props = $props();
+
+    let activePath = $derived("/" + link.split("/")[1]);
+    let active = $derived(
+        strict
+            ? $page.url.pathname == activePath && internal
+            : $page.url.pathname.startsWith(activePath) && internal
+    );
 </script>
 
 <a
     href={link}
-    class:active
+    class={{ active }}
     target={newTab ? "_blank" : null}
     rel={newTab ? "noreferrer" : null}
-    on:click={() => ($sidebarOpen = false)}
+    onclick={() => ($sidebarOpen = false)}
 >
     <span class="icon">
         <Fa {icon} fw size="1.25x" />

@@ -9,10 +9,14 @@
 
     type Award = NonNullable<EventPageQuery["eventByCode"]>["awards"][number];
 
-    export let awards: Award[];
-    export let season: Season;
-    export let eventCode: string;
-    export let focusedTeam: number | null;
+    interface Props {
+        awards: Award[];
+        season: Season;
+        eventCode: string;
+        focusedTeam: number | null;
+    }
+
+    let { awards, season, eventCode, focusedTeam }: Props = $props();
 
     function handleAwards(awards: Award[]) {
         let types = awards.map((a) => JSON.stringify([a.type, a.divisionName]));
@@ -22,18 +26,19 @@
             .sort((a, b) => sortAwardTypes(a[0], b[0]));
     }
 
-    $: typeDivisions = handleAwards(awards);
+    let typeDivisions = $derived(handleAwards(awards));
 
     let clickAction = getContext(TEAM_CLICK_ACTION_CTX) as
-        | ((num: number, name: string) => void)
-        | undefined;
+        ((num: number, name: string) => void) | undefined;
 </script>
 
 <div>
     {#each typeDivisions as [type, divisionName]}
-        {@const awardsOfType = awards
-            .filter((a) => a.type == type && a.divisionName == divisionName)
-            .sort(sortAwardPlacement)}
+        {const awardsOfType = $derived(
+            awards
+                .filter((a) => a.type == type && a.divisionName == divisionName)
+                .sort(sortAwardPlacement)
+        )}
 
         <section>
             <h3>
@@ -48,9 +53,9 @@
                             href="/teams/{award.team.number}{season == CURRENT_SEASON
                                 ? ''
                                 : `?season=${season}`}#{eventCode}"
-                            class:selected={focusedTeam == award.team.number}
+                            class={{ selected: focusedTeam == award.team.number }}
                             role={browser && clickAction ? "button" : "link"}
-                            on:click={(e) => {
+                            onclick={(e) => {
                                 if (clickAction) {
                                     e.preventDefault();
                                     clickAction(award.team.number, award.team.name);

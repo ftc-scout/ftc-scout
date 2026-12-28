@@ -1,3 +1,6 @@
+<script lang="ts">
+</script>
+
 <thead>
     <tr>
         <th class="team">Team</th>

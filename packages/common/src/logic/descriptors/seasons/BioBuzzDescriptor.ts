@@ -157,8 +157,8 @@ export const Descriptor2026 = new Descriptor({
                 station == Station.One
                     ? ms.autoParkPoints1
                     : station == Station.Two
-                    ? ms.autoParkPoints2
-                    : 0,
+                      ? ms.autoParkPoints2
+                      : 0,
             columnPrefix: "Auto Park Individual",
             dialogName: "Individual",
             fullName: "Auto Park Points Individual",
@@ -345,8 +345,8 @@ export const Descriptor2026 = new Descriptor({
                 station == Station.One
                     ? ms.dcParkPoints1
                     : station == Station.Two
-                    ? ms.dcParkPoints2
-                    : 0,
+                      ? ms.dcParkPoints2
+                      : 0,
             columnPrefix: "DC Park Individual",
             dialogName: "Individual",
             fullName: "DC Park Points Individual",

@@ -1,18 +1,24 @@
 <script lang="ts">
+    import type { ChangeEventHandler } from "svelte/elements";
     import type { RegionOption } from "@ftc-scout/common";
     import { getContext } from "svelte";
     import { FORM_ID } from "./Form.svelte";
     import { REGION_GROUPS, regionName } from "../../../util/regions";
 
-    export let region: RegionOption;
-    export let name: string | null = null;
-    export let id: string | null = null;
-    export let style = "";
+    interface Props {
+        region: RegionOption;
+        name?: string | null;
+        id?: string | null;
+        style?: string;
+        onchange?: ChangeEventHandler<HTMLSelectElement> | undefined;
+    }
+
+    let { region = $bindable(), name = null, id = null, style = "", onchange }: Props = $props();
 
     let form = getContext(FORM_ID) as string | null;
 </script>
 
-<select bind:value={region} {form} {name} {id} on:change {style}>
+<select bind:value={region} {form} {name} {id} {onchange} {style}>
     {#each REGION_GROUPS as group}
         <optgroup>
             {#each group as r}

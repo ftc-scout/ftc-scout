@@ -2,8 +2,18 @@
     import Navbar from "$lib/components/nav/Navbar.svelte";
     import { browser } from "$app/environment";
     import Sidebar from "$lib/components/nav/Sidebar.svelte";
-    import { afterNavigate } from "$app/navigation";
+    import OfflineNotice from "$lib/components/nav/OfflineNotice.svelte";
+    import PullToRefresh from "$lib/components/nav/PullToRefresh.svelte";
+    import { afterNavigate, beforeNavigate } from "$app/navigation";
+    import { historyTraversal } from "$lib/graphql/getData";
     import { sendAnalyticsRequest } from "./analytics";
+    import "../../static/css/global.css";
+    import "../../static/css/form-reset.css";
+    interface Props {
+        children?: import("svelte").Snippet;
+    }
+
+    let { children }: Props = $props();
 
     if (browser) {
         // Svelte uses window.scrollTo to emulate the scroll resetting when navigation. However we
@@ -21,6 +31,9 @@
     }
 
     afterNavigate(sendAnalyticsRequest);
+
+    beforeNavigate((nav) => historyTraversal(nav.type == "popstate"));
+    afterNavigate(() => historyTraversal(false));
 </script>
 
 <svelte:head>
@@ -36,24 +49,27 @@
 <Sidebar />
 
 <!-- Autofocus allows the document to be scrolled immediately without having to click. -->
-<!-- svelte-ignore a11y-autofocus -->
+<!-- svelte-ignore a11y_autofocus -->
 <div id="content" tabindex="-1" autofocus>
-    <slot />
+    {@render children?.()}
 </div>
 
-<style>
-    @import "/static/css/global.css";
-    @import "/static/css/form-reset.css";
+<OfflineNotice />
+<PullToRefresh />
 
+<style>
     #content {
         position: relative;
 
         margin-top: var(--navbar-size);
         margin-left: var(--sidebar-size);
         padding: var(--md-pad);
-        padding-bottom: 80px;
+        padding-left: calc(var(--md-pad) + var(--safe-left));
+        padding-right: calc(var(--md-pad) + var(--safe-right));
+        padding-bottom: calc(80px + var(--safe-bottom));
 
         overflow: auto;
+        overscroll-behavior-y: contain;
         max-height: calc(100vh - var(--navbar-size));
         scrollbar-gutter: stable both-edges;
 
@@ -68,8 +84,8 @@
 
     @media (max-width: 550px) {
         #content {
-            padding-left: 0;
-            padding-right: 0;
+            padding-left: var(--safe-left);
+            padding-right: var(--safe-right);
             scrollbar-gutter: initial;
         }
     }

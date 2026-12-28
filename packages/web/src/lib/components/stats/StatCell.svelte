@@ -1,23 +1,29 @@
-<script lang="ts">
+<script generics="T" lang="ts">
     import { StatType } from "@ftc-scout/common";
     import { prettyPrintFloat, prettyPrintOrdinal } from "../../printers/number";
     import StatEvent from "./StatEvent.svelte";
     import StatTeam from "./StatTeam.svelte";
     import type { StatColumn, StatData } from "@ftc-scout/common";
 
-    type T = $$Generic;
+    interface Props {
+        data: StatData<T>;
+        stat: StatColumn<T>;
+        focusedTeam: number | null;
+    }
 
-    export let data: StatData<T>;
-    export let stat: StatColumn<T>;
-    export let focusedTeam: number | null;
+    let { data, stat, focusedTeam }: Props = $props();
 
-    $: eventCode = "eventCode" in (data.data as any) ? (data.data as any).eventCode : null;
-    $: val = stat.getValue(data);
+    let eventCode = $derived(
+        "eventCode" in (data.data as any) ? (data.data as any).eventCode : null
+    );
+    let val = $derived(stat.getValue(data));
 </script>
 
 {#if val == null}
     <td class="{stat.color} {stat.ty == StatType.Rank ? '' : 'na'}" title={stat.titleName}>
-        {#if stat.ty != StatType.Rank} N/A {/if}
+        {#if stat.ty != StatType.Rank}
+            N/A
+        {/if}
     </td>
 {:else if val.ty == "team"}
     <StatTeam {val} {eventCode} {focusedTeam} />
