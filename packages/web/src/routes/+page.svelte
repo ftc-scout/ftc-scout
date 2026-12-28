@@ -14,10 +14,14 @@
     import { tippyTheme } from "$lib/components/nav/DarkModeToggle.svelte";
     import Sponsor from "$lib/components/nav/Sponsor.svelte";
     import Select from "$lib/components/ui/form/Select.svelte";
+    import { visitorGeo } from "$lib/util/geo";
+    import { slide } from "svelte/transition";
+    import { cubicOut } from "svelte/easing";
+    import type { PageData } from "./$types";
+    // import AlertBar from "$lib/components/nav/AlertBar.svelte";
 
     interface Props {
-        // import AlertBar from "$lib/components/nav/AlertBar.svelte";
-        data: any;
+        data: PageData;
     }
 
     let { data }: Props = $props();
@@ -26,6 +30,59 @@
     let activeTeamsCount = $derived($homeStore?.data?.activeTeamsCount);
     let matchesPlayedCount = $derived($homeStore?.data?.matchesPlayedCount);
     let events = $derived($homeStore?.data?.eventsOnDate);
+
+    // Today's events closest to the visitor's approximate (IP) location.
+    const NEARBY_MAX_KM = 150;
+    const NEARBY_COUNT = 7; // Max would be worlds
+
+    // The earth is flat right, right?
+    function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+        let x = (lon2 - lon1) * Math.cos((((lat1 + lat2) / 2) * Math.PI) / 180);
+        let y = lat2 - lat1;
+        return Math.sqrt(x * x + y * y) * 111.195;
+    }
+
+    let geo = $derived($visitorGeo);
+    let nearbyEvents = $derived(
+        geo && events
+            ? events
+                  .flatMap((e) => {
+                      let { latitude, longitude } = e.location;
+                      if (latitude == null || longitude == null) return [];
+                      let km = distanceKm(geo!.latitude, geo!.longitude, latitude, longitude);
+                      return km <= NEARBY_MAX_KM ? [{ event: e, km }] : [];
+                  })
+                  .sort((a, b) => a.km - b.km)
+                  .slice(0, NEARBY_COUNT)
+            : []
+    );
+
+    function countryName(code: string): string {
+        try {
+            return new Intl.DisplayNames(undefined, { type: "region" }).of(code) ?? code;
+        } catch {
+            return code;
+        }
+    }
+
+    let geoLabel = $derived(
+        geo
+            ? [geo.city, geo.region, geo.country && countryName(geo.country)]
+                  .filter((part, i, all) => part && part != all[i - 1])
+                  .join(", ")
+            : ""
+    );
+
+    // Countries that measure road distances in miles.
+    const MILES_COUNTRIES = ["US", "GB", "LR", "MM"];
+    let useMiles = $derived(MILES_COUNTRIES.includes(geo?.country ?? ""));
+
+    function printDistance(km: number, miles: boolean): string {
+        let unit = miles ? "mi" : "km";
+        let value = Math.round(miles ? km / 1.6 : km);
+        // IP locations are only accurate to about a city, so closer than that is just "nearby".
+        return value < 10 ? `< 10 ${unit}` : `${value} ${unit}`;
+    }
 
     let wr = $derived($homeStore?.data.tradWorldRecord);
     let wrWithPens = $derived($homeStore?.data.tradWorldRecordWithPenalties);
@@ -51,16 +108,45 @@
 
         <div class="infos">
             <a class="info-box" href="/teams">
-                <div class="icon"><Fa icon={faHashtag} /></div>
+                <div class="icon">
+                    <Fa icon={faHashtag} />
+                </div>
                 <b class="count">{activeTeamsCount ?? "..."}</b>
                 <p class="name">Active Teams</p>
             </a>
             <a class="info-box" href="/events/{CURRENT_SEASON}">
-                <div class="icon"><Fa icon={faBolt} /></div>
+                <div class="icon">
+                    <Fa icon={faBolt} />
+                </div>
                 <b class="count">{matchesPlayedCount ?? "..."}</b>
                 <p class="name">Matches Played</p>
             </a>
         </div>
+
+        {#if nearbyEvents.length}
+            <div class="events nearby" transition:slide={{ duration: 250, easing: cubicOut }}>
+                <div class="head">
+                    <h2>Events Near You</h2>
+                    <p title="Based on your approximate location">{geoLabel}</p>
+                </div>
+
+                <hr />
+
+                <ul>
+                    {#each nearbyEvents as { event: e, km }}
+                        <li>
+                            <a href="/events/{e.season}/{e.code}/matches">
+                                <span>{e.name}</span>
+                                <em class="loc">
+                                    <Location {...e.location} link={false} />
+                                    · {printDistance(km, useMiles)}
+                                </em>
+                            </a>
+                        </li>
+                    {/each}
+                </ul>
+            </div>
+        {/if}
 
         <div class="events">
             <div class="head">
@@ -76,7 +162,9 @@
                         <li>
                             <a href="/events/{e.season}/{e.code}/matches">
                                 <span>{e.name}</span>
-                                <em class="loc"><Location {...e.location} link={false} /></em>
+                                <em class="loc">
+                                    <Location {...e.location} link={false} />
+                                </em>
                             </a>
                         </li>
                     {/each}
@@ -289,6 +377,15 @@
 
     .events ul a .loc {
         color: var(--secondary-text-color);
+    }
+
+    .nearby {
+        border-color: var(--theme-color);
+    }
+
+    .nearby .head p {
+        color: var(--secondary-text-color);
+        text-align: right;
     }
 
     .wr {

@@ -6,6 +6,8 @@ import { getAllEvents } from "../../ftc-api/get-events";
 import { removeStaleEvents } from "./remove-stale-events";
 import { invalidateEvents } from "../../caches/event";
 import { invalidateTeams } from "../../caches/team";
+import { invalidateCacheTags } from "../../caches/invalidate";
+import { tag } from "../../caches/tags";
 
 export async function loadAllEvents(season: Season) {
     console.info(`Loading events for season ${season}.`);
@@ -30,6 +32,12 @@ export async function loadAllEvents(season: Season) {
     if (stale.codes.length) {
         invalidateEvents(season, stale.codes);
         invalidateTeams(stale.teams);
+    }
+
+    let changed = dbEvents.filter((e) => "updatedAt" in e).map((e) => e.code);
+    if (changed.length) {
+        invalidateEvents(season, changed);
+        invalidateCacheTags([tag.allEvents]);
     }
 
     console.info(`Finished loading events.`);
