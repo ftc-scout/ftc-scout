@@ -28,8 +28,8 @@
 
             <h2>GraphQL</h2>
             <p>
-                The FTC<em>Scout</em> GraphQL API provides access to all of the FTC<em>Scout</em>'s
-                data and statistics. It is used internally by the website.
+                The FTC<em>Scout</em> GraphQL API provides access to all of FTC<em>Scout</em>'s data
+                and statistics. It is used internally by the website.
             </p>
             <p>
                 Because it uses
