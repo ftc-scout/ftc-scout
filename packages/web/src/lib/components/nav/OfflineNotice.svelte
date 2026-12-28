@@ -6,17 +6,17 @@
     import { online } from "$lib/pwa/online";
     import { keptLine } from "$lib/pwa/shown";
 
-    $: line = keptLine($kept, browser && !$online, UNREACHABLE, new Date());
-    $: shown = !!line && !$page.error;
+    let line = $derived(keptLine($kept, browser && !$online, UNREACHABLE, new Date()));
+    let shown = $derived(!!line && !$page.error);
 
     // Other things fixed to the bottom (FocusedTeam) move up by this much
-    let height = 0;
-    $: if (browser) {
+    let height = $state(0);
+    $effect(() => {
         document.documentElement.style.setProperty(
             "--offline-notice-height",
             shown ? `${height}px` : "0px"
         );
-    }
+    });
 </script>
 
 {#if shown}

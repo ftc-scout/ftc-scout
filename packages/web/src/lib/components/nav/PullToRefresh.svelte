@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
     import { faArrowRotateRight } from "@fortawesome/free-solid-svg-icons";
 
     // Our own drag to reload, because the browser doesn't do it
@@ -10,9 +10,9 @@
     const MAX = 110;
     const SLOP = 10;
 
-    let pull = 0;
-    let dragging = false;
-    let reloading = false;
+    let pull = $state(0);
+    let dragging = $state(false);
+    let reloading = $state(false);
 
     /** Touches in a modal, the focused team bar or a scrolled inner list aren't pulling the page. */
     function canPull(target: EventTarget | null, content: HTMLElement): boolean {
@@ -83,10 +83,7 @@
 </script>
 
 <div
-    class="pull"
-    class:dragging
-    class:ready={pull >= TRIGGER}
-    class:reloading
+    class={["pull", { dragging, ready: pull >= TRIGGER, reloading }]}
     style:--pull="{pull}px"
     style:opacity={reloading ? 1 : Math.min(1, pull / TRIGGER)}
     aria-hidden="true"
@@ -113,7 +110,11 @@
 
         /* Hidden under the navbar until pulled */
         transform: translate(-50%, calc(var(--pull) - var(--size) - 4px));
-        transition: transform 0.2s, opacity 0.2s, background-color 0.15s, color 0.15s;
+        transition:
+            transform 0.2s,
+            opacity 0.2s,
+            background-color 0.15s,
+            color 0.15s;
         pointer-events: none;
 
         border-radius: 50%;
@@ -124,7 +125,9 @@
     }
 
     .dragging {
-        transition: background-color 0.15s, color 0.15s;
+        transition:
+            background-color 0.15s,
+            color 0.15s;
     }
 
     .ready,

@@ -357,7 +357,7 @@ export class Event extends BaseEntity {
             published: api.published,
             type,
             regionCode: api.regionCode
-                ? MODIFIED_REGION_CODES[api.regionCode] ?? api.regionCode
+                ? (MODIFIED_REGION_CODES[api.regionCode] ?? api.regionCode)
                 : null,
             leagueCode: api.leagueCode,
             districtCode: api.districtCode ? api.districtCode : null,
@@ -373,7 +373,7 @@ export class Event extends BaseEntity {
                     : null,
             livestreamsByDay: EVENT_LIVESTREAM_OVERRIDES[season]?.[api.code] ?? null,
             webcasts: api.webcasts ? api.webcasts : [],
-            timezone: api.timezone === "Asia/Calcutta" ? "Asia/Kolkata" : api.timezone ?? "UTC",
+            timezone: api.timezone === "Asia/Calcutta" ? "Asia/Kolkata" : (api.timezone ?? "UTC"),
             start: new Date(api.dateStart),
             end: new Date(api.dateEnd),
             modifiedRules: MODIFIED_RULES.indexOf(api.code) != -1,

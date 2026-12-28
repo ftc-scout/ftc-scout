@@ -7,19 +7,26 @@
     import Head from "./Head.svelte";
     import WidthProvider from "./WidthProvider.svelte";
 
-    export let status: number | null = null;
-    export let message: string | null = null;
+    interface Props {
+        status?: number | null;
+        message?: string | null;
+        children?: import("svelte").Snippet;
+    }
 
-    $: computedStatus = status ?? $page.status;
-    $: computedMessage = message ?? $page?.error?.message;
+    let { status = null, message = null, children }: Props = $props();
 
-    $: offline = browser && !$online;
-    $: cantLoad = computedStatus != 404 && (offline || computedMessage == UNREACHABLE);
+    let computedStatus = $derived(status ?? $page.status);
+    let computedMessage = $derived(message ?? $page?.error?.message);
+
+    let offline = $derived(browser && !$online);
+    let cantLoad = $derived(computedStatus != 404 && (offline || computedMessage == UNREACHABLE));
 
     // Try again once the connection comes back
     let wentOffline = false;
-    $: if (offline) wentOffline = true;
-    $: if (!offline && wentOffline && cantLoad) location.reload();
+    $effect(() => {
+        if (offline) wentOffline = true;
+        else if (wentOffline && cantLoad) location.reload();
+    });
 </script>
 
 <Head title="FTCScout" />
@@ -53,7 +60,7 @@
             {/if}
 
             {#if !cantLoad}
-                <p class="help"><slot /></p>
+                <p class="help">{@render children?.()}</p>
             {/if}
         </div>
     </Card>

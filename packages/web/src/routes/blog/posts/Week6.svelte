@@ -11,9 +11,15 @@
 </script>
 
 <BlogTemplate slug="circuitous-circuits">
-    <svelte:fragment slot="title">Circuitous Circuits</svelte:fragment>
-    <svelte:fragment slot="author">Daniel James</svelte:fragment>
-    <svelte:fragment slot="date">March 10, 2023</svelte:fragment>
+    {#snippet title()}
+        Circuitous Circuits
+    {/snippet}
+    {#snippet author()}
+        Daniel James
+    {/snippet}
+    {#snippet date()}
+        March 10, 2023
+    {/snippet}
 
     <p>
         FTCScout recently started tracking the exact positions of all cones scored in every Power
@@ -22,15 +28,17 @@
 
     <p>
         The question that I was most interested in is what is the longest circuit scored this
-        season. The answer is <a href="/events/2022/USIAMALT/matches?scores=USIAMALT-23"
-            >this match</a
-        >
+        season. The answer is <a href="/events/2022/USIAMALT/matches?scores=USIAMALT-23">
+            this match
+        </a>
         where the blue alliance scored a circuit spanning nine junctions and terminals. Interestingly
         the red alliance also scored a circuit in this match. A rare double circuit, an event that has
         only occurred
-        <a href={`/records/2022/matches?filter=and-circuitPointsThis.eq.20+circuitPointsOpp.eq.20-`}
-            >79 times</a
-        > (just 3% of matches!).
+        <a
+            href={`/records/2022/matches?filter=and-circuitPointsThis.eq.20+circuitPointsOpp.eq.20-`}
+        >
+            79 times
+        </a> (just 3% of matches!).
     </p>
 
     <MatchTable event={data1.event} matches={data1.matches} />
@@ -48,14 +56,17 @@
     <p>
         57 alliances have scored a circuit using the minimum number of cones possible (six). <a
             href="/records/2022/matches?filter=and-circuitPointsThis.eq.20+dcPointsThis.eq.18+dcHighPointsThis.eq.10+beaconOwnershipPointsThis.eq.0-&rank-ty=FilterSkip"
-            >See the list here.</a
         >
+            See the list here.
+        </a>
     </p>
 
     <p>
         Two matches are tied for the greatest cone differential while still scoring a circuit but <a
-            href="/events/2022/USNJNOM2/matches?scores=USNJNOM2-8">this one from New Jersey</a
-        > is my favorite because it was also done using the minimum number of cones. The blue alliance
+            href="/events/2022/USNJNOM2/matches?scores=USNJNOM2-8"
+        >
+            this one from New Jersey
+        </a> is my favorite because it was also done using the minimum number of cones. The blue alliance
         got out-coned 20 to 6 but still managed to score a circuit. (They also got destroyed 163 to 70
         but they made it into a Scouting Report and isn’t that all that really matters?).
     </p>

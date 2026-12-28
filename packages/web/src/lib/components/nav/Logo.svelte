@@ -1,10 +1,10 @@
 <script lang="ts">
     import { faBinoculars } from "@fortawesome/free-solid-svg-icons";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
 </script>
 
 <a href="/">
-    <Fa icon={faBinoculars} fw size="1.2x" translateX="-0.15" style="font-size: 24px" />
+    <Fa icon={faBinoculars} fw style="font-size: 24px; transform: translateX(-0.15em)" />
     <span> FTC<em>Scout</em> </span>
 </a>
 

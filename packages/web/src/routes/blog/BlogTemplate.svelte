@@ -1,18 +1,26 @@
 <script lang="ts">
     import Card from "$lib/components/Card.svelte";
 
-    export let slug: string;
+    interface Props {
+        slug: string;
+        title?: import("svelte").Snippet;
+        author?: import("svelte").Snippet;
+        date?: import("svelte").Snippet;
+        children?: import("svelte").Snippet;
+    }
+
+    let { slug, title, author, date, children }: Props = $props();
 </script>
 
 <Card>
     <article>
         <div class="head">
-            <h1 id={slug}><a href="#{slug}"><slot name="title" /></a></h1>
-            <div class="info">By <slot name="author" /> on <slot name="date" /></div>
+            <h1 id={slug}><a href="#{slug}">{@render title?.()}</a></h1>
+            <div class="info">By {@render author?.()} on {@render date?.()}</div>
         </div>
 
         <div class="rest">
-            <slot />
+            {@render children?.()}
 
             <p class="suggestions">
                 If you have any suggestions for topics you would like us to cover email us at

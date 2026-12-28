@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
     import DarkModeToggle from "./DarkModeToggle.svelte";
     import Hamburger from "./Hamburger.svelte";
     import Logo from "./Logo.svelte";

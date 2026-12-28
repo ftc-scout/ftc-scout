@@ -1,3 +1,6 @@
+<script lang="ts">
+</script>
+
 <thead>
     <tr>
         <th class="s">

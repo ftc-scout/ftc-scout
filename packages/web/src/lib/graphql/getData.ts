@@ -34,10 +34,10 @@ function load<Data, Variables extends OperationVariables>(
     let earlier: ApolloQueryResult<Data> | null = !browser
         ? null
         : bypassCacheKey
-        ? cache[key] ?? null
-        : apolloCache
-        ? fromApolloCache(client, query, variables)
-        : null;
+          ? (cache[key] ?? null)
+          : apolloCache
+            ? fromApolloCache(client, query, variables)
+            : null;
 
     let result = writable<ApolloQueryResult<Data> | null>(null);
     let queryResult = client.query({

@@ -2,21 +2,25 @@
     import type { AwardType } from "../graphql/generated/graphql-operations";
     import { prettyPrintAwardPlacementParts } from "../printers/award";
 
-    export let award: {
-        type: AwardType;
-        placement: number;
-        personName?: string | null;
-    };
+    interface Props {
+        award: {
+            type: AwardType;
+            placement: number;
+            personName?: string | null;
+        };
+        season?: number | null;
+        comma: boolean;
+    }
 
-    export let season: number | null = null;
+    let { award, season = null, comma }: Props = $props();
 
-    export let comma: boolean;
-
-    $: [typeName, placement] = prettyPrintAwardPlacementParts(
-        award.type,
-        award.placement,
-        award.personName ?? null,
-        season ?? null
+    let [typeName, placement] = $derived(
+        prettyPrintAwardPlacementParts(
+            award.type,
+            award.placement,
+            award.personName ?? null,
+            season ?? null
+        )
     );
 </script>
 

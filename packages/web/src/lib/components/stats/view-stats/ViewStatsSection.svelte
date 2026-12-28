@@ -1,24 +1,26 @@
-<script lang="ts">
+<script generics="T" lang="ts">
     import type { StatSet, StatSetSection } from "@ftc-scout/common";
     import ViewStatSectionHeader from "./ViewStatSectionHeader.svelte";
     import ViewStatsRow from "./ViewStatsRow.svelte";
 
-    type T = $$Generic;
+    interface Props {
+        data: T;
+        stats: StatSet<T>;
+        section: StatSetSection;
+    }
 
-    export let data: T;
-    export let stats: StatSet<T>;
-    export let section: StatSetSection;
+    let { data, stats, section }: Props = $props();
 
-    $: colCount = section.columns.length;
-    $: maxLen = Math.max(...section.rows.map((c) => c.val.name.length));
-    $: noChildren = section.rows.every((r) => r.children.length == 0);
+    let colCount = $derived(section.columns.length);
+    let maxLen = $derived(Math.max(...section.rows.map((c) => c.val.name.length)));
+    let noChildren = $derived(section.rows.every((r) => r.children.length == 0));
 </script>
 
 <table
     style:--col-count={colCount}
     style:--name-min-len="{maxLen}ch"
     style:--data-max={colCount == 1 ? "var(--data-percent)" : "0"}
-    class:no-children={noChildren}
+    class={{ "no-children": noChildren }}
 >
     <ViewStatSectionHeader {section} />
     <tbody>

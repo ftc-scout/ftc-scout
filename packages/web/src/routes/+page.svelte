@@ -6,28 +6,33 @@
     import SkeletonRow from "$lib/components/skeleton/SkeletonRow.svelte";
     import { prettyPrintDateRange } from "$lib/printers/dateRange";
     import { faBolt, faHashtag, faQuestionCircle } from "@fortawesome/free-solid-svg-icons";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
     import { CURRENT_SEASON } from "@ftc-scout/common";
     import Head from "$lib/components/Head.svelte";
     import { createTippy } from "svelte-tippy";
+    import { fromAction } from "svelte/attachments";
     import { tippyTheme } from "$lib/components/nav/DarkModeToggle.svelte";
     import Sponsor from "$lib/components/nav/Sponsor.svelte";
     import Select from "$lib/components/ui/form/Select.svelte";
-    // import AlertBar from "$lib/components/nav/AlertBar.svelte";
 
-    export let data;
-    $: homeStore = data.home;
+    interface Props {
+        // import AlertBar from "$lib/components/nav/AlertBar.svelte";
+        data: any;
+    }
 
-    $: activeTeamsCount = $homeStore?.data?.activeTeamsCount;
-    $: matchesPlayedCount = $homeStore?.data?.matchesPlayedCount;
-    $: events = $homeStore?.data?.eventsOnDate;
+    let { data }: Props = $props();
+    let homeStore = $derived(data.home);
 
-    $: wr = $homeStore?.data.tradWorldRecord;
-    $: wrWithPens = $homeStore?.data.tradWorldRecordWithPenalties;
+    let activeTeamsCount = $derived($homeStore?.data?.activeTeamsCount);
+    let matchesPlayedCount = $derived($homeStore?.data?.matchesPlayedCount);
+    let events = $derived($homeStore?.data?.eventsOnDate);
+
+    let wr = $derived($homeStore?.data.tradWorldRecord);
+    let wrWithPens = $derived($homeStore?.data.tradWorldRecordWithPenalties);
 
     let tippy = createTippy({});
 
-    let wrMode = "wo-penalties";
+    let wrMode = $state("wo-penalties");
 </script>
 
 <Head title="FTCScout" />
@@ -100,10 +105,10 @@
                     />
                     <span
                         class="help"
-                        use:tippy={{
+                        {@attach fromAction(tippy, () => ({
                             content: `Top score in a FIRST-sponsored event. The "true world record" does not include penalty points, but you can view the penalty-inclusive WR using the dropdown menu.`,
                             theme: $tippyTheme,
-                        }}
+                        }))}
                     >
                         <Fa icon={faQuestionCircle} />
                     </span>
@@ -298,10 +303,6 @@
         flex-direction: column;
     }
 
-    .wr-section + .wr-section {
-        margin-top: var(--lg-gap);
-    }
-
     .wr h2 {
         display: flex;
         align-items: center;
@@ -319,10 +320,6 @@
         font-weight: bold;
         display: block;
         margin-bottom: var(--md-gap);
-    }
-
-    .wr + .wr {
-        margin-top: var(--vl-gap);
     }
 
     .help {
