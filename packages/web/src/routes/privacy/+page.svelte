@@ -10,7 +10,7 @@
     <Card>
         <div class="head">
             <h1>Privacy Policy</h1>
-            <em class="revision">Last Revision: October 15th, 2023.</em>
+            <em class="revision">Last Revision: December 28th, 2026.</em>
         </div>
 
         <div class="rest">
@@ -27,19 +27,25 @@
             <h2>Cookies</h2>
             <p>
                 The only cookies we store are functional cookies. This means that they are necessary
-                for the page to function correctly. We do not use tracking cookies, nor do any
-                cookies we place contain any personal information.
+                for the page to function correctly. We do not use tracking cookies.
             </p>
 
             <h3>Our cookies are used for the following, and the following only:</h3>
             <ul>
                 <li>Saving dark/light mode preference</li>
                 <li>Remembering if you have dismissed a banner</li>
+                <li>Showing nearby matches</li>
+                <li style="margin-left: 2em;list-style-type: circle;">
+                    The "ftcscout_geo" cookie is set by Cloudflare, and is derived purely from your
+                    IP address. It is very approximate, and is not indicative of your actual precise
+                    location.
+                </li>
             </ul>
+
             <p>You can delete these cookies in your browser settings.</p>
 
             <h2>Third Parties</h2>
-            <p>We do not exchange your personal information with any third parties.</p>
+            <p>We do not sell your personal information to any third parties.</p>
 
             <h2>Analytics</h2>
             <p>
@@ -63,6 +69,7 @@
                 <li>Visitor count by country</li>
                 <li>User counts by platform (mobile vs desktop, etc)</li>
                 <li>Times of day people use FTCScout the most</li>
+                <li>Your approximate location, to display nearby matches</li>
             </ul>
 
             <h3>The information we store cannot be used to:</h3>
