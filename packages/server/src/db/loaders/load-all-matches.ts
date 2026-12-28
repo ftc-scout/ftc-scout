@@ -30,6 +30,8 @@ import { invalidateEvents } from "../../caches/event";
 import { invalidateTeams } from "../../caches/team";
 import { removeStaleMatches } from "./remove-stale-matches";
 import { removeStaleEventTeps } from "./remove-stale-teps";
+import { invalidateCacheTags } from "../../caches/invalidate";
+import { tag } from "../../caches/tags";
 
 const IGNORED_MATCHES = [
     //cSpell:disable
@@ -147,6 +149,7 @@ export async function loadAllMatches(season: Season, loadType: LoadType) {
                 allTeams.forEach((t) => changedTeams.add(t));
                 invalidateEvents(season, [event.code]);
                 invalidateTeams(allTeams);
+                invalidateCacheTags([tag.seasonStats(season)]);
             }
 
             console.info(`Loaded ${i + 1}/${events.length}.`);
