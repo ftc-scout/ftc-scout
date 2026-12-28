@@ -4,23 +4,26 @@
     import { TEAM_CLICK_ACTION_CTX } from "../matches/MatchTeam.svelte";
     import type { StatValue } from "@ftc-scout/common";
 
-    export let val: Extract<StatValue, { ty: "team" }>;
-    export let eventCode: string | null = null;
-    export let focusedTeam: number | null;
-    $: number = val.number;
-    $: name = val.name;
-    $: href = `/teams/${number}`;
+    interface Props {
+        val: Extract<StatValue, { ty: "team" }>;
+        eventCode?: string | null;
+        focusedTeam: number | null;
+    }
+
+    let { val, eventCode = null, focusedTeam }: Props = $props();
+    let number = $derived(val.number);
+    let name = $derived(val.name);
+    let avatar = $derived(val.avatar ?? null);
+    let href = $derived(`/teams/${number}`);
 
     let clickAction = getContext(TEAM_CLICK_ACTION_CTX) as
-        | ((num: number, name: string, eventCode: string | null) => void)
-        | undefined;
+        ((num: number, name: string, eventCode: string | null) => void) | undefined;
 </script>
 
 <td
-    class:focused={number == focusedTeam}
-    class="inner-hover"
+    class={["inner-hover", { focused: number == focusedTeam }]}
     title="{number} {name}"
-    on:click={(e) => {
+    onclick={(e) => {
         if (clickAction) {
             e.preventDefault();
             e.stopPropagation();
@@ -29,8 +32,13 @@
     }}
 >
     <a class="wrap" {href} role={browser && clickAction ? "button" : "link"}>
-        <span> {number} </span>
-        <em class="name">{name}</em>
+        <div class="text">
+            <span> {number} </span>
+            <em class="name">{name}</em>
+        </div>
+        {#if avatar}
+            <img src={avatar} alt="" class="avatar" width="40" height="40" loading="lazy" />
+        {/if}
     </a>
 </td>
 
@@ -48,8 +56,9 @@
 
     a {
         display: flex;
-        flex-direction: column;
-        align-items: flex-start;
+        flex-direction: row;
+        align-items: center;
+        gap: var(--sm-gap);
 
         text-decoration: none;
         color: inherit;
@@ -57,7 +66,16 @@
         padding: var(--sm-pad);
     }
 
-    a * {
+    .text {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    .text * {
         display: block;
         min-width: 100%;
         width: 20ch;
@@ -69,13 +87,25 @@
         padding-right: calc(1px); /* don't cut italics */
     }
 
+    .avatar {
+        width: 40px;
+        height: 40px;
+        object-fit: contain;
+        border-radius: 2px;
+        flex-shrink: 0;
+    }
+
     @media (max-width: 600px) {
         a {
             padding: var(--sm-pad);
         }
 
-        a * {
+        .text * {
             width: 14ch;
+        }
+
+        .avatar {
+            display: none;
         }
     }
 

@@ -1,4 +1,4 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     import { writable } from "svelte/store";
     import { fade, fly } from "svelte/transition";
     import SidebarContent from "./SidebarContent.svelte";
@@ -13,9 +13,9 @@
     <div
         aria-hidden="true"
         class="cover"
-        on:click={() => ($sidebarOpen = false)}
+        onclick={() => ($sidebarOpen = false)}
         transition:fade={{ duration: 300 }}
-    />
+    ></div>
     <div class="sidebar small" transition:fly={{ duration: 300, x: -300, opacity: 1 }}>
         <SidebarContent />
     </div>
@@ -33,6 +33,8 @@
 
         padding: var(--md-pad);
         padding-top: var(--lg-pad);
+        padding-left: calc(var(--md-pad) + var(--safe-left));
+        padding-bottom: calc(var(--md-pad) + var(--safe-bottom));
 
         overflow-y: auto;
     }

@@ -5,16 +5,18 @@
     import { EventPageDocument } from "$lib/graphql/generated/graphql-operations";
     import { CURRENT_SEASON } from "@ftc-scout/common";
 
-    let season = CURRENT_SEASON;
-    let code = "";
-    let matchId = "";
+    let season = $state(CURRENT_SEASON);
+    let code = $state("");
+    let matchId = $state("");
 
     // let q: ReadableQuery<EventPageQuery>;
-    $: client = getClient(fetch);
-    $: qp = client.query({
-        query: EventPageDocument,
-        variables: { code, season },
-    });
+    let client = $derived(getClient(fetch));
+    let qp = $derived(
+        client.query({
+            query: EventPageDocument,
+            variables: { code, season },
+        })
+    );
 
     function copy(d: any) {
         navigator.clipboard.writeText(JSON.stringify(d, null, 2));
@@ -37,15 +39,15 @@
         {#await qp}
             ...Loading
         {:then q}
-            {@const matches = q.data.eventByCode?.matches.filter((m) => m.id == +matchId)}
-            {@const event = {
+            {const matches = $derived(q.data.eventByCode?.matches.filter((m) => m.id == +matchId))}
+            {const event = $derived({
                 ...q.data.eventByCode,
                 matches: undefined,
                 teams: undefined,
                 awards: undefined,
-            }}
+            })}
 
-            <button on:click={() => copy({ matches, event })}>Copy</button>
+            <button onclick={() => copy({ matches, event })}>Copy</button>
             <pre>{JSON.stringify({ matches, event }, null, 2)}</pre>
         {/await}
     </Card>

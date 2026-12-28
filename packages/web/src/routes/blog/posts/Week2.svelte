@@ -3,9 +3,15 @@
 </script>
 
 <BlogTemplate slug="mid-mid-mid">
-    <svelte:fragment slot="title">Mid, MID, MID!</svelte:fragment>
-    <svelte:fragment slot="author">Jonah Reinis</svelte:fragment>
-    <svelte:fragment slot="date">October 21, 2022</svelte:fragment>
+    {#snippet title()}
+        Mid, MID, MID!
+    {/snippet}
+    {#snippet author()}
+        Jonah Reinis
+    {/snippet}
+    {#snippet date()}
+        October 21, 2022
+    {/snippet}
 
     <p>
         I can remember checking <a href="http://ftcstats.org">ftcstats.org</a> nearly every day to

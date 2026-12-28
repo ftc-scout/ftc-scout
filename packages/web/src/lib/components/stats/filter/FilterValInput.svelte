@@ -1,45 +1,36 @@
-<script lang="ts">
-    import Fa from "svelte-fa";
+<script generics="T" lang="ts">
+    import Fa from "$lib/components/ui/Fa.svelte";
     import { faEdit } from "@fortawesome/free-solid-svg-icons";
     import type { StatSet, FilterVal } from "@ftc-scout/common";
     import ChooseStatsModal from "../choose-stats/ChooseStatsModal.svelte";
 
-    type T = $$Generic;
-
-    export let val: FilterVal;
-    export let stats: StatSet<T>;
-    export let varOnly = false;
-
-    let id: string | null;
-    let num: number | null;
-
-    function i(val: FilterVal) {
-        if (val.ty == "lit") {
-            id = null;
-            num = val.lit;
-        } else {
-            id = val.id;
-            num = null;
-        }
+    interface Props {
+        val: FilterVal;
+        stats: StatSet<T>;
+        varOnly?: boolean;
     }
 
-    function o(id: string | null, num: number | null) {
+    let { val = $bindable(), stats, varOnly = false }: Props = $props();
+
+    // A stat (id) or a number (num). Both follow the value; choosing a stat or typing a number
+    // replaces it.
+    let id = $derived(val.ty == "var" ? val.id : null);
+    let num = $derived(val.ty == "lit" ? val.lit : null);
+
+    function set(id: string | null, num: number | null) {
         val = id != null ? { ty: "var", id } : { ty: "lit", lit: num };
     }
 
-    $: i(val);
-    $: o(id, num);
-
-    let shown = false;
-    $: selectedStats = id ? [id] : [];
+    let shown = $state(false);
+    let selectedStats = $derived(id ? [id] : []);
 
     function chooseStat(newId: string) {
         shown = false;
-        id = id == newId ? null : newId;
+        set(id == newId ? null : newId, num);
     }
 </script>
 
-<ChooseStatsModal bind:shown {stats} {selectedStats} on:choose-stat={(e) => chooseStat(e.detail)} />
+<ChooseStatsModal bind:shown {stats} {selectedStats} onchoosestat={chooseStat} />
 
 {#if varOnly || id != null}
     <div class="input-wrap">
@@ -47,9 +38,12 @@
             name="variable"
             type="text"
             readonly
-            on:mousedown|preventDefault
-            on:click|preventDefault={() => (shown = true)}
-            on:keypress={(e) => {
+            onmousedown={(e) => e.preventDefault()}
+            onclick={(e) => {
+                e.preventDefault();
+                shown = true;
+            }}
+            onkeypress={(e) => {
                 if (e.key == "Enter") {
                     e.preventDefault();
                     shown = true;
@@ -62,8 +56,8 @@
     </div>
 {:else}
     <div class="input-wrap separate">
-        <input type="number" bind:value={num} class="non-form" />
-        <button class="icon" on:click={() => (shown = true)}> <Fa icon={faEdit} /> </button>
+        <input type="number" bind:value={() => num, (n) => set(null, n)} class="non-form" />
+        <button class="icon" onclick={() => (shown = true)}> <Fa icon={faEdit} /> </button>
     </div>
 {/if}
 

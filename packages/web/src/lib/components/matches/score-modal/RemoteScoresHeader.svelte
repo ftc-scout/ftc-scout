@@ -1,12 +1,16 @@
 <script lang="ts">
     import type { RemoteScoresTy } from "../MatchScore.svelte";
 
-    export let scores: RemoteScoresTy;
-    export let teamNumber: number;
+    interface Props {
+        scores: RemoteScoresTy;
+        teamNumber: number;
+    }
+
+    let { scores, teamNumber }: Props = $props();
 </script>
 
 <tr>
-    <td />
+    <td></td>
     <td class="score">Team {teamNumber} <br /> <b>{scores.totalPoints}</b></td>
 </tr>
 

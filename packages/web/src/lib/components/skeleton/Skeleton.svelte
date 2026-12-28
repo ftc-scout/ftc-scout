@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
     import SkeletonRow from "./SkeletonRow.svelte";
 </script>
 

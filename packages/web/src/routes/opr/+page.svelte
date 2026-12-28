@@ -21,13 +21,15 @@
             <p>
                 The term "Offensive Power Rating" (OPR) was first coined <a
                     href="https://www.chiefdelphi.com/forums/showpost.php?p=484220&postcount=19"
-                    >by Scott Weingart</a
                 >
+                    by Scott Weingart
+                </a>
                 in 2006,
                 <a
                     href="https://www.chiefdelphi.com/uploads/default/original/3X/b/1/b189025d110e1a96b70c698655fb17cd210f5a49.pdf"
-                    >according to Team 2834</a
-                >.
+                >
+                    according to Team 2834
+                </a>.
             </p>
 
             <p>
@@ -36,8 +38,9 @@
                 process,
                 <a
                     href="https://blog.thebluealliance.com/2017/10/05/the-math-behind-opr-an-introduction/"
-                    >The Blue Alliance</a
                 >
+                    The Blue Alliance
+                </a>
                 already did an excellent job on their own post explaining the math behind OPR calculations,
                 so I won't reinvent the wheel, and will instead refer you to them.
             </p>
@@ -45,10 +48,10 @@
             <h2>What exactly is it?</h2>
 
             <p>
-                OPR boils down to one metric - <u
-                    >How many points does a team contribute to their alliance, on average, at an
-                    event?</u
-                >
+                OPR boils down to one metric - <u>
+                    How many points does a team contribute to their alliance, on average, at an
+                    event?
+                </u>
                 It is important to make the distinction that OPR is <b>not</b> simply your average
                 match score, divided by 2. OPR takes into account how good your alliance partners
                 are, to figure out <i>on average</i> how many points you contributed to the team.
@@ -67,9 +70,9 @@
             <p>
                 It is incredibly easy to misunderstand or misinterpret OPR. If you use it as your
                 only metric for scouting, you're not scouting. OPR is an important tool in a good
-                scouter's toolkit, but when all you have is a hammer, everything looks like a nail. <u
-                    >Here are some reasons not to rely on it:</u
-                >
+                scouter's toolkit, but when all you have is a hammer, everything looks like a nail. <u>
+                    Here are some reasons not to rely on it:
+                </u>
             </p>
 
             <h4>It's called Offensive Power Rating for a reason</h4>
@@ -137,8 +140,8 @@
                     alt="A screenshot of FTCScout's Season Records page, with an orange arrow pointing to the statistics button."
                 />
             </div>
-        </div></Card
-    >
+        </div>
+    </Card>
 </WidthProvider>
 
 <style>
