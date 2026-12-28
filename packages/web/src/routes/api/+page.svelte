@@ -3,6 +3,7 @@
     import Head from "$lib/components/Head.svelte";
     import WidthProvider from "$lib/components/WidthProvider.svelte";
     import { DISCORD } from "$lib/constants";
+    import DatabaseDumps from "./DatabaseDumps.svelte";
 </script>
 
 <Head
@@ -60,6 +61,8 @@
                 </a>.
             </p>
             <p>You can view the full documentation for this API <a href="/api/rest">here</a>.</p>
+
+            <DatabaseDumps />
 
             <b>All users of the API are required to follow its <a href="/api/terms/">terms</a></b>
         </div>

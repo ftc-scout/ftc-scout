@@ -11,6 +11,7 @@ import { expressMiddleware } from "@apollo/server/express4";
 import { GQL_SCHEMA } from "./graphql/schema";
 import { fetchPriorSeasons, watchApi } from "./ftc-api/watch";
 import { setupBannerRoutes } from "./banner";
+import { setupBackupRoutes } from "./backups";
 import { cacheSuccessfulResponses } from "./cache-headers";
 import { handleAnalytics } from "./analytics";
 import { setupRest } from "./rest/setupRest";
@@ -110,6 +111,8 @@ export async function startServer(runSchemaSync: boolean, runApiSync: boolean) {
 
     app.use("/banners", cacheSuccessfulResponses(3600));
     setupBannerRoutes(app);
+
+    setupBackupRoutes(app);
 
     httpServer.listen(SERVER_PORT, () => {
         console.info(`Server started and listening on port ${SERVER_PORT}.`);

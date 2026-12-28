@@ -24,3 +24,12 @@ export const R2_ACCESS_KEY_ID = process.env.R2_ACCESS_KEY_ID;
 export const R2_SECRET_ACCESS_KEY = process.env.R2_SECRET_ACCESS_KEY;
 export const R2_BUCKET = process.env.R2_BUCKET;
 export const R2_PUBLIC_URL = process.env.R2_PUBLIC_URL?.replace(/\/+$/, "");
+
+// Public R2 bucket with database backups. The server lists it and links to BACKUPS_PUBLIC_URL.
+// Uses R2_ACCOUNT_ID or R2_ENDPOINT. The keys default to the R2_* ones.
+export const BACKUPS_BUCKET = process.env.BACKUPS_BUCKET;
+export const BACKUPS_PREFIX = process.env.BACKUPS_PREFIX ?? "";
+export const BACKUPS_PUBLIC_URL = process.env.BACKUPS_PUBLIC_URL?.replace(/\/+$/, "");
+export const BACKUPS_ACCESS_KEY_ID = process.env.BACKUPS_ACCESS_KEY_ID || R2_ACCESS_KEY_ID;
+export const BACKUPS_SECRET_ACCESS_KEY =
+    process.env.BACKUPS_SECRET_ACCESS_KEY || R2_SECRET_ACCESS_KEY;

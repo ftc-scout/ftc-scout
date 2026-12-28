@@ -21,5 +21,10 @@ declare namespace NodeJS {
         R2_SECRET_ACCESS_KEY?: string;
         R2_BUCKET?: string;
         R2_PUBLIC_URL?: string;
+        BACKUPS_BUCKET?: string;
+        BACKUPS_PREFIX?: string;
+        BACKUPS_PUBLIC_URL?: string;
+        BACKUPS_ACCESS_KEY_ID?: string;
+        BACKUPS_SECRET_ACCESS_KEY?: string;
     }
 }
