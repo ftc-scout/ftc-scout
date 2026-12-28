@@ -6,6 +6,8 @@
         state: string;
         country: string;
         __typename?: "Location" | undefined;
+        latitude?: number | null;
+        longitude?: number | null;
         link?: boolean;
     }
 
