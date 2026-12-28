@@ -14,13 +14,14 @@
             <p>
                 We are currently sponsored by <a
                     href="https://hackclub.com/first?utm_source=ftcscout&utm_content=banner&tub_program=ftcscout"
-                    >HCB</a
                 >
+                    HCB
+                </a>
                 for this season, but we we may be available for future sponsorship. See sponsorship details
                 <a href="/sponsors/info">here</a>.
             </p>
-        </div></Card
-    >
+        </div>
+    </Card>
 </WidthProvider>
 
 <style>

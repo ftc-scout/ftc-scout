@@ -1,6 +1,6 @@
 <script lang="ts">
     import { faSearch, faXmark } from "@fortawesome/free-solid-svg-icons";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
     import {
         CombinedSearchDocument,
         type CombinedSearchQuery,
@@ -19,11 +19,11 @@
     import { afterNavigate, goto, preloadData } from "$app/navigation";
     import { focusWithinOut, watchForFocus } from "../../../util/directives";
 
-    let searchText = "";
-    let shown = false;
+    let searchText = $state("");
+    let shown = $state(false);
 
     let resultsLoading = false;
-    let results: Readable<ApolloQueryResult<CombinedSearchQuery> | null> = readable(null);
+    let results: Readable<ApolloQueryResult<CombinedSearchQuery> | null> = $state(readable(null));
 
     function loadData() {
         if (!browser) return;
@@ -89,10 +89,15 @@
         document.getElementById("searchbar")?.focus();
     }
 
-    $: relevantEvents = ($results?.data?.eventsSearch ?? []).filter((e) => isCompetition(e.type));
-    $: relevantTeams = $results?.data?.teamsSearch ?? [];
+    let relevantEvents = $derived(
+        ($results?.data?.eventsSearch ?? []).filter((e) => isCompetition(e.type))
+    );
+    let relevantTeams = $derived($results?.data?.teamsSearch ?? []);
 
-    $: browser && searchText != "" && loadData();
+    // Search data is fetched once something is typed.
+    $effect(() => {
+        if (searchText != "") loadData();
+    });
 
     function search(needle: string, es: typeof relevantEvents, ts: typeof relevantTeams) {
         if (needle == "") return [];
@@ -127,27 +132,32 @@
             : [...filteredEvents, ...filteredTeams];
     }
 
-    $: searchResults = search(searchText.trim().slice(0, 50), relevantEvents, relevantTeams);
+    let searchResults = $derived(
+        search(searchText.trim().slice(0, 50), relevantEvents, relevantTeams)
+    );
 
-    $: searchResults, $focusNum, preload();
+    // Preload the page of the result that would be opened.
+    $effect(() => preload());
 
     afterNavigate(() => (searchText = ""));
 </script>
 
-<svelte:document on:keydown={docKey} />
+<svelte:document onkeydown={docKey} />
 
 <form
-    on:submit|preventDefault={submit}
-    use:focusWithinOut={() => setTimeout(() => (shown = false), 50)}
-    class:has-text={searchText != ""}
-    class:shown
+    onsubmit={(e) => {
+        e.preventDefault();
+        submit();
+    }}
+    {@attach focusWithinOut(() => setTimeout(() => (shown = false), 50))}
+    class={{ "has-text": searchText != "", shown }}
 >
     <span class="input-icon"><Fa icon={faSearch} /></span>
     <input
         bind:value={searchText}
-        on:focusin={loadData}
-        on:keydown={key}
-        use:watchForFocus={{ store: focusNum, myNum: -1 }}
+        onfocusin={loadData}
+        onkeydown={key}
+        {@attach watchForFocus({ store: focusNum, myNum: -1 })}
         id="searchbar"
         placeholder="Search for teams and events"
         type="search"
@@ -158,7 +168,14 @@
     <input type="submit" style="display: none" />
 
     <span class="shortcut">/</span>
-    <button on:click|preventDefault|stopPropagation={() => (searchText = "")} class="input-icon">
+    <button
+        onclick={(e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            searchText = "";
+        }}
+        class="input-icon"
+    >
         <Fa icon={faXmark} />
     </button>
 
@@ -174,8 +191,8 @@
                             {searchText}
                             {focusNum}
                             {index}
-                            on:keydown={key}
-                            on:click={() => (searchText = "")}
+                            onkeydown={key}
+                            onclick={() => (searchText = "")}
                         />
                     </li>
                 {/each}
@@ -186,7 +203,7 @@
     </div>
 </form>
 
-<button class="search-btn" on:click={show}>
+<button class="search-btn" onclick={show}>
     <Fa icon={faSearch} size="1.5x" />
 </button>
 
@@ -270,8 +287,8 @@
         max-height: 0px;
         padding: 0 var(--lg-pad);
         overflow-y: hidden;
-        transition-property: max-height, padding-top, padding-bottom, overflow-y, clip-path,
-            border-color;
+        transition-property:
+            max-height, padding-top, padding-bottom, overflow-y, clip-path, border-color;
         transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
         transition-duration: 0.3s;
 

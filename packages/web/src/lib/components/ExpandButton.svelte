@@ -1,14 +1,17 @@
 <script lang="ts">
     import { faCaretRight } from "@fortawesome/free-solid-svg-icons";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
 
-    export let style = "";
+    interface Props {
+        style?: string;
+        open?: boolean;
+    }
 
-    export let open = false;
-    $: rotation = open ? 90 : 0;
+    let { style = "", open = false }: Props = $props();
+    let rotation = $derived(open ? 90 : 0);
 </script>
 
-<button {style} on:click>
+<button {style}>
     <Fa
         icon={faCaretRight}
         style={`transform: rotate(${rotation}deg); transition-duration: 0.25s; transition-property: transform;`}

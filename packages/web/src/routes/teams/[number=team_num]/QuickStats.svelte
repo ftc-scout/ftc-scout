@@ -4,9 +4,13 @@
     import type { TeamQuery } from "../../../lib/graphql/generated/graphql-operations";
     import { prettyPrintFloat, prettyPrintOrdinal } from "../../../lib/printers/number";
 
-    export let stats: NonNullable<NonNullable<TeamQuery["teamByNumber"]>["quickStats"]>;
-    export let season: Season;
-    $: np = DESCRIPTORS[season].pensSubtract ? "" : "NP";
+    interface Props {
+        stats: NonNullable<NonNullable<TeamQuery["teamByNumber"]>["quickStats"]>;
+        season: Season;
+    }
+
+    let { stats, season }: Props = $props();
+    let np = $derived(DESCRIPTORS[season].pensSubtract ? "" : "NP");
 </script>
 
 <Card>
@@ -14,7 +18,7 @@
     <hr />
 
     <div class="table">
-        <div class="header row-label" />
+        <div class="header row-label"></div>
         <div class="header">Total {np}</div>
         <div class="header">Auto</div>
         <div class="header">Teleop</div>

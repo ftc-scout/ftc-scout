@@ -11,24 +11,23 @@
     import SkeletonRow from "../../lib/components/skeleton/SkeletonRow.svelte";
     import { fuzzySearch, highlight } from "@ftc-scout/common";
     import Location from "../../lib/components/Location.svelte";
-    import InfiniteScroll from "svelte-infinite-scroll";
+    import InfiniteScroll from "$lib/components/InfiniteScroll.svelte";
     import { browser } from "$app/environment";
     import Head from "$lib/components/Head.svelte";
 
-    export let data;
-    $: teamsStore = data.teams;
-    $: teams = $teamsStore?.data.teamsSearch ?? [];
+    let { data } = $props();
+    let teamsStore = $derived(data.teams);
+    let teams = $derived($teamsStore?.data.teamsSearch ?? []);
 
     let searchText = queryParam("search", STRING_EC_DC);
     let region = queryParam("regions", REGION_EC_DC);
 
     let elementScroll = (browser ? document.getElementById("content") : null)!;
-    let take = 100;
-    $: {
-        $searchText;
-        $region;
-        take = 100;
-    }
+    // Back to the first teams when the search or region changes
+    let take = $derived.by(() => {
+        void [$searchText, $region];
+        return 100;
+    });
 
     function doSearch(needle: string, ts: typeof teams) {
         if (needle.match(/^\d+$/)) {
@@ -41,7 +40,7 @@
         return fuzzySearch(teams, $searchText, Infinity, "name", true);
     }
 
-    $: search = doSearch($searchText, teams);
+    let search = $derived(doSearch($searchText, teams));
 
     function highlightNum(num: number): string {
         let s = num + "";
@@ -75,19 +74,26 @@
     </Card>
 
     <Loading store={$teamsStore} checkExists={() => true}>
-        <SkeletonRow rows={50} header={false} slot="loading" />
+        {#snippet loading()}
+            <SkeletonRow rows={50} header={false} />
+        {/snippet}
 
         <Card>
             <ul>
                 {#each search.slice(0, take) as { document, highlights } (document.number)}
-                    {@const href = `/teams/${document.number}`}
-                    {@const team = document}
+                    {const href = $derived(`/teams/${document.number}`)}
+                    {const team = $derived(document)}
 
                     <li>
                         <a {href}>
                             <span class="number"> {@html highlightNum(team.number)} </span>
                             <span class="name">{@html highlight(team.name, highlights)} </span>
                             <em class="location"> <Location {...team.location} link={false} /> </em>
+                            {#if team.avatar}
+                                <img src={team.avatar} alt="" class="avatar" />
+                            {:else}
+                                <span class="avatar-placeholder"></span>
+                            {/if}
                         </a>
                     </li>
                 {:else}
@@ -97,7 +103,7 @@
                     </div>
                 {/each}
 
-                <InfiniteScroll threshold={200} on:loadMore={() => (take += 100)} {elementScroll} />
+                <InfiniteScroll threshold={200} onloadmore={() => (take += 100)} {elementScroll} />
             </ul>
         </Card>
     </Loading>
@@ -155,7 +161,7 @@
         border-radius: 8px;
 
         display: grid;
-        grid-template-columns: 6ch 1fr;
+        grid-template-columns: 6ch 1fr auto;
         grid-template-rows: auto auto;
         gap: var(--sm-gap) var(--lg-gap);
 
@@ -167,8 +173,25 @@
         background: var(--hover-color);
     }
 
+    .avatar,
+    .avatar-placeholder {
+        grid-column: 3;
+        grid-row: 1 / span 2;
+        align-self: center;
+        width: 40px;
+        height: 40px;
+        margin-right: 8px;
+    }
+
+    .avatar {
+        object-fit: contain;
+        image-rendering: pixelated;
+        border-radius: 10%;
+    }
+
     .number {
-        grid-row: span 2;
+        grid-column: 1;
+        grid-row: 1 / span 2;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -176,10 +199,14 @@
     }
 
     .name {
+        grid-column: 2;
+        grid-row: 1;
         font-size: var(--md-font-size);
     }
 
     .location {
+        grid-column: 2;
+        grid-row: 2;
         font-size: var(--md-font-size);
         color: var(--secondary-text-color);
     }
@@ -189,7 +216,7 @@
         flex-direction: column;
         align-items: center;
         gap: var(--md-gap);
-        grid-column: span 2;
+        grid-column: span 3;
 
         width: 100%;
     }

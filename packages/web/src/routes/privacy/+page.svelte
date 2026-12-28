@@ -81,8 +81,8 @@
             <p>
                 To delete your personal information: We don't collect or share personal information,
                 so there is nothing to delete. If you would like us to delete your visit counts from
-                our records anyway, email us at <a href="mailto:privacy@ftcscout.org"
-                    >privacy@ftcscout.org
+                our records anyway, email us at <a href="mailto:privacy@ftcscout.org">
+                    privacy@ftcscout.org
                 </a>
                 with your IP Address and <span style="white-space: nowrap;">User-Agent</span> String.
             </p>

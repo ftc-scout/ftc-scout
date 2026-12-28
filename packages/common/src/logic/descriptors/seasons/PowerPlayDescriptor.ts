@@ -407,8 +407,8 @@ export const Descriptor2022 = new Descriptor({
                     station == Station.One
                         ? autoNav2022Points(ms.autoNav2022_1)
                         : station == Station.Solo
-                        ? autoNav2022Points(ms.autoNav2022)
-                        : autoNav2022Points(ms.autoNav2022_2),
+                          ? autoNav2022Points(ms.autoNav2022)
+                          : autoNav2022Points(ms.autoNav2022_2),
                 columnPrefix: "Auto Nav Individual",
                 dialogName: "Individual",
                 fullName: "Auto Navigation Points Individual",
@@ -539,8 +539,8 @@ export const Descriptor2022 = new Descriptor({
                     (station == Station.One
                         ? ms.egNav1
                         : station == Station.Solo
-                        ? ms.egNav
-                        : ms.egNav2) * 2,
+                          ? ms.egNav
+                          : ms.egNav2) * 2,
                 columnPrefix: "Endgame Nav Individual",
                 dialogName: "Individual",
                 fullName: "Endgame Navigation Points Individual",

@@ -5,6 +5,7 @@ import { loadAllEvents } from "../db/loaders/load-all-events";
 import { loadAllMatches } from "../db/loaders/load-all-matches";
 import { loadAllAwards } from "../db/loaders/load-all-awards";
 import { loadFutureEvents } from "../db/loaders/load-future-events";
+import { loadAllAvatars } from "../db/loaders/load-all-avatars";
 
 export const LoadType = {
     Full: "Full",
@@ -51,6 +52,9 @@ export async function fetchPriorSeasons() {
             () => loadAllAwards(season, LoadType.Full)
         );
     }
+
+    // So cheap we dont need a flag imo
+    await loadAllAvatars();
 }
 
 export async function watchApi() {
@@ -80,6 +84,7 @@ export async function watchApi() {
         await runJob(async () => await loadAllAwards(CURRENT_SEASON, LoadType.Partial), 5);
         await runJob(async () => await loadAllAwards(CURRENT_SEASON, LoadType.Full), MINS_PER_HOUR);
         await runJob(async () => await loadFutureEvents(CURRENT_SEASON), MINS_PER_DAY / 2);
+        await runJob(async () => await loadAllAvatars(), MINS_PER_HOUR * 12);
 
         cycleCount += 1;
         setTimeout(run, MS_PER_MIN);

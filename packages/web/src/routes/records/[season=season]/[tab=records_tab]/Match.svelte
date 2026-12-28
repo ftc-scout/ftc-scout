@@ -1,5 +1,6 @@
 <script lang="ts">
     import { page } from "$app/stores";
+    import { readable } from "svelte/store";
     import { DESCRIPTORS, SortDir, type Season, getMatchStatSet } from "@ftc-scout/common";
     import ServerStatTableControls from "$lib/components/stats/ServerStatTableControls.svelte";
     import type { PageData } from "./$types";
@@ -7,23 +8,31 @@
     import { PAGE_SIZE } from "./+page.svelte";
     import { getMatchScoresForAlliance } from "../../../../lib/components/stats/getMatchScores";
 
-    $: season = +$page.params.season as Season;
-    export let matchData: PageData["matchData"];
-    export let focusedTeam: number | null;
+    let season = $derived(+$page.params.season! as Season);
+    interface Props {
+        matchData: PageData["matchData"];
+        focusedTeam: number | null;
+    }
 
-    $: info = $matchData?.data.matchRecords;
-    $: data = info?.data?.map((d) => ({
-        data: getMatchScoresForAlliance(d.data.match, d.data.alliance),
-        filterRank: d.filterRank,
-        filterSkipRank: d.filterSkipRank,
-        noFilterRank: d.noFilterRank,
-        noFilterSkipRank: d.noFilterSkipRank,
-    }));
+    let { matchData, focusedTeam }: Props = $props();
 
-    $: descriptor = DESCRIPTORS[season];
-    $: stats = getMatchStatSet(season, false);
-    $: totalPoints = descriptor.pensSubtract ? "totalPointsThis" : "totalPointsNpThis";
-    $: defaultStats = [
+    // Undefined while the other tab is shown.
+    let matchStore = $derived(matchData ?? (readable(null) as NonNullable<typeof matchData>));
+    let info = $derived($matchStore?.data.matchRecords);
+    let data = $derived(
+        info?.data?.map((d) => ({
+            data: getMatchScoresForAlliance(d.data.match, d.data.alliance),
+            filterRank: d.filterRank,
+            filterSkipRank: d.filterSkipRank,
+            noFilterRank: d.noFilterRank,
+            noFilterSkipRank: d.noFilterSkipRank,
+        }))
+    );
+
+    let descriptor = $derived(DESCRIPTORS[season]);
+    let stats = $derived(getMatchStatSet(season, false));
+    let totalPoints = $derived(descriptor.pensSubtract ? "totalPointsThis" : "totalPointsNpThis");
+    let defaultStats = $derived([
         totalPoints,
         "autoPointsThis",
         "dcPointsThis",
@@ -34,12 +43,12 @@
         "event",
         "matchNum",
         "alliance",
-    ];
-    $: defaultSort = { id: totalPoints, dir: SortDir.Desc };
+    ]);
+    let defaultSort = $derived({ id: totalPoints, dir: SortDir.Desc });
 
-    $: filename = `${season}_Match_Records`;
-    $: title = `${season} Match Records`;
-    $: csv = { filename, title };
+    let filename = $derived(`${season}_Match_Records`);
+    let title = $derived(`${season} Match Records`);
+    let csv = $derived({ filename, title });
 </script>
 
 {#if info && data}

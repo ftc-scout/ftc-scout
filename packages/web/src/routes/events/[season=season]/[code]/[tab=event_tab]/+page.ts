@@ -22,7 +22,7 @@ export const load: PageLoad = async ({ params, fetch }) => {
     let eventData = await getData(getClient(fetch), EventPageDocument, args, undefined, noCache);
 
     if (!browser && !get(eventData)?.data?.eventByCode)
-        throw error(404, `No ${DESCRIPTORS[season].seasonName} event with code ${params.code}`);
+        error(404, `No ${DESCRIPTORS[season].seasonName} event with code ${params.code}`);
 
     return {
         event: eventData,

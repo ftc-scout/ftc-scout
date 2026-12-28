@@ -2,14 +2,18 @@
     import type { Color, StatValue } from "@ftc-scout/common";
     import { prettyPrintDateRangeString } from "../../printers/dateRange";
 
-    export let val: Extract<StatValue, { ty: "event" }>;
-    export let color: Color;
-    $: season = val.season;
-    $: code = val.code;
-    $: name = val.name;
-    $: start = val.start;
-    $: end = val.end;
-    $: href = `/events/${season}/${code}/matches`;
+    interface Props {
+        val: Extract<StatValue, { ty: "event" }>;
+        color: Color;
+    }
+
+    let { val, color }: Props = $props();
+    let season = $derived(val.season);
+    let code = $derived(val.code);
+    let name = $derived(val.name);
+    let start = $derived(val.start);
+    let end = $derived(val.end);
+    let href = $derived(`/events/${season}/${code}/matches`);
 </script>
 
 <td class="inner-hover {color}" title={name}>
