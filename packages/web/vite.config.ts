@@ -35,8 +35,9 @@ export default defineConfig((mode) => ({
             transform: { target: "safari14" },
         },
     },
-    build: {
-        target: ["es2020", "safari14"],
+    environments: {
+        // Only the browser build: the server build keeps the Node target SvelteKit gives it.
+        client: { build: { target: ["es2020", "safari14"] } },
     },
     // Resolves importing common.
     resolve: {
