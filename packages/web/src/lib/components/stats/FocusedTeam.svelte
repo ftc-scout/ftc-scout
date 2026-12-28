@@ -1,6 +1,4 @@
 <script lang="ts">
-    import { run } from 'svelte/legacy';
-
     import { CURRENT_SEASON, DESCRIPTORS, Season } from "@ftc-scout/common";
     import type { EventPageQuery } from "$lib/graphql/generated/graphql-operations";
     import Fa from "$lib/components/ui/Fa.svelte";
@@ -13,8 +11,8 @@
 
     interface Props {
         team: Pick<Team, "stats" | "season"> & { eventCode?: string | undefined } & {
-        team: { name: string; number: number; avatar?: string | null };
-    };
+            team: { name: string; number: number; avatar?: string | null };
+        };
         remote: boolean;
     }
 
@@ -29,7 +27,7 @@
     let seasonPart = $derived(season == CURRENT_SEASON ? "" : `?season=${season}`);
     let codePart = $derived(code ? "#" + code : "");
     let href = $derived(`/teams/${number}${seasonPart}${codePart}`);
-    run(() => {
+    $effect(() => {
         preloadData(href);
     });
 

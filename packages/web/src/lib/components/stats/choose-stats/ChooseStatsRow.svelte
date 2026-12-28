@@ -13,16 +13,13 @@
     }
 </script>
 
-<script lang="ts">
-    import ChooseStatsRow from './ChooseStatsRow.svelte';
+<script generics="T" lang="ts">
+    import ChooseStatsRow from "./ChooseStatsRow.svelte";
     import { slide } from "svelte/transition";
     import type { Tree } from "@ftc-scout/common";
     import type { StatSectionRow, StatSet, StatSetSection } from "@ftc-scout/common";
     import ExpandButton from "../../ExpandButton.svelte";
     import CheckCell from "./CheckCell.svelte";
-
-    type T = $$Generic;
-
 
     interface Props {
         selectedStats: string[];
@@ -31,6 +28,7 @@
         row: Tree<StatSectionRow>;
         shown?: boolean;
         depth?: number;
+        onchoosestat?: ((id: string) => void) | undefined;
     }
 
     let {
@@ -39,7 +37,8 @@
         section,
         row,
         shown = true,
-        depth = 0
+        depth = 0,
+        onchoosestat,
     }: Props = $props();
 
     let openSections = $derived(getOpenSections(stats.id));
@@ -49,11 +48,14 @@
 {#if shown}
     <tr
         transition:slide={{ duration: 250 }}
-        class={{ header: depth == 0 && section.columns.length != 1, 'single-col': section.columns.length == 1 }}
+        class={{
+            header: depth == 0 && section.columns.length != 1,
+            "single-col": section.columns.length == 1,
+        }}
     >
         <td
             onclick={() => ($openSections[id] = !$openSections[id])}
-            class={['name', { 'has-children': row.children.length }]}
+            class={["name", { "has-children": row.children.length }]}
             style:--depth={depth}
         >
             {#if row.children.length}
@@ -71,7 +73,7 @@
                 {selectedStats}
                 id={section.getId(row.val.id, column.id)}
                 {column}
-                on:choose-stat
+                {onchoosestat}
             />
         {/each}
     </tr>
@@ -85,7 +87,7 @@
         row={child}
         shown={shown && !!$openSections[id]}
         depth={depth + 1}
-        on:choose-stat
+        {onchoosestat}
     />
 {/each}
 

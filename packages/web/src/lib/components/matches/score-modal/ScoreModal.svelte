@@ -7,7 +7,6 @@
 </script>
 
 <script lang="ts">
-    import { createEventDispatcher } from "svelte";
     import type { FullMatchFragment } from "../../../graphql/generated/graphql-operations";
     import Modal from "../../Modal.svelte";
     import type { RemoteScoresTy, TradScoresTy } from "../MatchScore.svelte";
@@ -19,9 +18,10 @@
     interface Props {
         shown?: boolean;
         match?: FullMatchFragment | null;
+        onclose?: (() => void) | undefined;
     }
 
-    let { shown = $bindable(false), match = null }: Props = $props();
+    let { shown = $bindable(false), match = null, onclose }: Props = $props();
 
     let scores = $derived(match?.scores);
     let matchDescription = $derived(match?.description);
@@ -29,8 +29,6 @@
 
     let trad = $derived(scores != null && "red" in scores ? (scores as TradScoresTy) : null);
     let remote = $derived(scores != null && !("red" in scores) ? (scores as RemoteScoresTy) : null);
-
-    let dispatch = createEventDispatcher();
 </script>
 
 {#if match && scores && matchDescription}
@@ -39,7 +37,7 @@
         titleText="Match {match.description}"
         close={() => {
             shown = false;
-            dispatch("close");
+            onclose?.();
         }}
     >
         {#if trad}

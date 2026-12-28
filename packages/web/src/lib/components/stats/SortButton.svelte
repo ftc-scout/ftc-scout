@@ -23,24 +23,23 @@
 </script>
 
 <script lang="ts">
-    import { createBubbler } from 'svelte/legacy';
-
-    const bubble = createBubbler();
     import { faSort, faSortAsc, faSortDesc } from "@fortawesome/free-solid-svg-icons";
     import { SortDir } from "@ftc-scout/common";
     import Fa from "$lib/components/ui/Fa.svelte";
+    import type { MouseEventHandler } from "svelte/elements";
 
     interface Props {
         sort?: SortDir | null;
         name: string;
+        onclick?: MouseEventHandler<HTMLButtonElement> | undefined;
     }
 
-    let { sort = null, name }: Props = $props();
+    let { sort = null, name, onclick }: Props = $props();
 
     let icon = $derived(sort == null ? faSort : sort == SortDir.Desc ? faSortDesc : faSortAsc);
 </script>
 
-<button onclick={bubble('click')} aria-label="Sort by {name}">
+<button {onclick} aria-label="Sort by {name}">
     <Fa {icon} />
 </button>
 

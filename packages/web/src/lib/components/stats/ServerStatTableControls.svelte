@@ -1,4 +1,4 @@
-<script lang="ts">
+<script generics="T" lang="ts">
     import { RANK_TY_EC_DC } from "../../util/search-params/rank-ty";
     import {
         FILTER_EC_DC,
@@ -26,10 +26,6 @@
     import StatTableControls from "./StatTableControls.svelte";
     import PageChooser from "../PageChooser.svelte";
 
-    type T = $$Generic;
-
-
-
     let rankTy = queryParam("rank-ty", RANK_TY_EC_DC);
 
     let page = queryParam("page", PAGE_EC_DC);
@@ -41,7 +37,6 @@
         }
         return true;
     }
-
 
     interface Props {
         data: StatData<T>[];
@@ -62,7 +57,7 @@
         defaultSort,
         pageCount,
         csv,
-        includeSkipRankTys = true
+        includeSkipRankTys = true,
     }: Props = $props();
 
     function changeSort(id: string) {
@@ -96,10 +91,12 @@
         commitQueryParamBatch();
     }
     let shownStats = $derived(queryParam("shown", STATS_EC_DC(stats, defaultStats)));
-    let currentSort = $derived(queryParams({
-        id: { ...STAT_EC_DC(stats, defaultSort.id), urlName: "sort" },
-        dir: { ...SORT_DIR_EC_DC, urlName: "sort-dir" },
-    }));
+    let currentSort = $derived(
+        queryParams({
+            id: { ...STAT_EC_DC(stats, defaultSort.id), urlName: "sort" },
+            dir: { ...SORT_DIR_EC_DC, urlName: "sort-dir" },
+        })
+    );
     let filter = $derived(queryParam("filter", FILTER_EC_DC(stats)));
     let isDefaultStats = $derived(calcIsDefaultStats(defaultStats, $shownStats));
 </script>
@@ -116,11 +113,11 @@
     {includeSkipRankTys}
     showRank
     {csv}
-    on:change_sort={(e) => changeSort(e.detail)}
-    on:move_column={(e) => moveColumn(e.detail.oldPos, e.detail.newPos)}
-    on:toggle-show-stat={(e) => toggleShowStat(e.detail)}
-    on:new-filter={(e) => newFilter(e.detail)}
-    on:reset-stats={() => ($shownStats = defaultStats.map((id) => stats.getStat(id)))}
+    onchangesort={changeSort}
+    onmovecolumn={(m) => moveColumn(m.oldPos, m.newPos)}
+    ontoggleshowstat={toggleShowStat}
+    onnewfilter={newFilter}
+    onresetstats={() => ($shownStats = defaultStats.map((id) => stats.getStat(id)))}
 />
 
 <div>

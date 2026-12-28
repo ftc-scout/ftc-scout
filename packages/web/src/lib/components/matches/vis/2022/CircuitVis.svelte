@@ -88,9 +88,11 @@
     }
 
     let { cones, color }: Props = $props();
-    let material = $derived(new THREE.MeshStandardMaterial({
-        color: color == Color.Red ? RED_COLOR : BLUE_COLOR,
-    }));
+    let material = $derived(
+        new THREE.MeshStandardMaterial({
+            color: color == Color.Red ? RED_COLOR : BLUE_COLOR,
+        })
+    );
 
     const LOCS: [number, number][] = [
         [0.25, 0.25],

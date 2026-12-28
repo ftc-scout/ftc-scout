@@ -1,9 +1,7 @@
 <script lang="ts">
-    import { createBubbler } from 'svelte/legacy';
-
-    const bubble = createBubbler();
     import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
     import Fa from "$lib/components/ui/Fa.svelte";
+    import type { MouseEventHandler } from "svelte/elements";
 
     interface Props {
         icon?: IconDefinition | null;
@@ -11,7 +9,8 @@
         fw?: boolean;
         disabled?: string | null;
         title?: string;
-        children?: import('svelte').Snippet;
+        children?: import("svelte").Snippet;
+        onclick?: MouseEventHandler<HTMLButtonElement> | undefined;
     }
 
     let {
@@ -20,11 +19,12 @@
         fw = false,
         disabled = null,
         title = "",
-        children
+        children,
+        onclick,
     }: Props = $props();
 </script>
 
-<button onclick={bubble('click')} {style} disabled={!!disabled} title={disabled ?? title}>
+<button {onclick} {style} disabled={!!disabled} title={disabled ?? title}>
     {#if icon}
         <Fa {icon} {fw} />
     {/if}

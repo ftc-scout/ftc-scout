@@ -1,5 +1,5 @@
 <script lang="ts">
-    import RemoteScoreLine from './RemoteScoreLine.svelte';
+    import RemoteScoreLine from "./RemoteScoreLine.svelte";
     import type { ScoreModalComponent, Season } from "@ftc-scout/common";
     import type { RemoteScoresTy } from "../MatchScore.svelte";
     import ExpandButton from "../../ExpandButton.svelte";
@@ -14,13 +14,7 @@
         sub?: boolean;
     }
 
-    let {
-        scores,
-        prop,
-        children = [],
-        heading = false,
-        sub = false
-    }: Props = $props();
+    let { scores, prop, children = [], heading = false, sub = false }: Props = $props();
 
     let value = $derived(prop.getValue(scores));
 
@@ -32,20 +26,17 @@
 </script>
 
 <tr
-    class={{ heading, sub, 'has-subs': children.length }}
+    class={{ heading, sub, "has-subs": children.length }}
     onclick={() => ($openSections[id] = !$openSections[id])}
     transition:slide={{ duration: 250 }}
 >
     <td class="name">
         {#if children.length}
-            <ExpandButton
-                bind:open={$openSections[id]}
-                style="position:absolute; left: var(--md-gap)"
-            />
+            <ExpandButton open={$openSections[id]} style="position:absolute; left: var(--md-gap)" />
         {/if}
         {prop.remoteDisplayName}
     </td>
-    <td class={['data', { zero: value == 0 }]} title={prop.getTitle(scores)}> {p}{value} </td>
+    <td class={["data", { zero: value == 0 }]} title={prop.getTitle(scores)}> {p}{value} </td>
 </tr>
 
 {#each shownList as sub}

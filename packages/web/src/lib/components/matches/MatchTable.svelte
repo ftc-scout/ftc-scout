@@ -17,7 +17,7 @@
     import RemoteMatches from "./RemoteMatches.svelte";
     import { page } from "$app/stores";
     import ScoreModal from "./score-modal/ScoreModal.svelte";
-    import { setContext } from "svelte";
+    import { setContext, untrack } from "svelte";
     import { queryParam } from "../../util/search-params/search-params";
     import { faHeart, faHeartBroken } from "@fortawesome/free-solid-svg-icons";
     import { faHeart as faHeartOutline } from "@fortawesome/free-regular-svg-icons";
@@ -26,13 +26,13 @@
     interface Props {
         matches: FullMatchFragment[];
         event: {
-        season: number;
-        code: string;
-        started: boolean;
-        published: boolean;
-        timezone: string;
-        remote: boolean;
-    };
+            season: number;
+            code: string;
+            started: boolean;
+            published: boolean;
+            timezone: string;
+            remote: boolean;
+        };
         focusedTeam?: number | null;
         showNonPenaltyScores?: boolean;
         showHeartLegend?: boolean;
@@ -43,7 +43,7 @@
         event,
         focusedTeam = null,
         showNonPenaltyScores = false,
-        showHeartLegend = true
+        showHeartLegend = true,
     }: Props = $props();
 
     let timeZone = $derived(event.timezone);
@@ -51,19 +51,25 @@
     let eventCode = $derived(event.code);
     let season = $derived(event.season);
 
-    let quals = $derived(matches.filter((m) => m.tournamentLevel == TournamentLevel.Quals).sort(matchSorter));
+    let quals = $derived(
+        matches.filter((m) => m.tournamentLevel == TournamentLevel.Quals).sort(matchSorter)
+    );
     let semis = $derived(matches.filter((m) => m.tournamentLevel == TournamentLevel.Semis));
-    let finals = $derived(matches
-        .filter((m) => m.tournamentLevel == TournamentLevel.Finals)
-        .sort(matchSorter));
-    let doubleElim = $derived(matches.filter((m) => m.tournamentLevel == TournamentLevel.DoubleElim));
+    let finals = $derived(
+        matches.filter((m) => m.tournamentLevel == TournamentLevel.Finals).sort(matchSorter)
+    );
+    let doubleElim = $derived(
+        matches.filter((m) => m.tournamentLevel == TournamentLevel.DoubleElim)
+    );
 
     let soloMatches = $derived(groupBy(matches, (m) => m.id - (m.id % 1000)));
 
     let anySurrogate = $derived(matches.some((m) => m.teams.some((t) => t.surrogate)));
     let anyDq = $derived(matches.some((m) => m.teams.some((t) => t.dq)));
 
-    let teamCount = $derived(new Set(matches.flatMap((m) => m.teams.map((t) => t.teamNumber))).size);
+    let teamCount = $derived(
+        new Set(matches.flatMap((m) => m.teams.map((t) => t.teamNumber))).size
+    );
     function allianceCountFromTeams(teamCount: number): number {
         if (teamCount <= 0) return 0;
         if (teamCount <= 10) return 2;
@@ -74,7 +80,7 @@
     let allianceCount = $derived(allianceCountFromTeams(teamCount));
 
     let modalShown = $state(false);
-    let modalMatch: FullMatchFragment | null = $state();
+    let modalMatch: FullMatchFragment | null = $state(null);
 
     function show(match: FullMatchFragment) {
         modalMatch = match;
@@ -93,17 +99,16 @@
         },
         pushState: false,
     });
-    if ($modalMatchId?.[0] == event.code) {
-        let m = matches.find((m) => $modalMatchId?.[1] == m.id);
-        if (m) show(m);
-    }
+    // A link to a match's scores opens them once, when the page loads.
+    untrack(() => {
+        if ($modalMatchId?.[0] == event.code) {
+            let m = matches.find((m) => $modalMatchId?.[1] == m.id);
+            if (m) show(m);
+        }
+    });
 </script>
 
-<ScoreModal
-    bind:shown={modalShown}
-    bind:match={modalMatch}
-    on:close={() => ($modalMatchId = null)}
-/>
+<ScoreModal bind:shown={modalShown} match={modalMatch} onclose={() => ($modalMatchId = null)} />
 
 <table class={{ remote }}>
     {#if remote}

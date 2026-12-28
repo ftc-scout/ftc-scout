@@ -17,17 +17,13 @@
         focusedTeam: number | null;
     }
 
-    let {
-        season,
-        remote,
-        eventName,
-        data,
-        focusedTeam
-    }: Props = $props();
+    let { season, remote, eventName, data, focusedTeam }: Props = $props();
 
     let descriptor = $derived(DESCRIPTORS[season]);
     let stats = $derived(getMatchStatSet(season, remote));
-    let totalPoints = $derived(descriptor.pensSubtract || remote ? "totalPointsThis" : "totalPointsNpThis");
+    let totalPoints = $derived(
+        descriptor.pensSubtract || remote ? "totalPointsThis" : "totalPointsNpThis"
+    );
     let defaultStats = $derived([
         totalPoints,
         "autoPointsThis",

@@ -7,7 +7,6 @@
 
         /* Compilation */
         "incremental": true,
-        "composite": true,
 
         /* JavaScript Support */
         "allowJs": false,

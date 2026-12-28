@@ -32,8 +32,9 @@
         </a>
         and
         <a href="/teams/12995">12995 Monkey Wrench Robotics</a> at the
-        <a href="/events/2022/USGADOUGM1/matches?scores=USGADOUGM1-9">2022 GA Douglasville Meet 1</a
-        >.
+        <a href="/events/2022/USGADOUGM1/matches?scores=USGADOUGM1-9">
+            2022 GA Douglasville Meet 1
+        </a>.
     </p>
 
     <MatchTable event={data.event} matches={data.matches} />

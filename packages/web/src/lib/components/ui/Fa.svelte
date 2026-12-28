@@ -1,12 +1,6 @@
 <script lang="ts">
     import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
 
-    
-
-    
-
-    
-
     interface Props {
         class?: string;
         icon: IconDefinition;
@@ -24,20 +18,20 @@
         style = "",
         size = undefined,
         color = undefined,
-        fw = false
+        fw = false,
     }: Props = $props();
 
     // [width, height, ligatures, unicode, path]
     let [width, height, , , path] = $derived(icon.icon);
     let fill = $derived(color || "currentColor");
     let sizeClass = $derived(size == "xs" || size == "sm" || size == "lg" ? size : "");
-    let css = $derived([size?.endsWith("x") && `font-size:${size.slice(0, -1)}em`, style]
-        .filter(Boolean)
-        .join(";"));
+    let css = $derived(
+        [size?.endsWith("x") && `font-size:${size.slice(0, -1)}em`, style].filter(Boolean).join(";")
+    );
 </script>
 
 <svg
-    class={[['fa ', sizeClass, ' ', clazz].join(''), { fw }]}
+    class={[["fa ", sizeClass, " ", clazz].join(""), { fw }]}
     style={css || undefined}
     viewBox="0 0 {width} {height}"
     aria-hidden="true"

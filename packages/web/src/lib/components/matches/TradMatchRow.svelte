@@ -29,12 +29,8 @@
         focusedTeam,
         zebraStripe,
         showNonPenaltyScores = false,
-        allianceCount = 0
+        allianceCount = 0,
     }: Props = $props();
-
-
-
-
 
     function hasAlreadyLost(series: number, allianceCount: number, alliance: Alliance): boolean {
         switch (allianceCount) {
@@ -98,11 +94,13 @@
     let blueExtras = $derived(Array(Math.max(2 - blueTeams.length, 0)).fill(Alliance.Blue));
     let blues = $derived([...blueTeams, ...blueExtras].sort(sortTeams));
     let isDoubleElim = $derived(match.tournamentLevel == TournamentLevel.DoubleElim);
-    let isNewRound = $derived(isDoubleElim && checkIsNewRound(match.series, match.matchNum, allianceCount));
+    let isNewRound = $derived(
+        isDoubleElim && checkIsNewRound(match.series, match.matchNum, allianceCount)
+    );
     let winner = $derived(computeWinner(match.scores));
 </script>
 
-<tr class={{ zebraStripe, isDoubleElim, 'new-round': isNewRound }}>
+<tr class={{ zebraStripe, isDoubleElim, "new-round": isNewRound }}>
     <MatchScore {match} {timeZone} {showNonPenaltyScores} />
 
     {#if isDoubleElim}

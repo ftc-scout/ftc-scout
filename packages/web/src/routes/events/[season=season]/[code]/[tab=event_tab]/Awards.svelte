@@ -16,12 +16,7 @@
         focusedTeam: number | null;
     }
 
-    let {
-        awards,
-        season,
-        eventCode,
-        focusedTeam
-    }: Props = $props();
+    let { awards, season, eventCode, focusedTeam }: Props = $props();
 
     function handleAwards(awards: Award[]) {
         let types = awards.map((a) => JSON.stringify([a.type, a.divisionName]));
@@ -39,9 +34,11 @@
 
 <div>
     {#each typeDivisions as [type, divisionName]}
-        {const awardsOfType = $derived(awards
-            .filter((a) => a.type == type && a.divisionName == divisionName)
-            .sort(sortAwardPlacement))}
+        {const awardsOfType = $derived(
+            awards
+                .filter((a) => a.type == type && a.divisionName == divisionName)
+                .sort(sortAwardPlacement)
+        )}
 
         <section>
             <h3>

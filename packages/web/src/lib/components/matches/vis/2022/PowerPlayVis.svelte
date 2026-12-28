@@ -47,8 +47,8 @@
     }
 
     let { layout, teams }: Props = $props();
-    let hoverPos: [number, number] | null = $state();
-    let hoverJunction: number | null = $state();
+    let hoverPos: [number, number] | null = $state(null);
+    let hoverJunction: number | null = $state(null);
 </script>
 
 <div>

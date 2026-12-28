@@ -1,7 +1,5 @@
 <script lang="ts">
-    import { createBubbler } from 'svelte/legacy';
-
-    const bubble = createBubbler();
+    import type { ChangeEventHandler } from "svelte/elements";
     import type { EventTypeOption } from "@ftc-scout/common";
     import { getContext } from "svelte";
     import { FORM_ID } from "./Form.svelte";
@@ -13,6 +11,7 @@
         id?: string | null;
         competitionOnly?: boolean;
         style?: string;
+        onchange?: ChangeEventHandler<HTMLSelectElement> | undefined;
     }
 
     let {
@@ -20,7 +19,8 @@
         name = null,
         id = null,
         competitionOnly = false,
-        style = ""
+        style = "",
+        onchange,
     }: Props = $props();
 
     let form = getContext(FORM_ID) as string | null;
@@ -28,13 +28,13 @@
     let all = $derived(competitionOnly ? COMP_EVENT_TY_GROUPS : EVENT_TY_GROUPS);
 </script>
 
-<select bind:value={eventType} {form} {name} {id} onchange={bubble('change')} {style}>
+<select bind:value={eventType} {form} {name} {id} {onchange} {style}>
     {#each all as group}
         <optgroup>
             {#each group as e}
-                <option selected={eventType == e} value={e}
-                    >{eventTyNames(e, competitionOnly)}</option
-                >
+                <option selected={eventType == e} value={e}>
+                    {eventTyNames(e, competitionOnly)}
+                </option>
             {/each}
         </optgroup>
     {/each}

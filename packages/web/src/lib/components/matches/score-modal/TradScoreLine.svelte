@@ -1,5 +1,5 @@
 <script lang="ts">
-    import TradScoreLine from './TradScoreLine.svelte';
+    import TradScoreLine from "./TradScoreLine.svelte";
     import type { ScoreModalComponent } from "@ftc-scout/common";
     import type { TradScoresTy } from "../MatchScore.svelte";
     import ExpandButton from "../../ExpandButton.svelte";
@@ -15,13 +15,7 @@
         sub?: boolean;
     }
 
-    let {
-        scores,
-        prop,
-        children = [],
-        heading = false,
-        sub = false
-    }: Props = $props();
+    let { scores, prop, children = [], heading = false, sub = false }: Props = $props();
 
     let red = $derived(prop.getValue(scores.red));
     let blue = $derived(prop.getValue(scores.blue));
@@ -34,7 +28,7 @@
 </script>
 
 <tr
-    class={{ heading, sub, 'has-subs': children.length }}
+    class={{ heading, sub, "has-subs": children.length }}
     onclick={() => ($openSections[id] = !$openSections[id])}
     transition:slide={{ duration: 250 }}
 >
@@ -44,8 +38,10 @@
         {/if}
         {prop.displayName}
     </td>
-    <td class={['data red', { zero: red == 0 }]} title={prop.getTitle(scores.red)}> {p}{red} </td>
-    <td class={['data blue', { zero: blue == 0 }]} title={prop.getTitle(scores.blue)}> {p}{blue} </td>
+    <td class={["data red", { zero: red == 0 }]} title={prop.getTitle(scores.red)}> {p}{red} </td>
+    <td class={["data blue", { zero: blue == 0 }]} title={prop.getTitle(scores.blue)}>
+        {p}{blue}
+    </td>
 </tr>
 
 {#each shownList as sub}

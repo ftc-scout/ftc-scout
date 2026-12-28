@@ -1,12 +1,11 @@
-<script lang="ts">
+<script generics="T" lang="ts">
     import ViewStatsSection from "./ViewStatsSection.svelte";
     import Modal from "../../Modal.svelte";
     import type { StatSet } from "@ftc-scout/common";
 
-    type T = $$Generic;
-
     interface Props {
-        data: T;
+        /** Nothing is shown until a row has been chosen. */
+        data: T | undefined;
         stats: StatSet<T>;
         shown?: boolean;
     }
@@ -15,7 +14,9 @@
 </script>
 
 <Modal bind:shown titleText="Statistics">
-    {#each stats.sections as section}
-        <ViewStatsSection {data} {stats} {section} />
-    {/each}
+    {#if data !== undefined}
+        {#each stats.sections as section}
+            <ViewStatsSection {data} {stats} {section} />
+        {/each}
+    {/if}
 </Modal>

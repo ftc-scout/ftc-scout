@@ -1,6 +1,4 @@
 <script lang="ts">
-    import { run } from 'svelte/legacy';
-
     import LocalStatTableControls from "$lib/components/stats/LocalStatTableControls.svelte";
     import {
         DESCRIPTORS,
@@ -25,14 +23,7 @@
         remote: boolean;
     }
 
-    let {
-        teams,
-        focusedTeam,
-        eventName,
-        eventCode,
-        season,
-        remote
-    }: Props = $props();
+    let { teams, focusedTeam, eventName, eventCode, season, remote }: Props = $props();
 
     let baseStatSet = $derived(getTepStatSet(season, remote) as StatSet<PreviewTeam>);
 
@@ -55,29 +46,27 @@
         });
     }
 
-    let statSet = $derived(new StatSet<PreviewTeam>(
-        baseStatSet.id,
-        baseStatSet.allStats.map(wrapColumn),
-        baseStatSet.sections
-    ));
+    let statSet = $derived(
+        new StatSet<PreviewTeam>(
+            baseStatSet.id,
+            baseStatSet.allStats.map(wrapColumn),
+            baseStatSet.sections
+        )
+    );
 
-    let defaultStats: string[] = $state(["team"]);
-    let defaultSort = $state({ id: "team", dir: SortDir.Desc });
     let descriptor = $derived(DESCRIPTORS[season]);
-    let totalPointsKey = $derived(descriptor.pensSubtract || remote ? "totalPoints" : "totalPointsNp");
+    let totalPointsKey = $derived(
+        descriptor.pensSubtract || remote ? "totalPoints" : "totalPointsNp"
+    );
     let defaultStatId = $derived(`${totalPointsKey}Opr`);
-    run(() => {
-        defaultStats = [
-            "team",
-            defaultStatId,
-            "autoPointsOpr",
-            "dcPointsOpr",
-            ...(descriptor.hasEndgame ? ["endgamePointsOpr"] : []),
-        ];
-    });
-    run(() => {
-        defaultSort = { id: defaultStatId, dir: SortDir.Desc };
-    });
+    let defaultStats: string[] = $derived([
+        "team",
+        defaultStatId,
+        "autoPointsOpr",
+        "dcPointsOpr",
+        ...(descriptor.hasEndgame ? ["endgamePointsOpr"] : []),
+    ]);
+    let defaultSort = $derived({ id: defaultStatId, dir: SortDir.Desc });
 
     let safeEventName = $derived(eventName ?? "Event");
     let underscoreEventName = $derived(safeEventName.replace(/\s+/g, "_"));

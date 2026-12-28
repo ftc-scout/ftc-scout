@@ -18,14 +18,7 @@
         span: number;
     }
 
-    let {
-        team,
-        eventCode,
-        season,
-        focusedTeam,
-        winner,
-        span
-    }: Props = $props();
+    let { team, eventCode, season, focusedTeam, winner, span }: Props = $props();
 
     let number = $derived(team.team.number);
     let name = $derived(team.team.name);
@@ -38,12 +31,13 @@
 
     let showRemoteFocus = $derived(getContext<boolean>(SHOW_REMOTE_FOCUS_CTX) ?? true);
 
-    let title =
-        $derived(`${number} ${name}` +
-        (noShow ? " (No Show)" : "") +
-        (dq && !noShow ? " (Disqualified)" : "") +
-        (!onField && !dq && !noShow ? " (Not on Field)" : "") +
-        (surrogate ? " (Surrogate)" : ""));
+    let title = $derived(
+        `${number} ${name}` +
+            (noShow ? " (No Show)" : "") +
+            (dq && !noShow ? " (Disqualified)" : "") +
+            (!onField && !dq && !noShow ? " (Not on Field)" : "") +
+            (surrogate ? " (Surrogate)" : "")
+    );
 
     let clickAction = getContext(TEAM_CLICK_ACTION_CTX) as
         ((num: number, name: string) => void) | undefined;
@@ -51,7 +45,14 @@
 
 <td
     style:--span={span}
-    class={{ red: team.alliance == Alliance.Red, blue: team.alliance == Alliance.Blue, solo: team.alliance == Alliance.Solo, 'not-on-field': !onField, focused: focusedTeam == number && (showRemoteFocus || team.alliance != Alliance.Solo), winner }}
+    class={{
+        red: team.alliance == Alliance.Red,
+        blue: team.alliance == Alliance.Blue,
+        solo: team.alliance == Alliance.Solo,
+        "not-on-field": !onField,
+        focused: focusedTeam == number && (showRemoteFocus || team.alliance != Alliance.Solo),
+        winner,
+    }}
     {title}
 >
     <a

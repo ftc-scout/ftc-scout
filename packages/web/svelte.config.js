@@ -9,7 +9,14 @@ const config = {
 
     compilerOptions: {
         // Prettier writes empty elements as `<div />`, ignore that warning, it still compiles fine
-        warningFilter: (warning) => warning.code != "element_invalid_self_closing_tag",
+        warningFilter: (warning) =>
+            warning.code != "element_invalid_self_closing_tag" &&
+            !warning.filename?.includes(".svelte-kit/generated/"),
+    },
+
+    vitePlugin: {
+        dynamicCompileOptions: ({ filename }) =>
+            filename.includes("/node_modules/") ? undefined : { runes: true },
     },
 
     kit: {

@@ -9,9 +9,7 @@
     let { alliance, span }: Props = $props();
 </script>
 
-<td
-    class={{ red: alliance == Alliance.Red, blue: alliance == Alliance.Blue }}
-    style:--span={span}
+<td class={{ red: alliance == Alliance.Red, blue: alliance == Alliance.Blue }} style:--span={span}
 ></td>
 
 <style>

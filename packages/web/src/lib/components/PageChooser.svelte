@@ -1,7 +1,4 @@
 <script lang="ts">
-    import { run, createBubbler, preventDefault } from 'svelte/legacy';
-
-    const bubble = createBubbler();
     import { faArrowLeft, faArrowRight } from "@fortawesome/free-solid-svg-icons";
     import Fa from "$lib/components/ui/Fa.svelte";
     import { queryParamUrl } from "../util/search-params/search-params";
@@ -14,10 +11,8 @@
 
     let { page = $bindable(), totalPageCount }: Props = $props();
 
-    let inputVal = $state(page);
-    run(() => {
-        inputVal = page;
-    });
+    // Follows the page, and holds what's typed until it's submitted.
+    let inputVal = $derived(page);
 
     function constrain(p: number): number {
         return Math.max(Math.min(p, totalPageCount), 1);
@@ -30,12 +25,15 @@
     let nextUrl = $derived(queryParamUrl("page", PAGE_EC_DC, nextPage));
 </script>
 
-<form class="wrap" onsubmit={preventDefault(bubble('submit'))}>
+<form class="wrap" onsubmit={(e) => e.preventDefault()}>
     <a
-        class={['left', { disabled: page == 1 }]}
+        class={["left", { disabled: page == 1 }]}
         href={$previousUrl}
         aria-disabled={page == 1}
-        onclick={preventDefault(() => (page = previousPage))}
+        onclick={(e) => {
+            e.preventDefault();
+            page = previousPage;
+        }}
         aria-label="Previous Page"
     >
         <Fa icon={faArrowLeft} />
@@ -55,10 +53,13 @@
         <span>/ {totalPageCount}</span>
     </div>
     <a
-        class={['right', { disabled: page == totalPageCount }]}
+        class={["right", { disabled: page == totalPageCount }]}
         href={$nextUrl}
         aria-disabled={page == totalPageCount}
-        onclick={preventDefault(() => (page = nextPage))}
+        onclick={(e) => {
+            e.preventDefault();
+            page = nextPage;
+        }}
         aria-label="Next Page"
     >
         <Fa icon={faArrowRight} />

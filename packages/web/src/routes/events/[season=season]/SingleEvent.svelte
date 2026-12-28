@@ -20,13 +20,13 @@
 
 <li>
     <div>
-        <a {href} class={{ 'no-matches': !e.hasMatches }} {title}>
+        <a {href} class={{ "no-matches": !e.hasMatches }} {title}>
             {@html highlight(e.name, event.highlights)}
         </a>
     </div>
 
     <span
-        class={['ty', { remote: e.remote }]}
+        class={["ty", { remote: e.remote }]}
         title="{e.remote ? 'Remote ' : ''}{prettyPrintEventTypeLong(e.type)}"
     >
         {prettyPrintEventTypeShort(e.type)}

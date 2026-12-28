@@ -13,13 +13,7 @@
         focusedTeam: number | null;
     }
 
-    let {
-        season,
-        remote,
-        eventName,
-        data,
-        focusedTeam
-    }: Props = $props();
+    let { season, remote, eventName, data, focusedTeam }: Props = $props();
 
     let descriptor = $derived(DESCRIPTORS[season]);
     let stats = $derived(getTepStatSet(season, remote));

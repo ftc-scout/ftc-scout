@@ -1,5 +1,5 @@
-<script lang="ts">
-    import ShowFilterGroup from './ShowFilterGroup.svelte';
+<script generics="T" lang="ts">
+    import ShowFilterGroup from "./ShowFilterGroup.svelte";
     import { slide } from "svelte/transition";
     import Fa from "$lib/components/ui/Fa.svelte";
     import { faFolderPlus, faPlus, faXmark } from "@fortawesome/free-solid-svg-icons";
@@ -12,56 +12,50 @@
     } from "@ftc-scout/common";
     import type { StatSet } from "@ftc-scout/common";
     import ShowFilterCond from "./ShowFilterCond.svelte";
-    import { createEventDispatcher } from "svelte";
-
-    type T = $$Generic;
 
     interface Props {
         stats: StatSet<T>;
         group: FilterGroup;
         depth?: number;
+        /** Something was added (true) or removed (false) below this group. */
+        onchange?: ((added: boolean) => void) | undefined;
+        onremove?: (() => void) | undefined;
     }
 
-    let { stats, group = $bindable(), depth = 0 }: Props = $props();
+    let { stats, group = $bindable(), depth = 0, onchange, onremove }: Props = $props();
 
     let childCount = $state(countChildrenForSidebar(group));
     function computeChildCount() {
         childCount = countChildrenForSidebar(group);
     }
 
-    let dispatch = createEventDispatcher();
-
     function addCondition() {
         group.children.push(emptyCondition());
-        group = group;
         setTimeout(computeChildCount, 400);
-        dispatch("change", true);
+        onchange?.(true);
     }
     function addGroup() {
         group.children.push(emptyGroup());
-        group = group;
         setTimeout(computeChildCount, 400);
-        dispatch("change", true);
+        onchange?.(true);
     }
     function remove(i: number) {
         group.children.splice(i, 1);
-        group = group;
         computeChildCount();
-        dispatch("change", false);
+        onchange?.(false);
     }
-    function change(e: CustomEvent) {
-        group = group;
-        if (e.detail) {
+    function change(added: boolean) {
+        if (added) {
             setTimeout(computeChildCount, 400);
         } else {
             computeChildCount();
         }
-        dispatch("change", e.detail);
+        onchange?.(added);
     }
 </script>
 
 <li
-    class={['wrap', { 'not-root': depth != 0 }]}
+    class={["wrap", { "not-root": depth != 0 }]}
     style:--depth={depth}
     style:--children={childCount}
     transition:slide|global={{ duration: 350 }}
@@ -80,30 +74,29 @@
         <button title="Add Condition" onclick={addCondition}> <Fa icon={faPlus} fw /> </button>
         <button title="Add Group" onclick={addGroup}> <Fa icon={faFolderPlus} fw /> </button>
         {#if depth != 0}
-            <button title="Remove" onclick={() => dispatch("remove")}>
+            <button title="Remove" onclick={() => onremove?.()}>
                 <Fa icon={faXmark} fw />
             </button>
         {/if}
     </div>
 </li>
 
-<ul class={{ 'not-root': depth != 0 }}>
+<ul class={{ "not-root": depth != 0 }}>
     {#each group.children as child, i (child.id)}
         {#if child.ty == "group"}
             <ShowFilterGroup
                 {stats}
                 bind:group={child.group}
                 depth={depth + 1}
-                on:remove={() => remove(i)}
-                on:change={change}
+                onremove={() => remove(i)}
+                onchange={change}
             />
         {:else}
             <ShowFilterCond
                 {stats}
                 bind:cond={child.cond}
                 depth={depth + 1}
-                on:remove={() => remove(i)}
-                on:change={change}
+                onremove={() => remove(i)}
             />
         {/if}
     {/each}

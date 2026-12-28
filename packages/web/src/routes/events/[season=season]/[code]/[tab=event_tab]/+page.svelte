@@ -1,6 +1,4 @@
 <script lang="ts">
-    import { run } from 'svelte/legacy';
-
     import RelatedEvents from "./RelatedEvents.svelte";
 
     import { DESCRIPTORS, Season, notEmpty } from "@ftc-scout/common";
@@ -31,7 +29,7 @@
     import MatchTable from "$lib/components/matches/MatchTable.svelte";
     import { goto } from "$app/navigation";
     import { browser } from "$app/environment";
-    import { setContext } from "svelte";
+    import { setContext, untrack } from "svelte";
     import { TEAM_CLICK_ACTION_CTX } from "$lib/components/matches/MatchTeam.svelte";
     import FocusedTeam from "$lib/components/stats/FocusedTeam.svelte";
     import Teams from "./Teams.svelte";
@@ -66,35 +64,42 @@
         quickOpr: number | null;
     };
     let previewStats = $derived(((event as any)?.previewStats ?? []) as PreviewStat[]);
-    let previewStatMap = $derived(new Map<number, PreviewStat>(previewStats.map((s) => [s.teamNumber, s])));
-    let previewTeams = $derived((event?.teams ?? [])
-        .map((team) => ({
-            ...team,
-            quickOpr: previewStatMap.get(team.teamNumber)?.npOpr ?? null,
-            stats: previewStatMap.get(team.teamNumber)?.stats ?? team.stats,
-            event: previewStatMap.get(team.teamNumber)?.event ?? null,
-        }))
-        .sort((a, b) => {
-            if (a.quickOpr == null && b.quickOpr == null) return a.teamNumber - b.teamNumber;
-            if (a.quickOpr == null) return 1;
-            if (b.quickOpr == null) return -1;
-            let diff = (b.quickOpr ?? 0) - (a.quickOpr ?? 0);
-            return diff == 0 ? a.teamNumber - b.teamNumber : diff;
-        }) as PreviewTeam[]);
+    let previewStatMap = $derived(
+        new Map<number, PreviewStat>(previewStats.map((s) => [s.teamNumber, s]))
+    );
+    let previewTeams = $derived(
+        (event?.teams ?? [])
+            .map((team) => ({
+                ...team,
+                quickOpr: previewStatMap.get(team.teamNumber)?.npOpr ?? null,
+                stats: previewStatMap.get(team.teamNumber)?.stats ?? team.stats,
+                event: previewStatMap.get(team.teamNumber)?.event ?? null,
+            }))
+            .sort((a, b) => {
+                if (a.quickOpr == null && b.quickOpr == null) return a.teamNumber - b.teamNumber;
+                if (a.quickOpr == null) return 1;
+                if (b.quickOpr == null) return -1;
+                let diff = (b.quickOpr ?? 0) - (a.quickOpr ?? 0);
+                return diff == 0 ? a.teamNumber - b.teamNumber : diff;
+            }) as PreviewTeam[]
+    );
 
     let hasPreviewData = $derived(previewTeams.some((team) => team.quickOpr != null));
     let eventHasMatches = $derived((event?.matches?.length ?? 0) > 0);
     let scheduledEventDate = $derived(event?.end ?? event?.start ?? null);
-    let eventHasPassedScheduledDate = $derived(scheduledEventDate
-        ? Date.now() > new Date(scheduledEventDate).getTime() + 86400000
-        : false);
-    let shouldShowPreviewTab =
-        $derived((event?.teams?.length ?? 0) > 0 &&
-        hasPreviewData &&
-        !eventHasMatches &&
-        !eventHasPassedScheduledDate);
+    let eventHasPassedScheduledDate = $derived(
+        scheduledEventDate ? Date.now() > new Date(scheduledEventDate).getTime() + 86400000 : false
+    );
+    let shouldShowPreviewTab = $derived(
+        (event?.teams?.length ?? 0) > 0 &&
+            hasPreviewData &&
+            !eventHasMatches &&
+            !eventHasPassedScheduledDate
+    );
 
-    let errorMessage = $derived(`No ${DESCRIPTORS[season].seasonName} event with code ${$page.params.code}`);
+    let errorMessage = $derived(
+        `No ${DESCRIPTORS[season].seasonName} event with code ${$page.params.code}`
+    );
 
     function gotoTab(tab: string) {
         if (browser) {
@@ -104,14 +109,17 @@
     }
 
     let selectedTab = $state($page.params.tab!);
-    run(() => {
-        gotoTab(selectedTab);
+    $effect(() => {
+        let tab = selectedTab;
+        // Only a new tab navigates, not a change of the page
+        untrack(() => gotoTab(tab));
     });
 
     let focusedTeam: number | null = $state(null);
-    let focusedTeamData =
-        $derived(event?.teams?.find((t) => t.teamNumber == focusedTeam) ??
-        event?.awards?.find((a) => a.teamNumber == focusedTeam)!);
+    let focusedTeamData = $derived(
+        event?.teams?.find((t) => t.teamNumber == focusedTeam) ??
+            event?.awards?.find((a) => a.teamNumber == focusedTeam)!
+    );
     setContext(TEAM_CLICK_ACTION_CTX, (t: number) => (focusedTeam = focusedTeam == t ? null : t));
 
     // $: if (event && !event.remote) watchEvent(event, refresh);
@@ -135,7 +143,11 @@
         label?: string | null;
     };
 
-    let showAllLivestreams = $state(false);
+    // Collapsed again on every navigation
+    let showAllLivestreams = $derived.by(() => {
+        void $page.url;
+        return false;
+    });
 
     let livestreamsByDay = $derived((event?.livestreamsByDay ?? []) as EventLivestreamDay[]);
 
@@ -164,32 +176,31 @@
     }
 
     let todayDate = $derived(new Date());
-    let todayDateOnly = $derived(new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate()));
+    let todayDateOnly = $derived(
+        new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate())
+    );
 
-    let sortedLivestreams = $derived([...livestreamsByDay].sort((a, b) => {
-        const aDate = getDateOnly(a.day).getTime();
-        const bDate = getDateOnly(b.day).getTime();
-        return aDate - bDate;
-    }));
+    let sortedLivestreams = $derived(
+        [...livestreamsByDay].sort((a, b) => {
+            const aDate = getDateOnly(a.day).getTime();
+            const bDate = getDateOnly(b.day).getTime();
+            return aDate - bDate;
+        })
+    );
 
-    let currentDayLivestream =
-        $derived(livestreamsByDay.find((ls) => {
+    let currentDayLivestream = $derived(
+        livestreamsByDay.find((ls) => {
             const lsDateOnly = getDateOnly(ls.day).getTime();
             return lsDateOnly === todayDateOnly.getTime();
         }) ??
-        sortedLivestreams[0] ??
-        (event
-            ? {
-                  day: event.start,
-                  liveStreamURL: event?.liveStreamURL ?? null,
-              }
-            : null));
-
-    run(() => {
-        if ($page.url) {
-            showAllLivestreams = false;
-        }
-    });
+            sortedLivestreams[0] ??
+            (event
+                ? {
+                      day: event.start,
+                      liveStreamURL: event?.liveStreamURL ?? null,
+                  }
+                : null)
+    );
 </script>
 
 <Head
@@ -206,10 +217,10 @@
 <WidthProvider>
     <Loading store={$eventStore} checkExists={(e) => !!e.eventByCode}>
         {#snippet error()}
-                <ErrorPage status={404} message={errorMessage}>
+            <ErrorPage status={404} message={errorMessage}>
                 (Try searching for events on <a href="/events">the events page</a>)
             </ErrorPage>
-            {/snippet}
+        {/snippet}
 
         {#if focusedTeam && focusedTeamData}
             <FocusedTeam team={focusedTeamData} remote={event.remote} />
@@ -245,9 +256,9 @@
                                         {prettyPrintURL(currentDayLivestream.liveStreamURL)}
                                     </a>
                                 {/if}
-                                <span class="livestream-day"
-                                    >[{formatLivestreamDay(currentDayLivestream.day)}]</span
-                                >
+                                <span class="livestream-day">
+                                    [{formatLivestreamDay(currentDayLivestream.day)}]
+                                </span>
                                 {#if sortedLivestreams.length > 1}
                                     <button
                                         class="livestream-inline-toggle"
@@ -264,9 +275,10 @@
                         {#if showAllLivestreams}
                             <div class="livestream-list">
                                 {#each sortedLivestreams as livestream (livestream.day)}
-                                    {const isCurrentDay =
-                                        $derived(getDateOnly(livestream.day).getTime() ===
-                                        todayDateOnly.getTime())}
+                                    {const isCurrentDay = $derived(
+                                        getDateOnly(livestream.day).getTime() ===
+                                            todayDateOnly.getTime()
+                                    )}
                                     {#if !isCurrentDay}
                                         <div class="livestream-row">
                                             {#if livestream.liveStreamURL}
@@ -281,9 +293,9 @@
                                             {:else}
                                                 <span>No livestream URL</span>
                                             {/if}
-                                            <span class="livestream-day"
-                                                >[{formatLivestreamDay(livestream.day)}]</span
-                                            >
+                                            <span class="livestream-day">
+                                                [{formatLivestreamDay(livestream.day)}]
+                                            </span>
                                         </div>
                                     {/if}
                                 {/each}
@@ -325,7 +337,7 @@
             bind:selectedTab
         >
             {#snippet empty()}
-                        <Card>
+                <Card>
                     <div class="empty">
                         {#if isNonCompetition(event.type)}
                             <p>This event is not a competition; no matches will be played.</p>
@@ -335,7 +347,7 @@
                         {/if}
                     </div>
                 </Card>
-                    {/snippet}
+            {/snippet}
 
             <TabContent name="matches">
                 <MatchTable matches={event.matches} {event} {focusedTeam} />

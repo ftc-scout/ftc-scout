@@ -6,7 +6,7 @@
     interface Props {
         style?: string;
         classList?: string;
-        children?: import('svelte').Snippet;
+        children?: import("svelte").Snippet;
     }
 
     let { style = "", classList = "", children }: Props = $props();

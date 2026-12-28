@@ -7,13 +7,7 @@
         href: string;
     }
 
-    let {
-        name,
-        role,
-        imgSrc,
-        alt,
-        href
-    }: Props = $props();
+    let { name, role, imgSrc, alt, href }: Props = $props();
 </script>
 
 <a class="wrap" {href} target="_blank" rel="noreferrer">

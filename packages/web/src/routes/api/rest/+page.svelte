@@ -68,9 +68,9 @@
 
             <section>
                 <code class="route">
-                    /teams/<span class="var">:number</span>/awards?season=<span class="var"
-                        >Int</span
-                    >&ZeroWidthSpace;&eventCode=<span class="var">String</span>
+                    /teams/<span class="var">:number</span>/awards?season=<span class="var">
+                        Int
+                    </span>&ZeroWidthSpace;&eventCode=<span class="var">String</span>
                 </code>
                 <p>Gets a list of all the teams awards. Optionally specify the season or event.</p>
                 <p>Returns all scalar fields of the <code>Award</code> GraphQL type.</p>
@@ -81,9 +81,9 @@
 
             <section>
                 <code class="route">
-                    /teams/<span class="var">:number</span>/matches?season=<span class="var"
-                        >Int</span
-                    >&ZeroWidthSpace;&eventCode=<span class="var">String</span>
+                    /teams/<span class="var">:number</span>/matches?season=<span class="var">
+                        Int
+                    </span>&ZeroWidthSpace;&eventCode=<span class="var">String</span>
                 </code>
                 <p>
                     Get all the matches a team has played optionally in a specific season or at a
@@ -97,9 +97,9 @@
 
             <section>
                 <code class="route">
-                    /teams/<span class="var">:number</span>/quick-stats?season=<span class="var"
-                        >Int</span
-                    >&ZeroWidthSpace;{"&"}region=<span class="var">RegionOption</span>
+                    /teams/<span class="var">:number</span>/quick-stats?season=<span class="var">
+                        Int
+                    </span>&ZeroWidthSpace;{"&"}region=<span class="var">RegionOption</span>
                 </code>
                 <p>
                     Get the quick stats for a team in a specific season and region. If the season is
@@ -117,9 +117,11 @@
 
             <section>
                 <code class="route">
-                    /teams/search?region=<span class="var">RegionOption</span
-                    >&ZeroWidthSpace;&limit=<span class="var">Int</span
-                    >&ZeroWidthSpace;&searchText=<span class="var">String</span>
+                    /teams/search?region=<span class="var">
+                        RegionOption
+                    </span>&ZeroWidthSpace;&limit=<span class="var">
+                        Int
+                    </span>&ZeroWidthSpace;&searchText=<span class="var">String</span>
                 </code>
                 <p>Get a list of teams. This is the correct query to get a list of all teams.</p>
                 <p>Returns all scalar fields of the <code>Team</code> GraphQL type.</p>
@@ -195,8 +197,9 @@
                 </p>
                 <section>
                     <code class="route">
-                        /events/<span class="var">:season</span>/<span class="var">:code</span
-                        >/quick-stats?region=<span class="var">RegionOption</span>
+                        /events/<span class="var">:season</span>/<span class="var">
+                            :code
+                        </span>/quick-stats?region=<span class="var">RegionOption</span>
                     </code>
                     <p>
                         Get the quick stats of every team at the event for the event's season: each
@@ -212,14 +215,19 @@
                 </section>
                 <section>
                     <code class="route">
-                        /events/search/<span class="var">:season</span>?region=<span class="var"
-                            >RegionOption</span
-                        >&ZeroWidthSpace;&type=<span class="var">EventType</span
-                        >&ZeroWidthSpace;&hasMatches=<span class="var">Boolean</span
-                        >&ZeroWidthSpace;&start=<span class="var">Date</span
-                        >&ZeroWidthSpace;&end=<span class=":var">Date</span
-                        >&ZeroWidthSpace;&limit=<span class="var">Int</span
-                        >&ZeroWidthSpace;&searchText=<span class="var">String</span>
+                        /events/search/<span class="var">:season</span>?region=<span class="var">
+                            RegionOption
+                        </span>&ZeroWidthSpace;&type=<span class="var">
+                            EventType
+                        </span>&ZeroWidthSpace;&hasMatches=<span class="var">
+                            Boolean
+                        </span>&ZeroWidthSpace;&start=<span class="var">
+                            Date
+                        </span>&ZeroWidthSpace;&end=<span class=":var">
+                            Date
+                        </span>&ZeroWidthSpace;&limit=<span class="var">
+                            Int
+                        </span>&ZeroWidthSpace;&searchText=<span class="var">String</span>
                     </code>
                     <p>
                         Get a list of events. This is the correct query to get a list of all events.

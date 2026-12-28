@@ -1,16 +1,16 @@
 <script lang="ts">
-    import { createBubbler } from 'svelte/legacy';
+    import type { MouseEventHandler } from "svelte/elements";
 
-    const bubble = createBubbler();
     interface Props {
         checked?: boolean;
         disabled?: boolean;
+        onclick?: MouseEventHandler<HTMLInputElement> | undefined;
     }
 
-    let { checked = $bindable(false), disabled = false }: Props = $props();
+    let { checked = $bindable(false), disabled = false, onclick }: Props = $props();
 </script>
 
-<input type="checkbox" bind:checked onclick={bubble('click')} {disabled} />
+<input type="checkbox" bind:checked {onclick} {disabled} />
 
 <style>
     input {

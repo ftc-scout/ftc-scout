@@ -11,17 +11,14 @@
     }
 </script>
 
-<script lang="ts">
-    import ViewStatsRow from './ViewStatsRow.svelte';
+<script generics="T" lang="ts">
+    import ViewStatsRow from "./ViewStatsRow.svelte";
     import { writable, type Writable } from "svelte/store";
     import { slide } from "svelte/transition";
     import { Color, type Tree } from "@ftc-scout/common";
     import type { StatSectionRow, StatSet, StatSetSection } from "@ftc-scout/common";
     import ViewCell from "./ViewCell.svelte";
     import ExpandButton from "../../ExpandButton.svelte";
-
-    type T = $$Generic;
-
 
     interface Props {
         data: T;
@@ -32,30 +29,27 @@
         depth?: number;
     }
 
-    let {
-        data,
-        stats,
-        section,
-        row,
-        shown = true,
-        depth = 0
-    }: Props = $props();
+    let { data, stats, section, row, shown = true, depth = 0 }: Props = $props();
 
     let openSections = $derived(getOpenSections(stats.id));
     let id = $derived(section.getRowId(row.val.id));
-    let extra =
-        $derived(section.columns.length == 2 &&
-        section.columns[0].color == Color.Blue &&
-        section.columns[1].color == Color.Red);
+    let extra = $derived(
+        section.columns.length == 2 &&
+            section.columns[0].color == Color.Blue &&
+            section.columns[1].color == Color.Red
+    );
 </script>
 
 {#if shown}
     <tr
         onclick={() => ($openSections[id] = !$openSections[id])}
         transition:slide={{ duration: 250 }}
-        class={{ header: depth == 0 && section.columns.length != 1, 'single-col': section.columns.length == 1 }}
+        class={{
+            header: depth == 0 && section.columns.length != 1,
+            "single-col": section.columns.length == 1,
+        }}
     >
-        <td class={['name', { 'has-children': row.children.length }]} style:--depth={depth}>
+        <td class={["name", { "has-children": row.children.length }]} style:--depth={depth}>
             {#if row.children.length}
                 <ExpandButton
                     open={$openSections[id]}

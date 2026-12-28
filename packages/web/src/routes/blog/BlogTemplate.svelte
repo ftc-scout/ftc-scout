@@ -3,19 +3,13 @@
 
     interface Props {
         slug: string;
-        title?: import('svelte').Snippet;
-        author?: import('svelte').Snippet;
-        date?: import('svelte').Snippet;
-        children?: import('svelte').Snippet;
+        title?: import("svelte").Snippet;
+        author?: import("svelte").Snippet;
+        date?: import("svelte").Snippet;
+        children?: import("svelte").Snippet;
     }
 
-    let {
-        slug,
-        title,
-        author,
-        date,
-        children
-    }: Props = $props();
+    let { slug, title, author, date, children }: Props = $props();
 </script>
 
 <Card>

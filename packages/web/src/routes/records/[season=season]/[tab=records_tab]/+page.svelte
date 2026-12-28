@@ -3,8 +3,6 @@
 </script>
 
 <script lang="ts">
-    import { run } from 'svelte/legacy';
-
     import Card from "$lib/components/Card.svelte";
     import WidthProvider from "$lib/components/WidthProvider.svelte";
     import { page } from "$app/stores";
@@ -17,7 +15,7 @@
     import Tep from "./Tep.svelte";
     import type { PageData } from "./$types";
     import { TEAM_CLICK_ACTION_CTX } from "$lib/components/matches/MatchTeam.svelte";
-    import { setContext } from "svelte";
+    import { setContext, untrack } from "svelte";
     import FocusedTeam from "$lib/components/stats/FocusedTeam.svelte";
     import Form from "$lib/components/ui/form/Form.svelte";
     import SeasonSelect from "$lib/components/ui/form/SeasonSelect.svelte";
@@ -55,8 +53,10 @@
 
     let season = $state(+$page.params.season! as Season);
     let selectedTab = $state($page.params.tab!);
-    run(() => {
-        go(selectedTab, season);
+    $effect(() => {
+        let [tab, s] = [selectedTab, season];
+        // Only a new tab or season navigates, not the navigation that follows.
+        untrack(() => go(tab, s));
     });
 
     afterNavigate(() => {
@@ -73,8 +73,8 @@
     let matchData = $derived(data.matchData);
 
     let focusedTeam: number | null = $state(null);
-    let focusedTeamName: string | null = $state();
-    let focusedTeamEvent: string | null = $state();
+    let focusedTeamName: string | null = $state(null);
+    let focusedTeamEvent: string | null = $state(null);
     setContext(TEAM_CLICK_ACTION_CTX, (t: number, name: string, event?: string) => {
         if (focusedTeam == t) {
             focusedTeam = null;
@@ -139,14 +139,14 @@
                         bind:region={$region}
                         name="regions"
                         id="region-select"
-                        on:change={change}
+                        onchange={change}
                     />
                 </label>
 
                 {#if DESCRIPTORS[season].hasRemote}
                     <label for="remote-select">
                         Events
-                        <RemoteSelect bind:remote={$remote} id="remote-select" on:change={change} />
+                        <RemoteSelect bind:remote={$remote} id="remote-select" onchange={change} />
                     </label>
                 {:else}
                     <!-- TODO: better layout -->
@@ -155,7 +155,7 @@
                         <EventTypeSelect
                             bind:eventType={$eventType}
                             id="type-select"
-                            on:change={change}
+                            onchange={change}
                             competitionOnly
                         />
                     </label>
@@ -164,7 +164,7 @@
 
             <div>
                 Date Range
-                <DateRange bind:start={$start} bind:end={$end} {season} on:change={change} />
+                <DateRange bind:start={$start} bind:end={$end} {season} onchange={change} />
             </div>
 
             <noscript> <input type="submit" /> </noscript>

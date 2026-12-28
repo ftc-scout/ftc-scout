@@ -3,42 +3,41 @@
 </script>
 
 <script lang="ts">
-    import { run, preventDefault } from 'svelte/legacy';
-
     import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
-    import { setContext } from "svelte";
-    import { writable } from "svelte/store";
+    import { setContext, untrack } from "svelte";
+    import { toStore } from "svelte/store";
     import Card from "../Card.svelte";
     import Fa from "$lib/components/ui/Fa.svelte";
-
 
     interface Props {
         tabs: [icon: IconDefinition, name: string, id: string, shown: boolean][];
         selectedTab: string;
-        children?: import('svelte').Snippet;
-        empty?: import('svelte').Snippet;
+        children?: import("svelte").Snippet;
+        empty?: import("svelte").Snippet;
     }
 
-    let {
-        tabs,
-        selectedTab = $bindable(),
-        children,
-        empty
-    }: Props = $props();
-    let selectedTabStore = writable(selectedTab);
-    setContext(TAB_CONTEXT, selectedTabStore);
-
+    let { tabs, selectedTab = $bindable(), children, empty }: Props = $props();
 
     let tabsWidth = $state(0);
     let cardWidth = $state(0);
     let shownTabs = $derived(tabs.filter((n) => n[3]));
-    run(() => {
-        if (!shownTabs.some((t) => t[2] == selectedTab) && shownTabs.length)
-            selectedTab = shownTabs[0][2];
-    });
-    run(() => {
-        $selectedTabStore = selectedTab;
-    });
+
+    // A tab that isn't shown can't stay selected: the first shown tab is, instead.
+    let validTab = $derived(
+        !shownTabs.some((t) => t[2] == selectedTab) && shownTabs.length
+            ? shownTabs[0][2]
+            : selectedTab
+    );
+    function selectValidTab() {
+        if (selectedTab != validTab) selectedTab = validTab;
+    }
+    untrack(selectValidTab); // also while rendering on the server
+    $effect.pre(selectValidTab);
+
+    setContext(
+        TAB_CONTEXT,
+        toStore(() => validTab)
+    );
 </script>
 
 {#if shownTabs.length}
@@ -46,8 +45,11 @@
         <div class="tabs" bind:offsetWidth={tabsWidth}>
             {#each shownTabs as [icon, name, id]}
                 <a
-                    class={['tab', { selected: id == selectedTab }]}
-                    onclick={preventDefault(() => (selectedTab = id))}
+                    class={["tab", { selected: id == validTab }]}
+                    onclick={(e) => {
+                        e.preventDefault();
+                        selectedTab = id;
+                    }}
                     href={id}
                 >
                     <Fa {icon} />
@@ -57,7 +59,10 @@
         </div>
 
         <div
-            class={['card', { 'flat-top': shownTabs[0][2] == selectedTab && cardWidth <= tabsWidth }]}
+            class={[
+                "card",
+                { "flat-top": shownTabs[0][2] == selectedTab && cardWidth <= tabsWidth },
+            ]}
             bind:offsetWidth={cardWidth}
         >
             {@render children?.()}

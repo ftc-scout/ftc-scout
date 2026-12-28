@@ -1,5 +1,6 @@
 <script lang="ts">
     import { createTippy } from "svelte-tippy";
+    import { fromAction } from "svelte/attachments";
     import type { FullMatchFragment } from "../../graphql/generated/graphql-operations";
     import MatchTeam from "./MatchTeam.svelte";
     import { matchTimeTip } from "../../util/tippy";
@@ -22,19 +23,12 @@
         zebraStripe: boolean;
     }
 
-    let {
-        matches,
-        eventCode,
-        season,
-        timeZone,
-        focusedTeam,
-        zebraStripe
-    }: Props = $props();
+    let { matches, eventCode, season, timeZone, focusedTeam, zebraStripe }: Props = $props();
 
     let team = $derived(matches[0].teams[0]);
-    let totalPoints = $derived(matches
-        .map((m) => matchScore(m) ?? 0)
-        .reduce((a, b) => (a ?? 0) + (b ?? 0), 0));
+    let totalPoints = $derived(
+        matches.map((m) => matchScore(m) ?? 0).reduce((a, b) => (a ?? 0) + (b ?? 0), 0)
+    );
     let notReported = $derived(matches.every((m) => !m.scores));
 
     const tippy = createTippy({ placement: "bottom", delay: [750, 0], touch: false });
@@ -42,7 +36,7 @@
     let show: ShowMatchFn = getContext(SHOW_MATCH_SCORE);
 </script>
 
-<tr class={{ 'zebra-stripe': zebraStripe }}>
+<tr class={{ "zebra-stripe": zebraStripe }}>
     <MatchTeam {team} {eventCode} {season} {focusedTeam} winner={false} span={1} />
 
     {#if !notReported}
@@ -52,7 +46,7 @@
             {const tip = $derived(matchTimeTip(match, timeZone, $tippyTheme))}
             <td
                 class={{ score: score != undefined }}
-                use:tippy={tip}
+                {@attach fromAction(tippy, () => tip)}
                 onclick={() => match && show(match)}
             >
                 {#if score != undefined}

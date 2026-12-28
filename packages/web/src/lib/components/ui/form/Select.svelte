@@ -1,10 +1,7 @@
 <script lang="ts">
-    import { createBubbler } from 'svelte/legacy';
-
-    const bubble = createBubbler();
+    import type { ChangeEventHandler } from "svelte/elements";
     import { getContext } from "svelte";
     import { FORM_ID } from "./Form.svelte";
-
 
     interface Props {
         options: { value: string; name: string }[];
@@ -14,6 +11,7 @@
         style?: string;
         nonForm?: boolean;
         disabledValues?: string[];
+        onchange?: ChangeEventHandler<HTMLSelectElement> | undefined;
     }
 
     let {
@@ -23,21 +21,24 @@
         id = null,
         style = "",
         nonForm = false,
-        disabledValues = []
+        disabledValues = [],
+        onchange,
     }: Props = $props();
 
     let form = getContext(FORM_ID) as string | null;
 </script>
 
-<select bind:value {form} {name} {id} onchange={bubble('change')} {style} class={{ 'non-form': nonForm }}>
+<select bind:value {form} {name} {id} {onchange} {style} class={{ "non-form": nonForm }}>
     {#each options as o}
         <option
             selected={value == o.value}
             value={o.value}
             disabled={disabledValues.some((v) => {
                 return v == o.value;
-            })}>{o.name}</option
+            })}
         >
+            {o.name}
+        </option>
     {/each}
 </select>
 

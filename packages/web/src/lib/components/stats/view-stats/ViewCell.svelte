@@ -1,4 +1,4 @@
-<script lang="ts">
+<script generics="T" lang="ts">
     import { prettyPrintFloat, prettyPrintOrdinal } from "../../../printers/number";
     import type {
         StatSectionColumn,
@@ -6,8 +6,6 @@
         StatSet,
         StatSetSection,
     } from "@ftc-scout/common";
-
-    type T = $$Generic;
 
     interface Props {
         data: T;
@@ -18,14 +16,7 @@
         extra?: boolean;
     }
 
-    let {
-        data,
-        stats,
-        section,
-        row,
-        column,
-        extra = false
-    }: Props = $props();
+    let { data, stats, section, row, column, extra = false }: Props = $props();
 
     let stat = $derived(stats.getStat(section.getId(row.id, column.id)));
     let value = $derived(stat.getNonRankValue(data));

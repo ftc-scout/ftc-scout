@@ -11,6 +11,7 @@
 
 <script lang="ts">
     import { createTippy } from "svelte-tippy";
+    import { fromAction } from "svelte/attachments";
     import {
         ConeType,
         type ConeLayout,
@@ -28,12 +29,7 @@
         teams: SimpleTeamMatchParticipation[];
     }
 
-    let {
-        hoverPos,
-        hoverJunction,
-        cones,
-        teams
-    }: Props = $props();
+    let { hoverPos, hoverJunction, cones, teams }: Props = $props();
 
     let r1 = $derived(teams.find((t) => t.station == Station.One && t.alliance == Alliance.Red)!);
     let r2 = $derived(teams.find((t) => t.station == Station.Two && t.alliance == Alliance.Red)!);
@@ -141,8 +137,8 @@
         <div
             class="hover"
             style="left: {hoverPos[0]}px; top: {hoverPos[1]}px"
-            use:tippy={{
-                placement: "right",
+            {@attach fromAction(tippy, () => ({
+                placement: "right" as const,
                 offset: getOffset(hoverJunction),
                 showOnCreate: true,
                 hideOnClick: false,
@@ -150,8 +146,8 @@
                 allowHTML: true,
                 theme: "light",
                 zIndex: 100000,
-            }}
-></div>
+            }))}
+        ></div>
     {/key}
 {/if}
 

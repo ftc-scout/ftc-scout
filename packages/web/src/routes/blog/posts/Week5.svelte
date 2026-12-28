@@ -60,7 +60,8 @@
     <p>
         We’re gonna look at teams with the most draws, barring matches with 0-0 outcomes. Team <a
             href="/teams/22261"
-            >22261
+        >
+            22261
         </a>
         and <a href="/teams/10098">10098 </a> both had 3 draws this season, which is a lot. Not even
         very low scoring draws either. All of their draws are over 70 points. As a side note, the
@@ -74,14 +75,17 @@
         The team with the most draws, barring 0-0 matches and only matches with penalties is just a
         massive 11 way tie. Some familiar teams show up. <a
             href="/records/2022/matches?filter=and-totalPointsThis.eq.totalPointsOpp+or-totalPointsThis.neq.totalPointsNpThis+totalPointsOpp.neq.totalPointsNpOpp--"
-            >Matches in question.</a
         >
+            Matches in question.
+        </a>
     </p>
 
     <p>
         Ties are pretty uncommon to say the least. The events with the most ties are <a
-            href="/events/2022/USTXWPLAM1/matches">2022 TX-W&P Lubbock-A League Meet #1</a
-        >, <a href="/events/2022/USMTBUQ/matches">2022 MT Butte Qualifier</a>, and
+            href="/events/2022/USTXWPLAM1/matches"
+        >
+            2022 TX-W&P Lubbock-A League Meet #1
+        </a>, <a href="/events/2022/USMTBUQ/matches">2022 MT Butte Qualifier</a>, and
         <a href="/events/2022/USCOLIQ/matches">2023 CO Southwest Metro Qualifier</a>, each with
         three ties. This is ignoring 0-0 ties, with 0-0 ties it's still three but with a few more
         events.

@@ -6,9 +6,6 @@
 </script>
 
 <script lang="ts">
-    import { run, createBubbler, preventDefault } from 'svelte/legacy';
-
-    const bubble = createBubbler();
     import type { FullMatchFragment } from "../../../../graphql/generated/graphql-operations";
     import Modal from "../../../Modal.svelte";
     import type { SimpleTeamMatchParticipation } from "./HoverInfo.svelte";
@@ -20,12 +17,7 @@
         teams: SimpleTeamMatchParticipation[];
     }
 
-    let {
-        shown = $bindable(false),
-        matchDescription,
-        scores,
-        teams
-    }: Props = $props();
+    let { shown = $bindable(false), matchDescription, scores, teams }: Props = $props();
 
     let PowerPlayVis: any = $state();
 
@@ -33,8 +25,9 @@
         PowerPlayVis = (await import("./PowerPlayVis.svelte")).default;
     }
 
-    run(() => {
-        shown && PowerPlayVis == undefined && load();
+    // The 3D viewer is only loaded once the dialog is opened.
+    $effect(() => {
+        if (shown && PowerPlayVis == undefined) load();
     });
 
     let cones: "All Cones" | "Auto Cones" = $state("All Cones");
@@ -42,7 +35,7 @@
 </script>
 
 <Modal bind:shown titleText="Match {matchDescription} Cones">
-    <form onsubmit={preventDefault(bubble('submit'))}>
+    <form onsubmit={(e) => e.preventDefault()}>
         <span>
             <input type="radio" bind:group={cones} id="auto" name="cones" value="Auto Cones" />
             <label for="auto">Auto Cones</label>

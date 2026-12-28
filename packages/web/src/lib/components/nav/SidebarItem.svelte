@@ -13,19 +13,14 @@
         newTab?: boolean | null;
     }
 
-    let {
-        icon,
-        name,
-        link,
-        strict = false,
-        internal = true,
-        newTab = null
-    }: Props = $props();
+    let { icon, name, link, strict = false, internal = true, newTab = null }: Props = $props();
 
     let activePath = $derived("/" + link.split("/")[1]);
-    let active = $derived(strict
-        ? $page.url.pathname == activePath && internal
-        : $page.url.pathname.startsWith(activePath) && internal);
+    let active = $derived(
+        strict
+            ? $page.url.pathname == activePath && internal
+            : $page.url.pathname.startsWith(activePath) && internal
+    );
 </script>
 
 <a

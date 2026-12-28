@@ -58,10 +58,7 @@
     let title = $derived(computeTitle(alreadyLost, lostThis));
 </script>
 
-<td
-    class={['hearts', { red: alliance == Alliance.Red, blue: alliance == Alliance.Blue }]}
-    {title}
->
+<td class={["hearts", { red: alliance == Alliance.Red, blue: alliance == Alliance.Blue }]} {title}>
     {#if a}
         <Fa icon={a} class="heart {a == faHeartBroken || a == faHeartOutline ? 'broken' : ''}" />
     {/if}

@@ -1,7 +1,5 @@
 <script lang="ts">
-
-    __typename;
-
+    // Takes a whole Location.
     interface Props {
         venue?: string | null;
         city: string;
@@ -11,17 +9,12 @@
         link?: boolean;
     }
 
-    let {
-        venue = null,
-        city,
-        state,
-        country,
-        __typename = undefined,
-        link = true
-    }: Props = $props();
+    let { venue = null, city, state, country, link = true }: Props = $props();
 
     let computedVenue = $derived(venue ? `${venue}, ` : "");
-    let href = $derived(`https://www.google.com/maps/search/?api=1&query=${computedVenue}${city}, ${state}, ${country}`);
+    let href = $derived(
+        `https://www.google.com/maps/search/?api=1&query=${computedVenue}${city}, ${state}, ${country}`
+    );
 </script>
 
 {#if link}

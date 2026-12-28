@@ -1,30 +1,26 @@
 <script lang="ts">
-    import { createEventDispatcher } from "svelte";
     import Checkbox from "../../ui/Checkbox.svelte";
     import type { StatSectionColumn } from "@ftc-scout/common";
-
-    type T = $$Generic;
 
     interface Props {
         column: StatSectionColumn;
         selectedStats: string[];
         id: string;
+        onchoosestat?: ((id: string) => void) | undefined;
     }
 
-    let { column, selectedStats, id }: Props = $props();
-
-    let dispatch = createEventDispatcher();
+    let { column, selectedStats, id, onchoosestat }: Props = $props();
 
     function onClick(e: MouseEvent) {
         e.stopPropagation();
         // e.preventDefault();
-        dispatch("choose-stat", id);
+        onchoosestat?.(id);
     }
 </script>
 
 <td class={column.color}>
     <div>
-        <Checkbox on:click={onClick} checked={selectedStats.some((s) => s == id)} />
+        <Checkbox onclick={onClick} checked={selectedStats.some((s) => s == id)} />
     </div>
 </td>
 

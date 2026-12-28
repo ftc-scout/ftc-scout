@@ -1,17 +1,16 @@
-<script lang="ts">
+<script generics="T" lang="ts">
     import type { StatSet, StatSetSection } from "@ftc-scout/common";
     import ChooseStatsRow from "./ChooseStatsRow.svelte";
     import ChooseStatsSectionHeader from "./ChooseStatsSectionHeader.svelte";
-
-    type T = $$Generic;
 
     interface Props {
         selectedStats: string[];
         stats: StatSet<T>;
         section: StatSetSection;
+        onchoosestat?: ((id: string) => void) | undefined;
     }
 
-    let { selectedStats, stats, section }: Props = $props();
+    let { selectedStats, stats, section, onchoosestat }: Props = $props();
 
     let colCount = $derived(section.columns.length);
     let maxLen = $derived(Math.max(...section.rows.map((c) => c.val.name.length)));
@@ -22,12 +21,12 @@
     style:--col-count={colCount}
     style:--name-min-len="{maxLen}ch"
     style:--data-max={colCount == 1 ? "var(--data-percent)" : "0"}
-    class={{ 'no-children': noChildren }}
+    class={{ "no-children": noChildren }}
 >
     <ChooseStatsSectionHeader {section} />
     <tbody>
         {#each section.rows as row}
-            <ChooseStatsRow {selectedStats} {stats} {section} {row} on:choose-stat />
+            <ChooseStatsRow {selectedStats} {stats} {section} {row} {onchoosestat} />
         {/each}
     </tbody>
 </table>

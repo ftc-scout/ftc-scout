@@ -2,11 +2,10 @@
     import { tippyTheme } from "../../nav/DarkModeToggle.svelte";
     import { maybeTip } from "../../../util/tippy";
     import { createTippy } from "svelte-tippy";
+    import { fromAction } from "svelte/attachments";
     import Fa from "$lib/components/ui/Fa.svelte";
     import { faQuestionCircle } from "@fortawesome/free-solid-svg-icons";
     import type { StatSetSection } from "@ftc-scout/common";
-
-    type T = $$Generic;
 
     interface Props {
         section: StatSetSection;
@@ -25,7 +24,10 @@
     <tr>
         <th class="name" style="grid-column: span {colspan}"> {section.name} </th>
         {#each singleGroup ? [] : section.columns as column}
-            <th class="{column.color} col" use:tippy={maybeTip(column.description, $tippyTheme)}>
+            <th
+                class="{column.color} col"
+                {@attach fromAction(tippy, () => maybeTip(column.description, $tippyTheme))}
+            >
                 <div>
                     {column.name}
                     {#if column.description}

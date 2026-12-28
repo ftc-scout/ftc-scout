@@ -10,10 +10,10 @@
     import { CURRENT_SEASON } from "@ftc-scout/common";
     import Head from "$lib/components/Head.svelte";
     import { createTippy } from "svelte-tippy";
+    import { fromAction } from "svelte/attachments";
     import { tippyTheme } from "$lib/components/nav/DarkModeToggle.svelte";
     import Sponsor from "$lib/components/nav/Sponsor.svelte";
     import Select from "$lib/components/ui/form/Select.svelte";
-    
 
     interface Props {
         // import AlertBar from "$lib/components/nav/AlertBar.svelte";
@@ -105,10 +105,10 @@
                     />
                     <span
                         class="help"
-                        use:tippy={{
+                        {@attach fromAction(tippy, () => ({
                             content: `Top score in a FIRST-sponsored event. The "true world record" does not include penalty points, but you can view the penalty-inclusive WR using the dropdown menu.`,
                             theme: $tippyTheme,
-                        }}
+                        }))}
                     >
                         <Fa icon={faQuestionCircle} />
                     </span>

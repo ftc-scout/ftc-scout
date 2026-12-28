@@ -1,6 +1,4 @@
 <script lang="ts">
-    import { run } from 'svelte/legacy';
-
     import { browser } from "$app/environment";
     import { page } from "$app/stores";
     import { UNREACHABLE } from "$lib/constants";
@@ -13,13 +11,11 @@
 
     // Other things fixed to the bottom (FocusedTeam) move up by this much
     let height = $state(0);
-    run(() => {
-        if (browser) {
-            document.documentElement.style.setProperty(
-                "--offline-notice-height",
-                shown ? `${height}px` : "0px"
-            );
-        }
+    $effect(() => {
+        document.documentElement.style.setProperty(
+            "--offline-notice-height",
+            shown ? `${height}px` : "0px"
+        );
     });
 </script>
 

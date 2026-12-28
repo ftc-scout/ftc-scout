@@ -1,9 +1,7 @@
-<script lang="ts">
+<script generics="T" lang="ts">
     import type { StatSet, StatSetSection } from "@ftc-scout/common";
     import ViewStatSectionHeader from "./ViewStatSectionHeader.svelte";
     import ViewStatsRow from "./ViewStatsRow.svelte";
-
-    type T = $$Generic;
 
     interface Props {
         data: T;
@@ -22,7 +20,7 @@
     style:--col-count={colCount}
     style:--name-min-len="{maxLen}ch"
     style:--data-max={colCount == 1 ? "var(--data-percent)" : "0"}
-    class={{ 'no-children': noChildren }}
+    class={{ "no-children": noChildren }}
 >
     <ViewStatSectionHeader {section} />
     <tbody>

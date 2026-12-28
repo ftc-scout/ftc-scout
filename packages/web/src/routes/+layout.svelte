@@ -10,7 +10,7 @@
     import "../../static/css/global.css";
     import "../../static/css/form-reset.css";
     interface Props {
-        children?: import('svelte').Snippet;
+        children?: import("svelte").Snippet;
     }
 
     let { children }: Props = $props();

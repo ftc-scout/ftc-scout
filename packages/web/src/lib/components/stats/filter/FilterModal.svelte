@@ -1,30 +1,27 @@
-<script lang="ts">
-    import { run } from 'svelte/legacy';
-
+<script generics="T" lang="ts">
     import Modal from "../../Modal.svelte";
     import { emptyFiler, trimFilterGroup, type FilterGroup, type StatSet } from "@ftc-scout/common";
     import ShowFilterGroup from "./ShowFilterGroup.svelte";
-    import { createEventDispatcher } from "svelte";
-
-    type T = $$Generic;
 
     interface Props {
         stats: StatSet<T>;
         shown?: boolean;
         root: FilterGroup | null;
+        onnewfilter?: ((filter: FilterGroup | null) => void) | undefined;
     }
 
-    let { stats, shown = $bindable(false), root }: Props = $props();
+    let { stats, shown = $bindable(false), root, onnewfilter }: Props = $props();
 
-    let editable = $derived(root ?? emptyFiler());
-    run(() => {
+    // Deep state, so the groups and conditions below can change it in place. Opening the dialog
+    // starts again from the filter in use (which the edits don't touch).
+    let editable: FilterGroup = $state(emptyFiler());
+    $effect.pre(() => {
         if (shown) editable = root ?? emptyFiler();
     });
 
-    let dispatch = createEventDispatcher();
     function close() {
         shown = false;
-        dispatch("new-filter", trimFilterGroup(editable));
+        onnewfilter?.(trimFilterGroup($state.snapshot(editable)));
     }
 </script>
 

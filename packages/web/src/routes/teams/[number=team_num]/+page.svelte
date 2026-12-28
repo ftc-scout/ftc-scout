@@ -72,10 +72,10 @@
 <WidthProvider>
     <Loading store={$teamStore} checkExists={(t) => !!t.teamByNumber}>
         {#snippet error()}
-                <ErrorPage status={404} message="No team with number {$page.params.number}">
+            <ErrorPage status={404} message="No team with number {$page.params.number}">
                 (Try searching for teams on <a href="/teams">the teams page</a>)
             </ErrorPage>
-            {/snippet}
+        {/snippet}
 
         <Card>
             <div class="title-row">

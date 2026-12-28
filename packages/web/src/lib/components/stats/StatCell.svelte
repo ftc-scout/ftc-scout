@@ -1,11 +1,9 @@
-<script lang="ts">
+<script generics="T" lang="ts">
     import { StatType } from "@ftc-scout/common";
     import { prettyPrintFloat, prettyPrintOrdinal } from "../../printers/number";
     import StatEvent from "./StatEvent.svelte";
     import StatTeam from "./StatTeam.svelte";
     import type { StatColumn, StatData } from "@ftc-scout/common";
-
-    type T = $$Generic;
 
     interface Props {
         data: StatData<T>;
@@ -15,7 +13,9 @@
 
     let { data, stat, focusedTeam }: Props = $props();
 
-    let eventCode = $derived("eventCode" in (data.data as any) ? (data.data as any).eventCode : null);
+    let eventCode = $derived(
+        "eventCode" in (data.data as any) ? (data.data as any).eventCode : null
+    );
     let val = $derived(stat.getValue(data));
 </script>
 

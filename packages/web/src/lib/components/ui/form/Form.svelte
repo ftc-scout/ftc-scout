@@ -3,31 +3,29 @@
 </script>
 
 <script lang="ts">
-    import { run, createBubbler, preventDefault } from 'svelte/legacy';
-
-    const bubble = createBubbler();
-    import { setContext } from "svelte";
+    import { setContext, untrack } from "svelte";
 
     interface Props {
         noscriptSubmit?: boolean;
         style?: "row" | "col";
         id: string | null;
-        children?: import('svelte').Snippet;
+        children?: import("svelte").Snippet;
     }
 
-    let {
-        noscriptSubmit = false,
-        style = "row",
-        id,
-        children
-    }: Props = $props();
+    let { noscriptSubmit = false, style = "row", id, children }: Props = $props();
 
-    run(() => {
-        setContext(FORM_ID, id);
-    });
+    // Read once: the fields look the form up while they are created.
+    setContext(
+        FORM_ID,
+        untrack(() => id)
+    );
 </script>
 
-<form class={{ row: style == "row", col: style == "col" }} {id} onsubmit={preventDefault(bubble('submit'))}>
+<form
+    class={{ row: style == "row", col: style == "col" }}
+    {id}
+    onsubmit={(e) => e.preventDefault()}
+>
     {@render children?.()}
 
     {#if noscriptSubmit}

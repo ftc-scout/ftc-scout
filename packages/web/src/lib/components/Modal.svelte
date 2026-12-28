@@ -9,7 +9,7 @@
         titleText: string;
         closeText?: string;
         close?: (() => void) | null;
-        children?: import('svelte').Snippet;
+        children?: import("svelte").Snippet;
     }
 
     let {
@@ -17,7 +17,7 @@
         titleText,
         closeText = "Close",
         close = null,
-        children
+        children,
     }: Props = $props();
 
     function _close() {
@@ -33,12 +33,12 @@
 
 {#if shown}
     <div transition:fade={{ duration: 100 }} class="outer-wrapper">
-        <div class="content-wrapper" use:clickOutside onclick_outside={_close}>
+        <div class="content-wrapper" {@attach clickOutside(_close)}>
             <div class="title-wrapper">
                 <span>{titleText}</span>
                 <button class="x" onclick={_close}> <Fa icon={faXmark} size="1.5x" /> </button>
             </div>
-            <div class="scroll-wrapper" tabindex="-1" use:quickFocus>
+            <div class="scroll-wrapper" tabindex="-1" {@attach quickFocus}>
                 {@render children?.()}
             </div>
             <button class="close" onclick={_close}> {closeText} </button>
@@ -121,7 +121,6 @@
         font-weight: bold;
 
         border: none;
-        border-radius: 0 0 8px 8px;
 
         padding: var(--lg-pad);
 

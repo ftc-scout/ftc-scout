@@ -33,7 +33,7 @@
     }
 </script>
 
-<div class={['wrap', { show: $theme == "show" }]}>
+<div class={["wrap", { show: $theme == "show" }]}>
     <div><Fa icon={faInfoCircle} /> {message}</div>
 
     <div>

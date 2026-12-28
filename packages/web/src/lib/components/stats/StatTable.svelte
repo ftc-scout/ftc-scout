@@ -1,10 +1,7 @@
-<script lang="ts">
+<script generics="T" lang="ts">
     import type { SortDir, StatColumn, StatData } from "@ftc-scout/common";
     import StatHeader from "./StatHeader.svelte";
     import StatRow from "./StatRow.svelte";
-
-    type T = $$Generic;
-
 
     interface Props {
         data: StatData<T>[];
@@ -12,6 +9,9 @@
         stats: StatColumn<T>[];
         currentSort: { id: string; dir: SortDir };
         rankStat: StatColumn<T> | null;
+        onchangesort?: ((id: string) => void) | undefined;
+        onmovecolumn?: ((move: { oldPos: number; newPos: number }) => void) | undefined;
+        onrowclick?: ((data: StatData<T>) => void) | undefined;
     }
 
     let {
@@ -19,13 +19,16 @@
         focusedTeam,
         stats,
         currentSort,
-        rankStat
+        rankStat,
+        onchangesort,
+        onmovecolumn,
+        onrowclick,
     }: Props = $props();
 </script>
 
-<table class={{ 'no-data': stats.length == 0 }}>
+<table class={{ "no-data": stats.length == 0 }}>
     {#if stats.length}
-        <StatHeader {stats} {currentSort} {rankStat} on:change_sort on:move_column />
+        <StatHeader {stats} {currentSort} {rankStat} {onchangesort} {onmovecolumn} />
     {/if}
 
     {#if !stats.length}
@@ -43,7 +46,7 @@
     {:else}
         <tbody>
             {#each data as dataRow}
-                <StatRow data={dataRow} {stats} {focusedTeam} {rankStat} on:row_click />
+                <StatRow data={dataRow} {stats} {focusedTeam} {rankStat} {onrowclick} />
             {/each}
         </tbody>
     {/if}

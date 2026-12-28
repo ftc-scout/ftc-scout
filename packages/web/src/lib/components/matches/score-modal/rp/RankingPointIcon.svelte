@@ -35,7 +35,7 @@
     background-repeat: no-repeat;
     color: #fff;
     font-size: 2em;"
-></i>
+        ></i>
     {:else if id == "movementRp"}
         <Fa size="2x" icon={faRobot} class="fa-solid" />
     {:else if id == "patternRp"}
@@ -52,7 +52,7 @@ background-position: left center, center center, right center;
 background-repeat: no-repeat;
 color: #fff;
     font-size: 2em;"
-></i>
+        ></i>
     {:else if id == "swarmRp"}
         <Fa size="2x" icon={faRobot} class="fa-solid" />
     {:else if id == "pollinator1Rp"}
@@ -68,7 +68,7 @@ color: #fff;
     background-repeat: no-repeat;
     color: #fff;
     font-size: 2em;"
-></i>
+        ></i>
     {:else if id == "pollinator2Rp"}
         <i
             class="fa-solid"
@@ -82,7 +82,7 @@ color: #fff;
     background-repeat: no-repeat;
     color: #fff;
     font-size: 2em;"
-></i>
+        ></i>
     {/if}
 </span>
 

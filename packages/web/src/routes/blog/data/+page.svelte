@@ -11,10 +11,12 @@
 
     // let q: ReadableQuery<EventPageQuery>;
     let client = $derived(getClient(fetch));
-    let qp = $derived(client.query({
-        query: EventPageDocument,
-        variables: { code, season },
-    }));
+    let qp = $derived(
+        client.query({
+            query: EventPageDocument,
+            variables: { code, season },
+        })
+    );
 
     function copy(d: any) {
         navigator.clipboard.writeText(JSON.stringify(d, null, 2));

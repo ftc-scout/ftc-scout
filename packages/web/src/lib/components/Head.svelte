@@ -8,7 +8,7 @@
         image?: string;
         url?: string | null;
         canonical?: string | null; // import { env } from "$env/dynamic/public";
-        children?: import('svelte').Snippet;
+        children?: import("svelte").Snippet;
     }
 
     let {
@@ -17,10 +17,9 @@
         image = "/head/banner.png",
         url = null,
         canonical = null,
-        children
+        children,
     }: Props = $props();
 
-    
     // const endpoint = `http${IS_DEV ? "" : "s"}://${env.PUBLIC_SERVER_ORIGIN}`;
 </script>
 

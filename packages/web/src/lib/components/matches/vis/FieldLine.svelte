@@ -15,13 +15,7 @@
         color: string;
     }
 
-    let {
-        start,
-        end,
-        width = 2,
-        height = EPSILON * 2,
-        color
-    }: Props = $props();
+    let { start, end, width = 2, height = EPSILON * 2, color }: Props = $props();
 
     let dx = $derived(end[0] - start[0]);
     let dy = $derived(end[1] - start[1]);

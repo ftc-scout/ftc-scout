@@ -4,7 +4,7 @@
 
     interface Props {
         icon?: IconDefinition | null;
-        children?: import('svelte').Snippet;
+        children?: import("svelte").Snippet;
     }
 
     let { icon = null, children }: Props = $props();

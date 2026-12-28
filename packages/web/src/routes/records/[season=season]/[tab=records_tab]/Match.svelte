@@ -19,13 +19,15 @@
     // Undefined while the other tab is shown.
     let matchStore = $derived(matchData ?? (readable(null) as NonNullable<typeof matchData>));
     let info = $derived($matchStore?.data.matchRecords);
-    let data = $derived(info?.data?.map((d) => ({
-        data: getMatchScoresForAlliance(d.data.match, d.data.alliance),
-        filterRank: d.filterRank,
-        filterSkipRank: d.filterSkipRank,
-        noFilterRank: d.noFilterRank,
-        noFilterSkipRank: d.noFilterSkipRank,
-    })));
+    let data = $derived(
+        info?.data?.map((d) => ({
+            data: getMatchScoresForAlliance(d.data.match, d.data.alliance),
+            filterRank: d.filterRank,
+            filterSkipRank: d.filterSkipRank,
+            noFilterRank: d.noFilterRank,
+            noFilterSkipRank: d.noFilterSkipRank,
+        }))
+    );
 
     let descriptor = $derived(DESCRIPTORS[season]);
     let stats = $derived(getMatchStatSet(season, false));

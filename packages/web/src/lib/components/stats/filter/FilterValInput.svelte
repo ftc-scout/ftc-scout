@@ -1,13 +1,8 @@
-<script lang="ts">
-    import { run, createBubbler, preventDefault } from 'svelte/legacy';
-
-    const bubble = createBubbler();
+<script generics="T" lang="ts">
     import Fa from "$lib/components/ui/Fa.svelte";
     import { faEdit } from "@fortawesome/free-solid-svg-icons";
     import type { StatSet, FilterVal } from "@ftc-scout/common";
     import ChooseStatsModal from "../choose-stats/ChooseStatsModal.svelte";
-
-    type T = $$Generic;
 
     interface Props {
         val: FilterVal;
@@ -17,40 +12,25 @@
 
     let { val = $bindable(), stats, varOnly = false }: Props = $props();
 
-    let id: string | null = $state();
-    let num: number | null = $state();
+    // A stat (id) or a number (num). Both follow the value; choosing a stat or typing a number
+    // replaces it.
+    let id = $derived(val.ty == "var" ? val.id : null);
+    let num = $derived(val.ty == "lit" ? val.lit : null);
 
-    function i(val: FilterVal) {
-        if (val.ty == "lit") {
-            id = null;
-            num = val.lit;
-        } else {
-            id = val.id;
-            num = null;
-        }
-    }
-
-    function o(id: string | null, num: number | null) {
+    function set(id: string | null, num: number | null) {
         val = id != null ? { ty: "var", id } : { ty: "lit", lit: num };
     }
-
-    run(() => {
-        i(val);
-    });
-    run(() => {
-        o(id, num);
-    });
 
     let shown = $state(false);
     let selectedStats = $derived(id ? [id] : []);
 
     function chooseStat(newId: string) {
         shown = false;
-        id = id == newId ? null : newId;
+        set(id == newId ? null : newId, num);
     }
 </script>
 
-<ChooseStatsModal bind:shown {stats} {selectedStats} on:choose-stat={(e) => chooseStat(e.detail)} />
+<ChooseStatsModal bind:shown {stats} {selectedStats} onchoosestat={chooseStat} />
 
 {#if varOnly || id != null}
     <div class="input-wrap">
@@ -58,8 +38,11 @@
             name="variable"
             type="text"
             readonly
-            onmousedown={preventDefault(bubble('mousedown'))}
-            onclick={preventDefault(() => (shown = true))}
+            onmousedown={(e) => e.preventDefault()}
+            onclick={(e) => {
+                e.preventDefault();
+                shown = true;
+            }}
             onkeypress={(e) => {
                 if (e.key == "Enter") {
                     e.preventDefault();
@@ -73,7 +56,7 @@
     </div>
 {:else}
     <div class="input-wrap separate">
-        <input type="number" bind:value={num} class="non-form" />
+        <input type="number" bind:value={() => num, (n) => set(null, n)} class="non-form" />
         <button class="icon" onclick={() => (shown = true)}> <Fa icon={faEdit} /> </button>
     </div>
 {/if}

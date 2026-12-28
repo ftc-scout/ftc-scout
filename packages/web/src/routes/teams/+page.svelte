@@ -1,6 +1,4 @@
 <script lang="ts">
-    import { run } from 'svelte/legacy';
-
     import Card from "../../lib/components/Card.svelte";
     import WidthProvider from "../../lib/components/WidthProvider.svelte";
     import Form from "../../lib/components/ui/form/Form.svelte";
@@ -13,7 +11,7 @@
     import SkeletonRow from "../../lib/components/skeleton/SkeletonRow.svelte";
     import { fuzzySearch, highlight } from "@ftc-scout/common";
     import Location from "../../lib/components/Location.svelte";
-    import InfiniteScroll from "svelte-infinite-scroll";
+    import InfiniteScroll from "$lib/components/InfiniteScroll.svelte";
     import { browser } from "$app/environment";
     import Head from "$lib/components/Head.svelte";
 
@@ -25,11 +23,10 @@
     let region = queryParam("regions", REGION_EC_DC);
 
     let elementScroll = (browser ? document.getElementById("content") : null)!;
-    let take = $state(100);
-    run(() => {
-        $searchText;
-        $region;
-        take = 100;
+    // Back to the first teams when the search or region changes
+    let take = $derived.by(() => {
+        void [$searchText, $region];
+        return 100;
     });
 
     function doSearch(needle: string, ts: typeof teams) {
@@ -78,8 +75,8 @@
 
     <Loading store={$teamsStore} checkExists={() => true}>
         {#snippet loading()}
-                <SkeletonRow rows={50} header={false} />
-            {/snippet}
+            <SkeletonRow rows={50} header={false} />
+        {/snippet}
 
         <Card>
             <ul>
@@ -106,7 +103,7 @@
                     </div>
                 {/each}
 
-                <InfiniteScroll threshold={200} on:loadMore={() => (take += 100)} {elementScroll} />
+                <InfiniteScroll threshold={200} onloadmore={() => (take += 100)} {elementScroll} />
             </ul>
         </Card>
     </Loading>

@@ -10,12 +10,7 @@
         newTab?: boolean | null;
     }
 
-    let {
-        icon,
-        name,
-        link,
-        newTab = null
-    }: Props = $props();
+    let { icon, name, link, newTab = null }: Props = $props();
 </script>
 
 <a href={link} title={name} target={newTab ? "_blank" : null} rel={newTab ? "noreferrer" : null}>

@@ -37,14 +37,16 @@
             <b>{rpFormat(stats.rp)}</b> RP {hasOpr || hasAvg ? " · " : ""}
         {/if}
         {#if "opr" in stats}
-            {const opr =
-                $derived("totalPoints" in stats.opr ? stats.opr.totalPoints : stats.opr.totalPointsNp)}
+            {const opr = $derived(
+                "totalPoints" in stats.opr ? stats.opr.totalPoints : stats.opr.totalPointsNp
+            )}
             <b>{prettyPrintFloat(opr)}</b>
             {np}OPR {hasAvg ? " · " : ""}
         {/if}
         {#if "avg" in stats}
-            {const avg =
-                $derived("totalPoints" in stats.avg ? stats.avg.totalPoints : stats.avg.totalPointsNp)}
+            {const avg = $derived(
+                "totalPoints" in stats.avg ? stats.avg.totalPoints : stats.avg.totalPointsNp
+            )}
             <b>{prettyPrintFloat(avg)}</b>
             {np}AVG
         {/if}

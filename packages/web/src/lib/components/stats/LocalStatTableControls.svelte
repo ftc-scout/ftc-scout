@@ -26,7 +26,7 @@
     }
 </script>
 
-<script lang="ts">
+<script generics="T" lang="ts">
     import { applyFilter } from "./filter/applyFilters";
     import { arrayMove } from "../../util/array";
     import { cycleSortDir, cycleSortDirNoNull } from "./SortButton.svelte";
@@ -42,18 +42,6 @@
     import StatTableControls from "./StatTableControls.svelte";
     import { writable, type Writable } from "svelte/store";
 
-    type T = $$Generic;
-
-
-
-
-    let { shownStats, currentSort, filter, rankTy } = getSavedState<T>(
-        saveId,
-        stats,
-        defaultStats,
-        defaultSort
-    );
-
     function calcIsDefaultStats(def: string[], curr: NonRankStatColumn<T>[]): boolean {
         if (def.length != curr.length) return false;
         for (let i = 0; i < def.length; i++) {
@@ -61,8 +49,6 @@
         }
         return true;
     }
-
-
 
     interface Props {
         saveId: string;
@@ -83,7 +69,7 @@
         defaultStats,
         defaultSort,
         hideRankStats = [],
-        csv
+        csv,
     }: Props = $props();
 
     function changeSort(id: string) {
@@ -151,7 +137,8 @@
         dir: SortDir,
         filter: FilterGroup | null
     ): StatData<T>[] {
-        let sorted = data
+        // Sort against a shallow copy to avoid mutating immutable inputs (e.g. frozen store data)
+        let sorted = [...data]
             .sort(statSortFn(stats.getStat(defaultSort.id), defaultSort.dir))
             .sort(statSortFn(sorter, dir))
             .map((s) => ({
@@ -161,6 +148,7 @@
                 noFilterSkipRank: 0,
                 data: s,
             }));
+
         assignRanks(sorted, sorter, true);
 
         let filtered = applyFilter(sorted, stats, filter);
@@ -169,9 +157,15 @@
         return filtered;
     }
 
+    // The saved state of this table (per saveId).
+    let { shownStats, currentSort, filter, rankTy } = $derived(
+        getSavedState<T>(saveId, stats, defaultStats, defaultSort)
+    );
     let isDefaultStats = $derived(calcIsDefaultStats(defaultStats, $shownStats));
     let rankingByEquiv = $derived(hideRankStats.indexOf($currentSort.id) != -1);
-    let rankedData = $derived(sortAndRank(data, stats.getStat($currentSort.id), $currentSort.dir, $filter));
+    let rankedData = $derived(
+        sortAndRank(data, stats.getStat($currentSort.id), $currentSort.dir, $filter)
+    );
     let rowsDroppedByFilter = $derived(rankedData.length != data.length);
     let showRank = $derived(!rankingByEquiv || (rowsDroppedByFilter && $rankTy != RankTy.NoFilter));
 </script>
@@ -187,9 +181,9 @@
     bind:rankTy={$rankTy}
     {showRank}
     {csv}
-    on:change_sort={(e) => changeSort(e.detail)}
-    on:move_column={(e) => moveColumn(e.detail.oldPos, e.detail.newPos)}
-    on:toggle-show-stat={(e) => toggleShowStat(e.detail)}
-    on:new-filter={(e) => ($filter = e.detail)}
-    on:reset-stats={() => ($shownStats = defaultStats.map((id) => stats.getStat(id)))}
+    onchangesort={changeSort}
+    onmovecolumn={(m) => moveColumn(m.oldPos, m.newPos)}
+    ontoggleshowstat={toggleShowStat}
+    onnewfilter={(f) => ($filter = f)}
+    onresetstats={() => ($shownStats = defaultStats.map((id) => stats.getStat(id)))}
 />

@@ -1,7 +1,6 @@
 <script lang="ts">
-    import { run } from 'svelte/legacy';
-
     import { page } from "$app/stores";
+    import { untrack } from "svelte";
     import WidthProvider from "$lib/components/WidthProvider.svelte";
     import {
         DESCRIPTORS,
@@ -29,11 +28,10 @@
     import { browser } from "$app/environment";
     import { goto } from "$app/navigation";
     import { STRING_EC_DC } from "$lib/util/search-params/string";
-    import InfiniteScroll from "svelte-infinite-scroll";
+    import InfiniteScroll from "$lib/components/InfiniteScroll.svelte";
     import Head from "$lib/components/Head.svelte";
 
     let { data } = $props();
-
 
     let season = $state(+$page.params.season! as Season);
 
@@ -44,7 +42,6 @@
         let mondayAdjust = (mondayZero - 7) % 7;
         return addDays(firstDate, mondayAdjust);
     }
-
 
     function groupEvents(es: FuzzyResult<(typeof events)[number]>[]) {
         if (es.length == 0) return [];
@@ -101,26 +98,28 @@
     }
 
     let elementScroll = (browser ? document.getElementById("content") : null)!;
-    let take = $state(10);
 
     let eventsStore = $derived(data.events);
     let events = $derived($eventsStore?.data.eventsSearch ?? []);
-    let sortedEvents = $derived([...events]
-        .sort((a, b) => sortString(a.name, b.name))
-        .sort((a, b) => new Date(a.start).valueOf() - new Date(b.start).valueOf()));
-    run(() => {
-        gotoSubPage(season);
+    let sortedEvents = $derived(
+        [...events]
+            .sort((a, b) => sortString(a.name, b.name))
+            .sort((a, b) => new Date(a.start).valueOf() - new Date(b.start).valueOf())
+    );
+    $effect(() => {
+        let s = season;
+        // Only a new season navigates, not a change of the page
+        untrack(() => gotoSubPage(s));
     });
     let firstMonday = $derived(calcFirstMonday(season));
-    run(() => {
-        $searchText;
-        $region;
-        $eventTy;
-        $start;
-        $end;
-        take = 10;
+    // Back to the first events when a filter changes
+    let take = $derived.by(() => {
+        void [$searchText, $region, $eventTy, $start, $end];
+        return 10;
     });
-    let filteredEvents = $derived(sortedEvents.filter(eventMatches($region, $eventTy, $start, $end)));
+    let filteredEvents = $derived(
+        sortedEvents.filter(eventMatches($region, $eventTy, $start, $end))
+    );
     let searchedEvents = $derived(fuzzySearch(filteredEvents, $searchText, Infinity, "name"));
     let grouped = $derived(groupEvents(searchedEvents));
 </script>
@@ -147,14 +146,14 @@
 <WidthProvider>
     <Loading store={$eventsStore} checkExists={() => true}>
         {#snippet loading()}
-                <div>
+            <div>
                 <SkeletonRow rows={5} header={true} />
                 <SkeletonRow rows={6} header={true} />
                 <SkeletonRow rows={5} header={true} />
                 <SkeletonRow rows={5} header={true} />
                 <SkeletonRow rows={5} header={true} />
             </div>
-            {/snippet}
+        {/snippet}
 
         <Card>
             {#each grouped.slice(0, take) as [week, es] (week)}
@@ -180,7 +179,7 @@
                 </div>
             {/each}
 
-            <InfiniteScroll threshold={500} on:loadMore={() => (take += 10)} {elementScroll} />
+            <InfiniteScroll threshold={500} onloadmore={() => (take += 10)} {elementScroll} />
         </Card>
     </Loading>
 </WidthProvider>

@@ -1,7 +1,5 @@
 <script lang="ts">
-    import { createBubbler } from 'svelte/legacy';
-
-    const bubble = createBubbler();
+    import type { ChangeEventHandler } from "svelte/elements";
     import type { RegionOption } from "@ftc-scout/common";
     import { getContext } from "svelte";
     import { FORM_ID } from "./Form.svelte";
@@ -12,19 +10,15 @@
         name?: string | null;
         id?: string | null;
         style?: string;
+        onchange?: ChangeEventHandler<HTMLSelectElement> | undefined;
     }
 
-    let {
-        region = $bindable(),
-        name = null,
-        id = null,
-        style = ""
-    }: Props = $props();
+    let { region = $bindable(), name = null, id = null, style = "", onchange }: Props = $props();
 
     let form = getContext(FORM_ID) as string | null;
 </script>
 
-<select bind:value={region} {form} {name} {id} onchange={bubble('change')} {style}>
+<select bind:value={region} {form} {name} {id} {onchange} {style}>
     {#each REGION_GROUPS as group}
         <optgroup>
             {#each group as r}

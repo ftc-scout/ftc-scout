@@ -83,7 +83,7 @@
 </script>
 
 <div
-    class={['pull', { dragging, ready: pull >= TRIGGER, reloading }]}
+    class={["pull", { dragging, ready: pull >= TRIGGER, reloading }]}
     style:--pull="{pull}px"
     style:opacity={reloading ? 1 : Math.min(1, pull / TRIGGER)}
     aria-hidden="true"

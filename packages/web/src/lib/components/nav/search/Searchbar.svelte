@@ -1,6 +1,4 @@
 <script lang="ts">
-    import { run, preventDefault, stopPropagation } from 'svelte/legacy';
-
     import { faSearch, faXmark } from "@fortawesome/free-solid-svg-icons";
     import Fa from "$lib/components/ui/Fa.svelte";
     import {
@@ -91,11 +89,14 @@
         document.getElementById("searchbar")?.focus();
     }
 
-    let relevantEvents = $derived(($results?.data?.eventsSearch ?? []).filter((e) => isCompetition(e.type)));
+    let relevantEvents = $derived(
+        ($results?.data?.eventsSearch ?? []).filter((e) => isCompetition(e.type))
+    );
     let relevantTeams = $derived($results?.data?.teamsSearch ?? []);
 
-    run(() => {
-        browser && searchText != "" && loadData();
+    // Search data is fetched once something is typed.
+    $effect(() => {
+        if (searchText != "") loadData();
     });
 
     function search(needle: string, es: typeof relevantEvents, ts: typeof relevantTeams) {
@@ -131,11 +132,12 @@
             : [...filteredEvents, ...filteredTeams];
     }
 
-    let searchResults = $derived(search(searchText.trim().slice(0, 50), relevantEvents, relevantTeams));
+    let searchResults = $derived(
+        search(searchText.trim().slice(0, 50), relevantEvents, relevantTeams)
+    );
 
-    run(() => {
-        (searchResults, $focusNum, preload());
-    });
+    // Preload the page of the result that would be opened.
+    $effect(() => preload());
 
     afterNavigate(() => (searchText = ""));
 </script>
@@ -143,16 +145,19 @@
 <svelte:document onkeydown={docKey} />
 
 <form
-    onsubmit={preventDefault(submit)}
-    use:focusWithinOut={() => setTimeout(() => (shown = false), 50)}
-    class={{ 'has-text': searchText != "", shown }}
+    onsubmit={(e) => {
+        e.preventDefault();
+        submit();
+    }}
+    {@attach focusWithinOut(() => setTimeout(() => (shown = false), 50))}
+    class={{ "has-text": searchText != "", shown }}
 >
     <span class="input-icon"><Fa icon={faSearch} /></span>
     <input
         bind:value={searchText}
         onfocusin={loadData}
         onkeydown={key}
-        use:watchForFocus={{ store: focusNum, myNum: -1 }}
+        {@attach watchForFocus({ store: focusNum, myNum: -1 })}
         id="searchbar"
         placeholder="Search for teams and events"
         type="search"
@@ -163,7 +168,14 @@
     <input type="submit" style="display: none" />
 
     <span class="shortcut">/</span>
-    <button onclick={stopPropagation(preventDefault(() => (searchText = "")))} class="input-icon">
+    <button
+        onclick={(e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            searchText = "";
+        }}
+        class="input-icon"
+    >
         <Fa icon={faXmark} />
     </button>
 
@@ -179,8 +191,8 @@
                             {searchText}
                             {focusNum}
                             {index}
-                            on:keydown={key}
-                            on:click={() => (searchText = "")}
+                            onkeydown={key}
+                            onclick={() => (searchText = "")}
                         />
                     </li>
                 {/each}

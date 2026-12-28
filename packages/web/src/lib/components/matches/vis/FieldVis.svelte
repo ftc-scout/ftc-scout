@@ -25,7 +25,7 @@
 <!-- // HELP: Season Specific -->
 {#if scores && scores.season == Season.PowerPlay}
     <div>
-        <Button icon={faBinoculars} on:click={() => (shown2022 = true)}>View Cone Layout</Button>
+        <Button icon={faBinoculars} onclick={() => (shown2022 = true)}>View Cone Layout</Button>
     </div>
 {/if}
 

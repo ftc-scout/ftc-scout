@@ -65,22 +65,26 @@
 
     // Both alliances have the field, just use red
     let field = $derived(scores.red);
-    let flowers = $derived([
-        { name: "Red Alliance", stack: field.redAllianceFlowerState },
-        { name: "Blue Alliance", stack: field.blueAllianceFlowerState },
-        { name: "Scoring", stack: field.scoringFlowerState },
-        { name: "Audience", stack: field.audienceFlowerState },
-    ].map((f) => ({ ...f, stack: f.stack ?? [], ...flowerPoints(f.stack ?? []) })));
+    let flowers = $derived(
+        [
+            { name: "Red Alliance", stack: field.redAllianceFlowerState },
+            { name: "Blue Alliance", stack: field.blueAllianceFlowerState },
+            { name: "Scoring", stack: field.scoringFlowerState },
+            { name: "Audience", stack: field.audienceFlowerState },
+        ].map((f) => ({ ...f, stack: f.stack ?? [], ...flowerPoints(f.stack ?? []) }))
+    );
 
     let total = $derived({
         red: flowers.reduce((sum, f) => sum + f.points.red, 0),
         blue: flowers.reduce((sum, f) => sum + f.points.blue, 0),
     });
 
-    let flowerHeight = $derived(Math.max(
-        stackHeight(Array(4).fill(NectarType.Pollen)),
-        ...flowers.map((f) => stackHeight(f.stack))
-    ));
+    let flowerHeight = $derived(
+        Math.max(
+            stackHeight(Array(4).fill(NectarType.Pollen)),
+            ...flowers.map((f) => stackHeight(f.stack))
+        )
+    );
 
     function piecesText(stack: (NectarType | null)[]): string {
         if (!stack.length) return "Empty";
@@ -124,7 +128,7 @@
                 Flowers
             </span>
             {#each SIDES as s}
-                <span class={[['data ', s].join(''), { zero: !total[s] }]}>
+                <span class={[["data ", s].join(""), { zero: !total[s] }]}>
                     <span class="sr-only">{SIDE_NAME[s]} total:</span>
                     {total[s]}
                 </span>
@@ -132,13 +136,13 @@
         </button>
     </h3>
 
-    <div id="flowers-body" class={['body', { open }]}>
+    <div id="flowers-body" class={["body", { open }]}>
         <div class="body-inner">
             <ul class="grid">
                 {#each flowers as f}
                     <li>
                         <div
-                            class={['flower', { red: f.owner == "red", blue: f.owner == "blue" }]}
+                            class={["flower", { red: f.owner == "red", blue: f.owner == "blue" }]}
                             style:height="{flowerHeight}px"
                             role="img"
                             aria-label="{f.name} flower. {piecesText(f.stack)}"

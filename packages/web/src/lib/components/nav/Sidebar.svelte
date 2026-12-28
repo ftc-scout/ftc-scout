@@ -15,7 +15,7 @@
         class="cover"
         onclick={() => ($sidebarOpen = false)}
         transition:fade={{ duration: 300 }}
-></div>
+    ></div>
     <div class="sidebar small" transition:fly={{ duration: 300, x: -300, opacity: 1 }}>
         <SidebarContent />
     </div>

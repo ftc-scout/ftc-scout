@@ -13,12 +13,7 @@
         teamNumber: number;
     }
 
-    let {
-        scores,
-        teams,
-        matchDescription,
-        teamNumber
-    }: Props = $props();
+    let { scores, teams, matchDescription, teamNumber }: Props = $props();
     let season = $derived(scores.season as Season);
 </script>
 

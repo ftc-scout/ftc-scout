@@ -22,7 +22,7 @@
         eventType = $bindable(),
         start = $bindable(),
         end = $bindable(),
-        searchText = $bindable()
+        searchText = $bindable(),
     }: Props = $props();
 </script>
 

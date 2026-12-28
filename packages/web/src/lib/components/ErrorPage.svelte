@@ -1,6 +1,4 @@
 <script lang="ts">
-    import { run } from 'svelte/legacy';
-
     import { browser } from "$app/environment";
     import { page } from "$app/stores";
     import { EMAIL, UNREACHABLE } from "../constants";
@@ -12,7 +10,7 @@
     interface Props {
         status?: number | null;
         message?: string | null;
-        children?: import('svelte').Snippet;
+        children?: import("svelte").Snippet;
     }
 
     let { status = null, message = null, children }: Props = $props();
@@ -24,12 +22,10 @@
     let cantLoad = $derived(computedStatus != 404 && (offline || computedMessage == UNREACHABLE));
 
     // Try again once the connection comes back
-    let wentOffline = $state(false);
-    run(() => {
+    let wentOffline = false;
+    $effect(() => {
         if (offline) wentOffline = true;
-    });
-    run(() => {
-        if (!offline && wentOffline && cantLoad) location.reload();
+        else if (wentOffline && cantLoad) location.reload();
     });
 </script>
 

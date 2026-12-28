@@ -21,7 +21,7 @@
 </script>
 
 <td
-    class={['inner-hover', { focused: number == focusedTeam }]}
+    class={["inner-hover", { focused: number == focusedTeam }]}
     title="{number} {name}"
     onclick={(e) => {
         if (clickAction) {

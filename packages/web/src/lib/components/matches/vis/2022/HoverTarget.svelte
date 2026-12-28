@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { untrack } from "svelte";
     import { interactivity } from "@threlte/extras";
     import { JUNCTION_HEIGHTS, JUNCTION_TYPES } from "./PowerPlayVis.svelte";
     import { INCH_TO_METER, fPos3 } from "../Field.svelte";
@@ -55,19 +56,22 @@
         [0.25, 5.75],
     ];
 
-    let counts = [
+    // Read once, as before: switching between all and auto cones keeps the first layout's counts.
+    let counts = untrack(() => [
         cones.redNearTerminal,
         cones.redFarTerminal,
         cones.blueNearTerminal,
         cones.blueFarTerminal,
-    ];
+    ]);
 </script>
 
 {#each [...Array(5).keys()] as x}
     {#each [...Array(5).keys()] as y}
         {const type = $derived(JUNCTION_TYPES[x][y])}
         {const junctionHeight = $derived(JUNCTION_HEIGHTS[type])}
-        {const height = $derived(Math.max(junctionHeight, cones.junctions[x][y].length * 1.25 + 2.75))}
+        {const height = $derived(
+            Math.max(junctionHeight, cones.junctions[x][y].length * 1.25 + 2.75)
+        )}
 
         <T.Mesh
             position={fPos3(x + 1, y + 1, height / 2)}

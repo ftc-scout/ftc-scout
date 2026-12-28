@@ -1,10 +1,8 @@
-<script lang="ts">
+<script generics="T" lang="ts">
     import type { NonRankStatColumn, StatData } from "@ftc-scout/common";
     import { exportCSV } from "./csv";
     import { faFileDownload } from "@fortawesome/free-solid-svg-icons";
     import Button from "../ui/Button.svelte";
-
-    type T = $$Generic;
 
     interface Props {
         data: StatData<T>[];
@@ -22,7 +20,7 @@
         : data.length == 0
           ? "Select data to export csv."
           : null}
-    on:click={() => exportCSV(data, shownStats, csv.filename, csv.title)}
+    onclick={() => exportCSV(data, shownStats, csv.filename, csv.title)}
 >
     Export CSV
 </Button>

@@ -1,4 +1,4 @@
-<script lang="ts">
+<script generics="T" lang="ts">
     import FilterValInput from "./FilterValInput.svelte";
     import { slide } from "svelte/transition";
     import { faXmark } from "@fortawesome/free-solid-svg-icons";
@@ -10,19 +10,15 @@
         FILTER_OP_SYMBOLS,
     } from "@ftc-scout/common";
     import Select from "../../ui/form/Select.svelte";
-    import { createEventDispatcher } from "svelte";
-
-    type T = $$Generic;
 
     interface Props {
         stats: StatSet<T>;
         cond: FilterCondition;
         depth: number;
+        onremove?: (() => void) | undefined;
     }
 
-    let { stats, cond = $bindable(), depth }: Props = $props();
-
-    let dispatch = createEventDispatcher();
+    let { stats, cond = $bindable(), depth, onremove }: Props = $props();
 </script>
 
 <li class="wrap" style:--depth={depth} transition:slide|global={{ duration: 350 }}>
@@ -35,7 +31,7 @@
     />
     <FilterValInput bind:val={cond.rhs} {stats} />
 
-    <button title="Remove" onclick={() => dispatch("remove")}> <Fa icon={faXmark} fw /> </button>
+    <button title="Remove" onclick={() => onremove?.()}> <Fa icon={faXmark} fw /> </button>
 </li>
 
 <style>

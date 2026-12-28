@@ -23,8 +23,6 @@
 </script>
 
 <script lang="ts">
-    import { run } from 'svelte/legacy';
-
     import { T } from "@threlte/core";
     import { onMount } from "svelte";
     import * as THREE from "three";
@@ -78,7 +76,6 @@
         return res;
     }
 
-
     interface Props {
         color: Color;
         cones: ConeLayout;
@@ -86,24 +83,24 @@
 
     let { color, cones }: Props = $props();
 
-    let mesh: InstancedMesh = $state();
     let material = $derived(color == Color.Red ? RED_CONE_MAT : BLUE_CONE_MAT);
     let positions = $derived(calcConePositions(cones, color));
-    run(() => {
-        if ($coneGeometry) {
-            const dummy = new THREE.Object3D();
-            mesh = new THREE.InstancedMesh($coneGeometry, material, 80);
-            mesh.count = positions.length;
-            for (let i = 0; i < positions.length; i++) {
-                dummy.position.set(positions[i][0], positions[i][1], positions[i][2]);
-                dummy.updateMatrix();
-                mesh.setMatrixAt(i, dummy.matrix);
-            }
+    // Built again when the cones change, once the cone model has loaded.
+    let mesh: InstancedMesh | null = $derived.by(() => {
+        if (!$coneGeometry) return null;
+        const dummy = new THREE.Object3D();
+        const mesh = new THREE.InstancedMesh($coneGeometry, material, 80);
+        mesh.count = positions.length;
+        for (let i = 0; i < positions.length; i++) {
+            dummy.position.set(positions[i][0], positions[i][1], positions[i][2]);
+            dummy.updateMatrix();
+            mesh.setMatrixAt(i, dummy.matrix);
         }
+        return mesh;
     });
 </script>
 
-{#if $coneGeometry}
+{#if mesh}
     <T is={mesh} />
 {/if}
 

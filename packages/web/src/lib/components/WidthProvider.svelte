@@ -3,23 +3,20 @@
 </script>
 
 <script lang="ts">
-    import { run } from 'svelte/legacy';
-
     import { setContext } from "svelte";
-    import { writable } from "svelte/store";
+    import { toStore } from "svelte/store";
 
     interface Props {
         width?: string;
-        children?: import('svelte').Snippet;
+        children?: import("svelte").Snippet;
     }
 
     let { width = "1000px", children }: Props = $props();
 
-    let requestedWidth = writable(width);
-    run(() => {
-        $requestedWidth = width;
-    });
-    setContext(REQUESTED_WIDTH, requestedWidth);
+    setContext(
+        REQUESTED_WIDTH,
+        toStore(() => width)
+    );
 </script>
 
 {@render children?.()}
