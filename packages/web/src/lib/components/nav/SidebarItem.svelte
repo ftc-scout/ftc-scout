@@ -11,9 +11,18 @@
         strict?: boolean;
         internal?: boolean;
         newTab?: boolean | null;
+        badge?: string | null;
     }
 
-    let { icon, name, link, strict = false, internal = true, newTab = null }: Props = $props();
+    let {
+        icon,
+        name,
+        link,
+        strict = false,
+        internal = true,
+        newTab = null,
+        badge = null,
+    }: Props = $props();
 
     let activePath = $derived("/" + link.split("/")[1]);
     let active = $derived(
@@ -30,7 +39,12 @@
     rel={newTab ? "noreferrer" : null}
     onclick={() => ($sidebarOpen = false)}
 >
-    <Fa {icon} fw size="1.25x" />
+    <span class="icon">
+        <Fa {icon} fw size="1.25x" />
+        {#if badge}
+            <span class="badge">{badge}</span>
+        {/if}
+    </span>
     {name}
 </a>
 
@@ -59,5 +73,30 @@
         background: var(--theme-color);
         color: var(--theme-text-color);
         font-weight: bold;
+    }
+
+    .icon {
+        position: relative;
+        display: flex;
+    }
+
+    .badge {
+        position: absolute;
+        top: -12px;
+        right: -7px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--theme-color);
+        color: var(--theme-text-color);
+        font-size: 12px;
+        font-weight: bold;
+        line-height: 20px;
+        text-align: center;
+    }
+
+    a.active .badge {
+        background: var(--theme-text-color);
+        color: var(--theme-color);
     }
 </style>
