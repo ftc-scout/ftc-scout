@@ -4,10 +4,14 @@
     import RankingPointIcon from "./RankingPointIcon.svelte";
     import type { TradScoresTy } from "../../MatchScore.svelte";
 
-    export let scores: TradScoresTy;
+    interface Props {
+        scores: TradScoresTy;
+    }
 
-    $: season = scores.season as Season | undefined;
-    $: descriptor = season ? DESCRIPTORS[season] : undefined;
+    let { scores }: Props = $props();
+
+    let season = $derived(scores.season as Season | undefined);
+    let descriptor = $derived(season ? DESCRIPTORS[season] : undefined);
 
     function isRpActive(alliance: Alliance, rp: RankingPointType): boolean {
         let allianceScore = scores[alliance == Alliance.Red ? "red" : "blue"];

@@ -9,18 +9,30 @@
     >["leagueRankings"][number]["teams"][number];
     type DataTy = EventTeam | LeagueRankingEntry;
 
-    export let season: Season;
-    export let remote: boolean;
-    export let eventName: string;
-    export let data: DataTy[];
-    export let focusedTeam: number | null;
-    export let saveIdOverride: string | null = null;
-    export let leagueMode: boolean = false;
+    interface Props {
+        season: Season;
+        remote: boolean;
+        eventName: string;
+        data: DataTy[];
+        focusedTeam: number | null;
+        saveIdOverride?: string | null;
+        leagueMode?: boolean;
+    }
 
-    $: descriptor = DESCRIPTORS[season];
-    $: stats = getTepStatSet(season, remote, leagueMode);
-    $: totalPoints = descriptor.pensSubtract || remote ? "totalPoints" : "totalPointsNp";
-    $: defaultStats = [
+    let {
+        season,
+        remote,
+        eventName,
+        data,
+        focusedTeam,
+        saveIdOverride = null,
+        leagueMode = false,
+    }: Props = $props();
+
+    let descriptor = $derived(DESCRIPTORS[season]);
+    let stats = $derived(getTepStatSet(season, remote, leagueMode));
+    let totalPoints = $derived(descriptor.pensSubtract || remote ? "totalPoints" : "totalPointsNp");
+    let defaultStats = $derived([
         "eventRank",
         "team",
         "rankingScore",
@@ -31,17 +43,17 @@
         totalPoints + "Avg",
         ...(remote ? [] : [totalPoints + "Opr"]),
         totalPoints + "Max",
-    ];
+    ]);
 
-    $: defaultSaveId = `eventPageTep${season}${remote ? "Remote" : "Trad"}${
-        leagueMode ? "League" : ""
-    }`;
-    $: saveId = saveIdOverride ?? defaultSaveId;
+    let defaultSaveId = $derived(
+        `eventPageTep${season}${remote ? "Remote" : "Trad"}${leagueMode ? "League" : ""}`
+    );
+    let saveId = $derived(saveIdOverride ?? defaultSaveId);
 
-    $: underscoreEventName = eventName.replace(" ", "_");
-    $: filename = `${season}_${underscoreEventName}_Team_Stats`;
-    $: title = `${season} ${eventName} Team Stats`;
-    $: csv = { filename, title };
+    let underscoreEventName = $derived(eventName.replace(" ", "_"));
+    let filename = $derived(`${season}_${underscoreEventName}_Team_Stats`);
+    let title = $derived(`${season} ${eventName} Team Stats`);
+    let csv = $derived({ filename, title });
 </script>
 
 <LocalStatTableControls

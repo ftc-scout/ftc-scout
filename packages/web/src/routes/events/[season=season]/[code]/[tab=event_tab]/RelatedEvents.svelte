@@ -6,13 +6,17 @@
 
     type RelatedEvent = NonNullable<EventPageQuery["eventByCode"]>["relatedEvents"][number];
 
-    export let relatedEvents: RelatedEvent[];
-    export let thisEventName: string;
-    export let season: Season;
+    interface Props {
+        relatedEvents: RelatedEvent[];
+        thisEventName: string;
+        season: Season;
+    }
 
-    $: allEventNames = [thisEventName, ...relatedEvents.map((e) => e.name)];
-    $: mainEventName = longestCommonPrefix(allEventNames);
-    $: sorted = [...relatedEvents].sort((a, b) => sortString(a.code, b.code));
+    let { relatedEvents, thisEventName, season }: Props = $props();
+
+    let allEventNames = $derived([thisEventName, ...relatedEvents.map((e) => e.name)]);
+    let mainEventName = $derived(longestCommonPrefix(allEventNames));
+    let sorted = $derived([...relatedEvents].sort((a, b) => sortString(a.code, b.code)));
 
     function mapName(name: string): string {
         let sliced = name.slice(mainEventName.length).trim().replace(/\-\s*/, "");
@@ -22,7 +26,7 @@
 
 {#if relatedEvents.length}
     <Card vis={false}>
-        <ul class:many={relatedEvents.length > 2}>
+        <ul class={{ many: relatedEvents.length > 2 }}>
             {#each sorted as relatedEvent}
                 <li>
                     <a href="/events/{season}/{relatedEvent.code}/matches">

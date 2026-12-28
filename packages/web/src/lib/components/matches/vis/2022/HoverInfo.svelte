@@ -1,4 +1,4 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     export type SimpleTeamMatchParticipation = {
         station: Station;
         alliance: Alliance;
@@ -11,6 +11,7 @@
 
 <script lang="ts">
     import { createTippy } from "svelte-tippy";
+    import { fromAction } from "svelte/attachments";
     import {
         ConeType,
         type ConeLayout,
@@ -21,21 +22,25 @@
 
     const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
 
-    export let hoverPos: [number, number] | null;
-    export let hoverJunction: number | null;
-    export let cones: ConeLayout;
-    export let teams: SimpleTeamMatchParticipation[];
+    interface Props {
+        hoverPos: [number, number] | null;
+        hoverJunction: number | null;
+        cones: ConeLayout;
+        teams: SimpleTeamMatchParticipation[];
+    }
 
-    $: r1 = teams.find((t) => t.station == Station.One && t.alliance == Alliance.Red)!;
-    $: r2 = teams.find((t) => t.station == Station.Two && t.alliance == Alliance.Red)!;
-    $: b1 = teams.find((t) => t.station == Station.One && t.alliance == Alliance.Blue)!;
-    $: b2 = teams.find((t) => t.station == Station.Two && t.alliance == Alliance.Blue)!;
-    $: terminalCounts = [
+    let { hoverPos, hoverJunction, cones, teams }: Props = $props();
+
+    let r1 = $derived(teams.find((t) => t.station == Station.One && t.alliance == Alliance.Red)!);
+    let r2 = $derived(teams.find((t) => t.station == Station.Two && t.alliance == Alliance.Red)!);
+    let b1 = $derived(teams.find((t) => t.station == Station.One && t.alliance == Alliance.Blue)!);
+    let b2 = $derived(teams.find((t) => t.station == Station.Two && t.alliance == Alliance.Blue)!);
+    let terminalCounts = $derived([
         cones.redNearTerminal,
         cones.blueNearTerminal,
         cones.redFarTerminal,
         cones.blueFarTerminal,
-    ];
+    ]);
 
     let tippy = createTippy({});
 
@@ -124,7 +129,7 @@
         `;
     }
 
-    $: tipText = hoverJunction == null ? "" : computeContent(cones, hoverJunction);
+    let tipText = $derived(hoverJunction == null ? "" : computeContent(cones, hoverJunction));
 </script>
 
 {#if hoverPos && hoverJunction != null}
@@ -132,8 +137,8 @@
         <div
             class="hover"
             style="left: {hoverPos[0]}px; top: {hoverPos[1]}px"
-            use:tippy={{
-                placement: "right",
+            {@attach fromAction(tippy, () => ({
+                placement: "right" as const,
                 offset: getOffset(hoverJunction),
                 showOnCreate: true,
                 hideOnClick: false,
@@ -141,8 +146,8 @@
                 allowHTML: true,
                 theme: "light",
                 zIndex: 100000,
-            }}
-        />
+            }))}
+        ></div>
     {/key}
 {/if}
 

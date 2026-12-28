@@ -1,15 +1,32 @@
 <script lang="ts">
+    import { browser } from "$app/environment";
     import { page } from "$app/stores";
-    import { EMAIL } from "../constants";
+    import { EMAIL, UNREACHABLE } from "../constants";
+    import { online } from "$lib/pwa/online";
     import Card from "./Card.svelte";
     import Head from "./Head.svelte";
     import WidthProvider from "./WidthProvider.svelte";
 
-    export let status: number | null = null;
-    export let message: string | null = null;
+    interface Props {
+        status?: number | null;
+        message?: string | null;
+        children?: import("svelte").Snippet;
+    }
 
-    $: computedStatus = status ?? $page.status;
-    $: computedMessage = message ?? $page?.error?.message;
+    let { status = null, message = null, children }: Props = $props();
+
+    let computedStatus = $derived(status ?? $page.status);
+    let computedMessage = $derived(message ?? $page?.error?.message);
+
+    let offline = $derived(browser && !$online);
+    let cantLoad = $derived(computedStatus != 404 && (offline || computedMessage == UNREACHABLE));
+
+    // Try again once the connection comes back
+    let wentOffline = false;
+    $effect(() => {
+        if (offline) wentOffline = true;
+        else if (wentOffline && cantLoad) location.reload();
+    });
 </script>
 
 <Head title="FTCScout" />
@@ -27,6 +44,12 @@
             {:else if computedStatus == 404}
                 <h1>{computedStatus}</h1>
                 <p class="top">{computedMessage}</p>
+            {:else if cantLoad}
+                <h1 class="word">{offline ? "Offline" : "Can't reach the server"}</h1>
+                <p class="top">This page isn't saved on this device</p>
+                <p class="bottom">
+                    The site can't reach the server and hasn't saved this page on your device.
+                </p>
             {:else}
                 <h1>{computedStatus}</h1>
                 <p class="top">{computedMessage}</p>
@@ -36,7 +59,9 @@
                 </p>
             {/if}
 
-            <p class="help"><slot /></p>
+            {#if !cantLoad}
+                <p class="help">{@render children?.()}</p>
+            {/if}
         </div>
     </Card>
 </WidthProvider>
@@ -50,6 +75,11 @@
     h1 {
         font-weight: 600;
         font-size: calc(var(--xl-font-size) * 5);
+    }
+
+    h1.word {
+        font-size: calc(var(--xl-font-size) * 1.5);
+        margin-bottom: var(--md-gap);
     }
 
     p {

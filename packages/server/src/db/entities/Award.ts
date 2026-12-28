@@ -48,8 +48,8 @@ export class Award extends BaseEntity {
         let divisionName = api.name.includes("Division")
             ? api.name.split("Division")[0].trim()
             : api.name.includes("Conference")
-            ? api.name.split("Conference")[0].trim()
-            : null;
+              ? api.name.split("Conference")[0].trim()
+              : null;
 
         let awardCode = awardCodeFromFtcApi(api);
         if (awardCode != null) {

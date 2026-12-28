@@ -1,19 +1,19 @@
-<script lang="ts">
+<script generics="T" lang="ts">
     import StatCell from "./StatCell.svelte";
     import type { StatColumn, StatData } from "@ftc-scout/common";
-    import { createEventDispatcher } from "svelte";
 
-    type T = $$Generic;
+    interface Props {
+        data: StatData<T>;
+        stats: StatColumn<T>[];
+        focusedTeam: number | null;
+        rankStat: StatColumn<T> | null;
+        onrowclick?: ((data: StatData<T>) => void) | undefined;
+    }
 
-    export let data: StatData<T>;
-    export let stats: StatColumn<T>[];
-    export let focusedTeam: number | null;
-    export let rankStat: StatColumn<T> | null;
-
-    let dispatch = createEventDispatcher();
+    let { data, stats, focusedTeam, rankStat, onrowclick }: Props = $props();
 </script>
 
-<tr on:click={() => dispatch("row_click", data)}>
+<tr onclick={() => onrowclick?.(data)}>
     {#if rankStat}
         <StatCell {data} stat={rankStat} {focusedTeam} />
     {/if}
@@ -32,14 +32,14 @@
         cursor: pointer;
     }
 
-    @supports selector(tr:has(td)) {
+    @supports selector(tr:has(:global(td))) {
         tr:hover:not(:has(td.inner-hover:hover)) {
             outline: 2px solid var(--neutral-team-color);
             z-index: var(--focused-row-zi);
         }
     }
 
-    @supports not selector(tr:has(td)) {
+    @supports not selector(tr:has(:global(td))) {
         tr:hover {
             outline: 2px solid var(--neutral-team-color);
             z-index: var(--focused-row-zi);

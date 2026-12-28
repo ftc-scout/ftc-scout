@@ -1,11 +1,15 @@
 <script lang="ts">
     import type { TradScoresTy } from "../MatchScore.svelte";
 
-    export let scores: TradScoresTy;
+    interface Props {
+        scores: TradScoresTy;
+    }
+
+    let { scores }: Props = $props();
 </script>
 
 <tr>
-    <td />
+    <td></td>
     <td class="score red">Red <br /> <b>{scores.red.totalPoints}</b></td>
     <td class="score blue">Blue <br /> <b>{scores.blue.totalPoints}</b></td>
 </tr>
