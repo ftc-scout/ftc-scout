@@ -6,20 +6,12 @@
         state: string;
         country: string;
         __typename?: "Location" | undefined;
-        latitude?: string;
-        longitude?: string;
+        latitude?: number | null;
+        longitude?: number | null;
         link?: boolean;
     }
 
-    let {
-        venue = null,
-        city,
-        state,
-        country,
-        longitude = null,
-        latitude = null,
-        link = true,
-    }: Props = $props();
+    let { venue = null, city, state, country, link = true }: Props = $props();
 
     let computedVenue = $derived(venue ? `${venue}, ` : "");
     let href = $derived(

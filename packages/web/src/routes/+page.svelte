@@ -17,10 +17,11 @@
     import { visitorGeo } from "$lib/util/geo";
     import { slide } from "svelte/transition";
     import { cubicOut } from "svelte/easing";
+    import type { PageData } from "./$types";
     // import AlertBar from "$lib/components/nav/AlertBar.svelte";
 
     interface Props {
-        data: any;
+        data: PageData;
     }
 
     let { data }: Props = $props();
@@ -41,8 +42,8 @@
         return Math.sqrt(x * x + y * y) * 111.195;
     }
 
-    $: geo = $visitorGeo;
-    $: nearbyEvents =
+    let geo = $derived($visitorGeo);
+    let nearbyEvents = $derived(
         geo && events
             ? events
                   .flatMap((e) => {
@@ -53,7 +54,9 @@
                   })
                   .sort((a, b) => a.km - b.km)
                   .slice(0, NEARBY_COUNT)
-            : [];
+            : []
+    );
+
     function countryName(code: string): string {
         try {
             return new Intl.DisplayNames(undefined, { type: "region" }).of(code) ?? code;
@@ -62,15 +65,17 @@
         }
     }
 
-    $: geoLabel = geo
-        ? [geo.city, geo.region, geo.country && countryName(geo.country)]
-              .filter((part, i, all) => part && part != all[i - 1])
-              .join(", ")
-        : "";
+    let geoLabel = $derived(
+        geo
+            ? [geo.city, geo.region, geo.country && countryName(geo.country)]
+                  .filter((part, i, all) => part && part != all[i - 1])
+                  .join(", ")
+            : ""
+    );
 
     // Countries that measure road distances in miles.
     const MILES_COUNTRIES = ["US", "GB", "LR", "MM"];
-    $: useMiles = MILES_COUNTRIES.includes(geo?.country ?? "");
+    let useMiles = $derived(MILES_COUNTRIES.includes(geo?.country ?? ""));
 
     function printDistance(km: number, miles: boolean): string {
         let unit = miles ? "mi" : "km";
@@ -103,12 +108,16 @@
 
         <div class="infos">
             <a class="info-box" href="/teams">
-                <div class="icon"><Fa icon={faHashtag} /></div>
+                <div class="icon">
+                    <Fa icon={faHashtag} />
+                </div>
                 <b class="count">{activeTeamsCount ?? "..."}</b>
                 <p class="name">Active Teams</p>
             </a>
             <a class="info-box" href="/events/{CURRENT_SEASON}">
-                <div class="icon"><Fa icon={faBolt} /></div>
+                <div class="icon">
+                    <Fa icon={faBolt} />
+                </div>
                 <b class="count">{matchesPlayedCount ?? "..."}</b>
                 <p class="name">Matches Played</p>
             </a>
@@ -153,7 +162,9 @@
                         <li>
                             <a href="/events/{e.season}/{e.code}/matches">
                                 <span>{e.name}</span>
-                                <em class="loc"><Location {...e.location} link={false} /></em>
+                                <em class="loc">
+                                    <Location {...e.location} link={false} />
+                                </em>
                             </a>
                         </li>
                     {/each}
