@@ -14,14 +14,18 @@
         quickOpr: number | null;
     };
 
-    export let teams: PreviewTeam[];
-    export let focusedTeam: number | null;
-    export let eventName: string;
-    export let eventCode: string;
-    export let season: Season;
-    export let remote: boolean;
+    interface Props {
+        teams: PreviewTeam[];
+        focusedTeam: number | null;
+        eventName: string;
+        eventCode: string;
+        season: Season;
+        remote: boolean;
+    }
 
-    $: baseStatSet = getTepStatSet(season, remote) as StatSet<PreviewTeam>;
+    let { teams, focusedTeam, eventName, eventCode, season, remote }: Props = $props();
+
+    let baseStatSet = $derived(getTepStatSet(season, remote) as StatSet<PreviewTeam>);
 
     function wrapColumn(column: NonRankStatColumn<any>): NonRankStatColumn<PreviewTeam> {
         return new NonRankStatColumn<PreviewTeam>({
@@ -42,33 +46,35 @@
         });
     }
 
-    $: statSet = new StatSet<PreviewTeam>(
-        baseStatSet.id,
-        baseStatSet.allStats.map(wrapColumn),
-        baseStatSet.sections
+    let statSet = $derived(
+        new StatSet<PreviewTeam>(
+            baseStatSet.id,
+            baseStatSet.allStats.map(wrapColumn),
+            baseStatSet.sections
+        )
     );
 
-    let defaultStats: string[] = ["team"];
-    let defaultSort = { id: "team", dir: SortDir.Desc };
-    $: descriptor = DESCRIPTORS[season];
-    $: totalPointsKey = descriptor.pensSubtract || remote ? "totalPoints" : "totalPointsNp";
-    $: defaultStatId = `${totalPointsKey}Opr`;
-    $: defaultStats = [
+    let descriptor = $derived(DESCRIPTORS[season]);
+    let totalPointsKey = $derived(
+        descriptor.pensSubtract || remote ? "totalPoints" : "totalPointsNp"
+    );
+    let defaultStatId = $derived(`${totalPointsKey}Opr`);
+    let defaultStats: string[] = $derived([
         "team",
         defaultStatId,
         "autoPointsOpr",
         "dcPointsOpr",
         ...(descriptor.hasEndgame ? ["endgamePointsOpr"] : []),
-    ];
-    $: defaultSort = { id: defaultStatId, dir: SortDir.Desc };
+    ]);
+    let defaultSort = $derived({ id: defaultStatId, dir: SortDir.Desc });
 
-    $: safeEventName = eventName ?? "Event";
-    $: underscoreEventName = safeEventName.replace(/\s+/g, "_");
-    $: csv = {
+    let safeEventName = $derived(eventName ?? "Event");
+    let underscoreEventName = $derived(safeEventName.replace(/\s+/g, "_"));
+    let csv = $derived({
         filename: `${season}_${eventCode}_${underscoreEventName}_Preview`,
         title: `${season} ${safeEventName} Preview`,
-    };
-    $: saveId = `eventPreview${season}_${eventCode}`;
+    });
+    let saveId = $derived(`eventPreview${season}_${eventCode}`);
 </script>
 
 <LocalStatTableControls

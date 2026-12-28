@@ -6,10 +6,11 @@
     import SkeletonRow from "$lib/components/skeleton/SkeletonRow.svelte";
     import { prettyPrintDateRange } from "$lib/printers/dateRange";
     import { faBolt, faHashtag, faQuestionCircle } from "@fortawesome/free-solid-svg-icons";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
     import { CURRENT_SEASON } from "@ftc-scout/common";
     import Head from "$lib/components/Head.svelte";
     import { createTippy } from "svelte-tippy";
+    import { fromAction } from "svelte/attachments";
     import { tippyTheme } from "$lib/components/nav/DarkModeToggle.svelte";
     import Sponsor from "$lib/components/nav/Sponsor.svelte";
     import Select from "$lib/components/ui/form/Select.svelte";
@@ -18,12 +19,16 @@
     import { cubicOut } from "svelte/easing";
     // import AlertBar from "$lib/components/nav/AlertBar.svelte";
 
-    export let data;
-    $: homeStore = data.home;
+    interface Props {
+        data: any;
+    }
 
-    $: activeTeamsCount = $homeStore?.data?.activeTeamsCount;
-    $: matchesPlayedCount = $homeStore?.data?.matchesPlayedCount;
-    $: events = $homeStore?.data?.eventsOnDate;
+    let { data }: Props = $props();
+    let homeStore = $derived(data.home);
+
+    let activeTeamsCount = $derived($homeStore?.data?.activeTeamsCount);
+    let matchesPlayedCount = $derived($homeStore?.data?.matchesPlayedCount);
+    let events = $derived($homeStore?.data?.eventsOnDate);
 
     // Today's events closest to the visitor's approximate (IP) location.
     const NEARBY_MAX_KM = 150;
@@ -74,12 +79,12 @@
         return value < 10 ? `< 10 ${unit}` : `${value} ${unit}`;
     }
 
-    $: wr = $homeStore?.data.tradWorldRecord;
-    $: wrWithPens = $homeStore?.data.tradWorldRecordWithPenalties;
+    let wr = $derived($homeStore?.data.tradWorldRecord);
+    let wrWithPens = $derived($homeStore?.data.tradWorldRecordWithPenalties);
 
     let tippy = createTippy({});
 
-    let wrMode = "wo-penalties";
+    let wrMode = $state("wo-penalties");
 </script>
 
 <Head title="FTCScout" />
@@ -173,14 +178,14 @@
                             },
                         ]}
                         nonForm
-                        style="font-size: inherit; font-weight: 600; width: max-content; max-width: calc(100% - 16px);"
+                        style="font-size: inherit; font-weight: 600; max-width: max-content;"
                     />
                     <span
                         class="help"
-                        use:tippy={{
+                        {@attach fromAction(tippy, () => ({
                             content: `Top score in a FIRST-sponsored event. The "true world record" does not include penalty points, but you can view the penalty-inclusive WR using the dropdown menu.`,
                             theme: $tippyTheme,
-                        }}
+                        }))}
                     >
                         <Fa icon={faQuestionCircle} />
                     </span>
@@ -384,16 +389,12 @@
         flex-direction: column;
     }
 
-    .wr-section + .wr-section {
-        margin-top: var(--lg-gap);
-    }
-
     .wr h2 {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: var(--sm-gap);
-        margin-bottom: var(--md-gap);
+        gap: var(--lg-pad);
+        margin-bottom: var(--lg-pad);
     }
 
     .wr hr {
@@ -407,12 +408,8 @@
         margin-bottom: var(--md-gap);
     }
 
-    .wr + .wr {
-        margin-top: var(--vl-gap);
-    }
-
     .help {
-        font-size: calc(var(--md-font-size));
+        margin: var(--md-pad);
     }
 
     .sponsor {

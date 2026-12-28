@@ -11,24 +11,23 @@
     import SkeletonRow from "../../lib/components/skeleton/SkeletonRow.svelte";
     import { fuzzySearch, highlight } from "@ftc-scout/common";
     import Location from "../../lib/components/Location.svelte";
-    import InfiniteScroll from "svelte-infinite-scroll";
+    import InfiniteScroll from "$lib/components/InfiniteScroll.svelte";
     import { browser } from "$app/environment";
     import Head from "$lib/components/Head.svelte";
 
-    export let data;
-    $: teamsStore = data.teams;
-    $: teams = $teamsStore?.data.teamsSearch ?? [];
+    let { data } = $props();
+    let teamsStore = $derived(data.teams);
+    let teams = $derived($teamsStore?.data.teamsSearch ?? []);
 
     let searchText = queryParam("search", STRING_EC_DC);
     let region = queryParam("regions", REGION_EC_DC);
 
     let elementScroll = (browser ? document.getElementById("content") : null)!;
-    let take = 100;
-    $: {
-        $searchText;
-        $region;
-        take = 100;
-    }
+    // Back to the first teams when the search or region changes
+    let take = $derived.by(() => {
+        void [$searchText, $region];
+        return 100;
+    });
 
     function doSearch(needle: string, ts: typeof teams) {
         if (needle.match(/^\d+$/)) {
@@ -41,7 +40,7 @@
         return fuzzySearch(teams, $searchText, Infinity, "name", true);
     }
 
-    $: search = doSearch($searchText, teams);
+    let search = $derived(doSearch($searchText, teams));
 
     function highlightNum(num: number): string {
         let s = num + "";
@@ -75,13 +74,15 @@
     </Card>
 
     <Loading store={$teamsStore} checkExists={() => true}>
-        <SkeletonRow rows={50} header={false} slot="loading" />
+        {#snippet loading()}
+            <SkeletonRow rows={50} header={false} />
+        {/snippet}
 
         <Card>
             <ul>
                 {#each search.slice(0, take) as { document, highlights } (document.number)}
-                    {@const href = `/teams/${document.number}`}
-                    {@const team = document}
+                    {const href = $derived(`/teams/${document.number}`)}
+                    {const team = $derived(document)}
 
                     <li>
                         <a {href}>
@@ -91,7 +92,7 @@
                             {#if team.avatar}
                                 <img src={team.avatar} alt="" class="avatar" />
                             {:else}
-                                <span class="avatar-placeholder" />
+                                <span class="avatar-placeholder"></span>
                             {/if}
                         </a>
                     </li>
@@ -102,7 +103,7 @@
                     </div>
                 {/each}
 
-                <InfiniteScroll threshold={200} on:loadMore={() => (take += 100)} {elementScroll} />
+                <InfiniteScroll threshold={200} onloadmore={() => (take += 100)} {elementScroll} />
             </ul>
         </Card>
     </Loading>

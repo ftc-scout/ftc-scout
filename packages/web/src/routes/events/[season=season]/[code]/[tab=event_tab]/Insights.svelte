@@ -1,4 +1,4 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     type TradAllianceScore = Extract<FullMatchScoresFragment, { red: any }>["red"];
     type RemoteAllianceScore = Exclude<FullMatchScoresFragment, { red: any }>;
     export type AllianceScore = TradAllianceScore | RemoteAllianceScore;
@@ -9,16 +9,22 @@
     import { DESCRIPTORS, SortDir, type Season, getMatchStatSet } from "@ftc-scout/common";
     import LocalStatTableControls from "$lib/components/stats/LocalStatTableControls.svelte";
 
-    export let season: Season;
-    export let remote: boolean;
-    export let eventName: string;
-    export let data: AllianceScore[];
-    export let focusedTeam: number | null;
+    interface Props {
+        season: Season;
+        remote: boolean;
+        eventName: string;
+        data: AllianceScore[];
+        focusedTeam: number | null;
+    }
 
-    $: descriptor = DESCRIPTORS[season];
-    $: stats = getMatchStatSet(season, remote);
-    $: totalPoints = descriptor.pensSubtract || remote ? "totalPointsThis" : "totalPointsNpThis";
-    $: defaultStats = [
+    let { season, remote, eventName, data, focusedTeam }: Props = $props();
+
+    let descriptor = $derived(DESCRIPTORS[season]);
+    let stats = $derived(getMatchStatSet(season, remote));
+    let totalPoints = $derived(
+        descriptor.pensSubtract || remote ? "totalPointsThis" : "totalPointsNpThis"
+    );
+    let defaultStats = $derived([
         totalPoints,
         "autoPointsThis",
         "dcPointsThis",
@@ -28,14 +34,14 @@
         ...(remote ? [] : ["team2This"]),
         "matchNum",
         ...(remote ? [] : ["alliance"]),
-    ];
+    ]);
 
-    $: saveId = `eventPageMs${season}${remote ? "Remote" : "Trad"}`;
+    let saveId = $derived(`eventPageMs${season}${remote ? "Remote" : "Trad"}`);
 
-    $: underscoreEventName = eventName.replace(" ", "_");
-    $: filename = `${season}_${underscoreEventName}_Match_Stats`;
-    $: title = `${season} ${eventName} Match Stats`;
-    $: csv = { filename, title };
+    let underscoreEventName = $derived(eventName.replace(" ", "_"));
+    let filename = $derived(`${season}_${underscoreEventName}_Match_Stats`);
+    let title = $derived(`${season} ${eventName} Match Stats`);
+    let csv = $derived({ filename, title });
 </script>
 
 <LocalStatTableControls

@@ -1,19 +1,32 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     export let FORM_ID = {};
 </script>
 
 <script lang="ts">
-    import { setContext } from "svelte";
+    import { setContext, untrack } from "svelte";
 
-    export let noscriptSubmit = false;
-    export let style: "row" | "col" = "row";
-    export let id: string | null;
+    interface Props {
+        noscriptSubmit?: boolean;
+        style?: "row" | "col";
+        id: string | null;
+        children?: import("svelte").Snippet;
+    }
 
-    $: setContext(FORM_ID, id);
+    let { noscriptSubmit = false, style = "row", id, children }: Props = $props();
+
+    // Read once: the fields look the form up while they are created.
+    setContext(
+        FORM_ID,
+        untrack(() => id)
+    );
 </script>
 
-<form class:row={style == "row"} class:col={style == "col"} {id} on:submit|preventDefault>
-    <slot />
+<form
+    class={{ row: style == "row", col: style == "col" }}
+    {id}
+    onsubmit={(e) => e.preventDefault()}
+>
+    {@render children?.()}
 
     {#if noscriptSubmit}
         <noscript> <input type="submit" /> </noscript>

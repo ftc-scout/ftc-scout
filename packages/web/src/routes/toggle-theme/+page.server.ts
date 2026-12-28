@@ -21,9 +21,9 @@ export const actions: Actions = {
                 preference: nextPreference,
                 rendered: nextTheme,
             }),
-            { maxAge: THEME_COOKIE_AGE, httpOnly: false }
+            { path: "/", maxAge: THEME_COOKIE_AGE, httpOnly: false }
         );
 
-        throw redirect(301, request.headers.get("referer") ?? "/");
+        redirect(301, request.headers.get("referer") ?? "/");
     },
 };

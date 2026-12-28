@@ -241,8 +241,8 @@ export const EventGQL: GraphQLObjectType = new GraphQLObjectType({
                 let descriptor = DESCRIPTORS[event.season];
                 let getQuickOpr = (t: TeamEventParticipation) => {
                     let val = descriptor.pensSubtract
-                        ? t.opr?.totalPoints ?? null
-                        : t.opr?.totalPointsNp ?? t.opr?.totalPoints ?? null;
+                        ? (t.opr?.totalPoints ?? null)
+                        : (t.opr?.totalPointsNp ?? t.opr?.totalPoints ?? null);
                     return val == null ? null : +val;
                 };
 

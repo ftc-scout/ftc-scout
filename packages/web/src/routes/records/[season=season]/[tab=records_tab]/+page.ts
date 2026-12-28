@@ -19,7 +19,7 @@ import { EVENT_TY_EC_DC, REMOTE_EC_DC } from "$lib/util/search-params/event-ty";
 import { DATE_EC_DC } from "$lib/util/search-params/date";
 import { dateToStr } from "$lib/util/date";
 
-export const load: PageLoad = ({ fetch, params, url }) => {
+export const load = (async ({ fetch, params, url }) => {
     let season = +params.season as Season;
 
     if (params.tab == "teams") {
@@ -46,7 +46,7 @@ export const load: PageLoad = ({ fetch, params, url }) => {
         let take = PAGE_SIZE;
 
         return {
-            tepData: getData(getClient(fetch), TepRecordsDocument, {
+            tepData: await getData(getClient(fetch), TepRecordsDocument, {
                 season,
                 skip,
                 take,
@@ -84,7 +84,7 @@ export const load: PageLoad = ({ fetch, params, url }) => {
         let take = PAGE_SIZE;
 
         return {
-            matchData: getData(getClient(fetch), MatchRecordsDocument, {
+            matchData: await getData(getClient(fetch), MatchRecordsDocument, {
                 season,
                 skip,
                 take,
@@ -99,4 +99,4 @@ export const load: PageLoad = ({ fetch, params, url }) => {
             }),
         };
     }
-};
+}) satisfies PageLoad;
