@@ -8,7 +8,7 @@ const ANALYTICS_URL = `http${s}://${env.PUBLIC_SERVER_ORIGIN}/analytics`;
 
 let lastPath = "";
 let lastRest = "";
-let sessionId = crypto.randomUUID? crypto.randomUUID() : null;
+let sessionId = crypto.randomUUID ? crypto.randomUUID() : null;
 let timeout: NodeJS.Timeout;
 
 export function sendAnalyticsRequest(navigate: AfterNavigate) {

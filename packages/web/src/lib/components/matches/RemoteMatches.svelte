@@ -1,5 +1,6 @@
 <script lang="ts">
     import { createTippy } from "svelte-tippy";
+    import { fromAction } from "svelte/attachments";
     import type { FullMatchFragment } from "../../graphql/generated/graphql-operations";
     import MatchTeam from "./MatchTeam.svelte";
     import { matchTimeTip } from "../../util/tippy";
@@ -13,36 +14,40 @@
         return match.scores && "totalPoints" in match.scores ? match.scores.totalPoints : null;
     }
 
-    export let matches: FullMatchFragment[];
-    export let eventCode: string;
-    export let season: number;
-    export let timeZone: string;
-    export let focusedTeam: number | null;
-    export let zebraStripe: boolean;
+    interface Props {
+        matches: FullMatchFragment[];
+        eventCode: string;
+        season: number;
+        timeZone: string;
+        focusedTeam: number | null;
+        zebraStripe: boolean;
+    }
 
-    $: team = matches[0].teams[0];
-    $: totalPoints = matches
-        .map((m) => matchScore(m) ?? 0)
-        .reduce((a, b) => (a ?? 0) + (b ?? 0), 0);
-    $: notReported = matches.every((m) => !m.scores);
+    let { matches, eventCode, season, timeZone, focusedTeam, zebraStripe }: Props = $props();
+
+    let team = $derived(matches[0].teams[0]);
+    let totalPoints = $derived(
+        matches.map((m) => matchScore(m) ?? 0).reduce((a, b) => (a ?? 0) + (b ?? 0), 0)
+    );
+    let notReported = $derived(matches.every((m) => !m.scores));
 
     const tippy = createTippy({ placement: "bottom", delay: [750, 0], touch: false });
 
     let show: ShowMatchFn = getContext(SHOW_MATCH_SCORE);
 </script>
 
-<tr class:zebra-stripe={zebraStripe}>
+<tr class={{ "zebra-stripe": zebraStripe }}>
     <MatchTeam {team} {eventCode} {season} {focusedTeam} winner={false} span={1} />
 
     {#if !notReported}
         {#each [1, 2, 3, 4, 5, 6] as n}
-            {@const match = matches.find((m) => m.matchNum == n)}
-            {@const score = matchScore(match)}
-            {@const tip = matchTimeTip(match, timeZone, $tippyTheme)}
+            {const match = $derived(matches.find((m) => m.matchNum == n))}
+            {const score = $derived(matchScore(match))}
+            {const tip = $derived(matchTimeTip(match, timeZone, $tippyTheme))}
             <td
-                class:score={score != undefined}
-                use:tippy={tip}
-                on:click={() => match && show(match)}
+                class={{ score: score != undefined }}
+                {@attach fromAction(tippy, () => tip)}
+                onclick={() => match && show(match)}
             >
                 {#if score != undefined}
                     {score}

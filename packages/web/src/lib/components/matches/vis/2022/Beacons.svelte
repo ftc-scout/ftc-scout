@@ -1,6 +1,6 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     import type { BufferGeometry } from "three";
-    import { STLLoader } from "three/examples/jsm/loaders/STLLoader";
+    import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
     import { writable, type Writable } from "svelte/store";
 
     let beaconGeometry: Writable<BufferGeometry | null> = writable(null);
@@ -58,8 +58,12 @@
         return res;
     }
 
-    export let cones: ConeLayout;
-    $: positions = calcPositions(cones);
+    interface Props {
+        cones: ConeLayout;
+    }
+
+    let { cones }: Props = $props();
+    let positions = $derived(calcPositions(cones));
 </script>
 
 {#if $beaconGeometry}

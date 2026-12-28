@@ -69,9 +69,9 @@
 
             <h2>Information we need:</h2>
             <p>
-                If you're interested in sponsoring us, please <a href={"mailto:" + EMAIL}
-                    >email us</a
-                > with the following information:
+                If you're interested in sponsoring us, please <a href={"mailto:" + EMAIL}>
+                    email us
+                </a> with the following information:
             </p>
             <ul>
                 <li>Your company name</li>

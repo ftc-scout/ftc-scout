@@ -1,4 +1,4 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     export let PAGE_SIZE = 50;
 </script>
 
@@ -15,7 +15,7 @@
     import Tep from "./Tep.svelte";
     import type { PageData } from "./$types";
     import { TEAM_CLICK_ACTION_CTX } from "$lib/components/matches/MatchTeam.svelte";
-    import { setContext } from "svelte";
+    import { setContext, untrack } from "svelte";
     import FocusedTeam from "$lib/components/stats/FocusedTeam.svelte";
     import Form from "$lib/components/ui/form/Form.svelte";
     import SeasonSelect from "$lib/components/ui/form/SeasonSelect.svelte";
@@ -37,8 +37,8 @@
     import EventTypeSelect from "../../../../lib/components/ui/form/EventTypeSelect.svelte";
 
     function go(tab: string, season: Season) {
-        let tabChanged = tab != $page.params.tab;
-        let seasonChanged = season != +$page.params.season;
+        let tabChanged = tab != $page.params.tab!;
+        let seasonChanged = season != +$page.params.season!;
         if (browser && (tabChanged || seasonChanged)) {
             let toKeep = ["region", "type", "filter"];
             if (DESCRIPTORS[season].hasRemote) toKeep.push("remote");
@@ -51,22 +51,30 @@
         }
     }
 
-    let season = +$page.params.season as Season;
-    let selectedTab = $page.params.tab;
-    $: go(selectedTab, season);
-
-    afterNavigate(() => {
-        season = +$page.params.season as Season;
-        selectedTab = $page.params.tab;
+    let season = $state(+$page.params.season! as Season);
+    let selectedTab = $state($page.params.tab!);
+    $effect(() => {
+        let [tab, s] = [selectedTab, season];
+        // Only a new tab or season navigates, not the navigation that follows.
+        untrack(() => go(tab, s));
     });
 
-    export let data: PageData;
-    $: tepData = data.tepData;
-    $: matchData = data.matchData;
+    afterNavigate(() => {
+        season = +$page.params.season! as Season;
+        selectedTab = $page.params.tab!;
+    });
 
-    let focusedTeam: number | null = null;
-    let focusedTeamName: string | null;
-    let focusedTeamEvent: string | null;
+    interface Props {
+        data: PageData;
+    }
+
+    let { data }: Props = $props();
+    let tepData = $derived(data.tepData);
+    let matchData = $derived(data.matchData);
+
+    let focusedTeam: number | null = $state(null);
+    let focusedTeamName: string | null = $state(null);
+    let focusedTeamEvent: string | null = $state(null);
     setContext(TEAM_CLICK_ACTION_CTX, (t: number, name: string, event?: string) => {
         if (focusedTeam == t) {
             focusedTeam = null;
@@ -131,14 +139,14 @@
                         bind:region={$region}
                         name="regions"
                         id="region-select"
-                        on:change={change}
+                        onchange={change}
                     />
                 </label>
 
                 {#if DESCRIPTORS[season].hasRemote}
                     <label for="remote-select">
                         Events
-                        <RemoteSelect bind:remote={$remote} id="remote-select" on:change={change} />
+                        <RemoteSelect bind:remote={$remote} id="remote-select" onchange={change} />
                     </label>
                 {:else}
                     <!-- TODO: better layout -->
@@ -147,7 +155,7 @@
                         <EventTypeSelect
                             bind:eventType={$eventType}
                             id="type-select"
-                            on:change={change}
+                            onchange={change}
                             competitionOnly
                         />
                     </label>
@@ -156,7 +164,7 @@
 
             <div>
                 Date Range
-                <DateRange bind:start={$start} bind:end={$end} {season} on:change={change} />
+                <DateRange bind:start={$start} bind:end={$end} {season} onchange={change} />
             </div>
 
             <noscript> <input type="submit" /> </noscript>

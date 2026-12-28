@@ -3,27 +3,32 @@
 </script>
 
 <BlogTemplate slug="making-ftcscout-faster">
-    <svelte:fragment slot="title">Making FTC<em>Scout </em>Faster</svelte:fragment>
-    <svelte:fragment slot="author">Aaron Wu</svelte:fragment>
-    <svelte:fragment slot="date">December 13, 2026</svelte:fragment>
+    {#snippet title()}
+        Making FTC<em>Scout</em> Faster
+    {/snippet}
+    {#snippet author()}
+        Aaron Wu
+    {/snippet}
+    {#snippet date()}
+        December 13, 2026
+    {/snippet}
 
     <p>
-        Welcome back (finally after 3 years) to a new FTC<em>Scout</em> Scouting Report. It has sure
-        been a while since the last one. I'm Aaron (a.k.a. awdev), and I'm a fairly new contributor to
-        FTCScout. If you were on the site during a competition weekend, you probably noticed it was really
-        slow, or just straight up dead. These unfortunately were optimization issues from us, and we've
-        been working on them.
+        Welcome back (finally after 3 years) to a new FTC<em>Scout</em> Scouting Report. It has sure been
+        a while since the last one. I'm Aaron (a.k.a. awdev), and I'm a fairly new contributor to FTCScout.
+        If you were on the site during a competition weekend, you probably noticed it was really slow,
+        or just straight up dead. These unfortunately were optimization issues from us, and we've been
+        working on them.
     </p>
 
     <p>Here's what we did within the past 2 weeks:</p>
 
     <ul>
         <li>
-            <b>Team pages:</b> Every time you opened a team page, the site was digging through every
-            single match to find that team's matches. Now with some database "magic" we can find them
-            right away and send them to you with speed! (The "magic" is just a Postgres index on team_number
-            in the match, award, and stats tables, so Postgres stops scanning the whole table on every
-            request.)
+            <b>Team pages:</b> Every time you opened a team page, the site was digging through every single
+            match to find that team's matches. Now with some database "magic" we can find them right away
+            and send them to you with speed! (The "magic" is just a Postgres index on team_number in the
+            match, award, and stats tables, so Postgres stops scanning the whole table on every request.)
         </li>
         <li>
             <b>Quick Stats:</b> These used to get recalculated for every team, every time anyone opened
@@ -32,10 +37,10 @@
         </li>
         <li>
             <b>Caching caching caching:</b> Some things were already cached, but now team pages, event
-            pages, search, and records all get saved for a little while instead of being rebuilt for
-            every person, and new matches still show up right away. On the server side, the API keeps
-            GraphQL responses in an in-memory LRU cache. Each response is tagged with the teams and events
-            it contains, and when the sync saves new matches or awards, it clears those entries.
+            pages, search, and records all get saved for a little while instead of being rebuilt for every
+            person, and new matches still show up right away. On the server side, the API keeps GraphQL
+            responses in an in-memory LRU cache. Each response is tagged with the teams and events it
+            contains, and when the sync saves new matches or awards, it clears those entries.
         </li>
         <li>
             <b>Properly using the whole server:</b> Postgres was already using every core, but our
@@ -55,9 +60,11 @@
             Cloudflare (using
             <a
                 class="norm-link"
-                href="https://www.apollographql.com/docs/apollo-server/performance/apq">APQ</a
-            >, which turns GraphQL queries into short GET requests that Cloudflare can cache), and
-            we added some more caching rules on top, so even more requests get answered by a
+                href="https://www.apollographql.com/docs/apollo-server/performance/apq"
+            >
+                APQ
+            </a>, which turns GraphQL queries into short GET requests that Cloudflare can cache),
+            and we added some more caching rules on top, so even more requests get answered by a
             Cloudflare server close to you (through Cloudflare's Anycast Network) instead of making
             the trip to ours on the West Coast. This took a big chunk of load off the server. The
             API was already sending cache-control headers for the heavy queries, and now team pages,
@@ -92,10 +99,11 @@
                     Cloudflare's <a
                         class="norm-link"
                         href="https://developers.cloudflare.com/speed/optimization/protocol/http2-to-origin/"
-                        >"HTTP/2 to Origin"</a
-                    > setting was on. Turning it off roughly doubled what our server could take (about
-                    112 requests per second hitting our server directly). With Cloudflare's cache in
-                    front, the site stayed up all the way to 2000 requests per second in our tests.
+                    >
+                        "HTTP/2 to Origin"
+                    </a> setting was on. Turning it off roughly doubled what our server could take (about
+                    112 requests per second hitting our server directly). With Cloudflare's cache in front,
+                    the site stayed up all the way to 2000 requests per second in our tests.
                 </li>
             </ul>
         </li>

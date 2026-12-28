@@ -1,4 +1,4 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     export type BlogMatchImport = { matches: FullMatchFragment[]; event: BasicEventInfoFragment };
 </script>
 

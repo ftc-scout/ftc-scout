@@ -4,8 +4,9 @@ export type BlogPostInfo = { slug: string; title: string; date: number };
 
 const sources = import.meta.glob("/src/routes/blog/posts/*.svelte", { as: "raw", eager: true });
 
-function slot(source: string, name: string): string | null {
-    let match = source.match(new RegExp(`slot="${name}">([\\s\\S]*?)</svelte:fragment>`));
+// The text of a post's {#snippet <name>()}...{/snippet}, without tags
+function snippet(source: string, name: string): string | null {
+    let match = source.match(new RegExp(`\\{#snippet ${name}\\(\\)\\}([\\s\\S]*?)\\{/snippet\\}`));
     return match
         ? match[1]
               .replace(/<[^>]+>/g, "")
@@ -17,8 +18,8 @@ function slot(source: string, name: string): string | null {
 const posts: BlogPostInfo[] = Object.values(sources)
     .map((source) => {
         let slug = source.match(/<BlogTemplate slug="([^"]+)"/)?.[1];
-        let title = slot(source, "title");
-        let date = Date.parse(slot(source, "date") ?? "");
+        let title = snippet(source, "title");
+        let date = Date.parse(snippet(source, "date") ?? "");
         return slug && title && !isNaN(date) ? { slug, title, date } : null;
     })
     .filter((post): post is BlogPostInfo => post != null)

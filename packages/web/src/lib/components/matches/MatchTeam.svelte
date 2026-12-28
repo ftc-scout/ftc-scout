@@ -1,4 +1,4 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     export const TEAM_CLICK_ACTION_CTX = {};
     export const SHOW_REMOTE_FOCUS_CTX = {};
 </script>
@@ -9,51 +9,57 @@
     import { getContext } from "svelte";
     import { browser } from "$app/environment";
 
-    export let team: FullMatchFragment["teams"][number];
-    export let eventCode: string;
-    export let season: number;
-    export let focusedTeam: number | null;
-    export let winner: boolean;
-    export let span: number;
+    interface Props {
+        team: FullMatchFragment["teams"][number];
+        eventCode: string;
+        season: number;
+        focusedTeam: number | null;
+        winner: boolean;
+        span: number;
+    }
 
-    $: number = team.team.number;
-    $: name = team.team.name;
-    $: avatar = team.team.avatar ?? null;
+    let { team, eventCode, season, focusedTeam, winner, span }: Props = $props();
 
-    $: surrogate = team.surrogate;
-    $: dq = team.dq;
-    $: noShow = team.noShow;
-    $: onField = team.onField;
+    let number = $derived(team.team.number);
+    let name = $derived(team.team.name);
+    let avatar = $derived(team.team.avatar ?? null);
 
-    $: showRemoteFocus = getContext<boolean>(SHOW_REMOTE_FOCUS_CTX) ?? true;
+    let surrogate = $derived(team.surrogate);
+    let dq = $derived(team.dq);
+    let noShow = $derived(team.noShow);
+    let onField = $derived(team.onField);
 
-    $: title =
+    let showRemoteFocus = $derived(getContext<boolean>(SHOW_REMOTE_FOCUS_CTX) ?? true);
+
+    let title = $derived(
         `${number} ${name}` +
-        (noShow ? " (No Show)" : "") +
-        (dq && !noShow ? " (Disqualified)" : "") +
-        (!onField && !dq && !noShow ? " (Not on Field)" : "") +
-        (surrogate ? " (Surrogate)" : "");
+            (noShow ? " (No Show)" : "") +
+            (dq && !noShow ? " (Disqualified)" : "") +
+            (!onField && !dq && !noShow ? " (Not on Field)" : "") +
+            (surrogate ? " (Surrogate)" : "")
+    );
 
     let clickAction = getContext(TEAM_CLICK_ACTION_CTX) as
-        | ((num: number, name: string) => void)
-        | undefined;
+        ((num: number, name: string) => void) | undefined;
 </script>
 
 <td
     style:--span={span}
-    class:red={team.alliance == Alliance.Red}
-    class:blue={team.alliance == Alliance.Blue}
-    class:solo={team.alliance == Alliance.Solo}
-    class:not-on-field={!onField}
-    class:focused={focusedTeam == number && (showRemoteFocus || team.alliance != Alliance.Solo)}
-    class:winner
+    class={{
+        red: team.alliance == Alliance.Red,
+        blue: team.alliance == Alliance.Blue,
+        solo: team.alliance == Alliance.Solo,
+        "not-on-field": !onField,
+        focused: focusedTeam == number && (showRemoteFocus || team.alliance != Alliance.Solo),
+        winner,
+    }}
     {title}
 >
     <a
         class="inner"
         href="/teams/{number}{season == CURRENT_SEASON ? '' : `?season=${season}`}#{eventCode}"
         role={browser && clickAction ? "button" : "link"}
-        on:click={(e) => {
+        onclick={(e) => {
             if (clickAction) {
                 e.preventDefault();
                 clickAction(number, name);
@@ -62,7 +68,7 @@
     >
         <div class="text">
             <span class="number">
-                <span class:dq={dq || noShow}>{number}{surrogate ? "*" : ""}</span>
+                <span class={{ dq: dq || noShow }}>{number}{surrogate ? "*" : ""}</span>
                 {#if avatar}
                     <img src={avatar} alt="" class="avatar" width="20" height="20" loading="lazy" />
                 {/if}

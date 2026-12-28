@@ -16,7 +16,7 @@
     import { faGithub, faDiscord } from "@fortawesome/free-brands-svg-icons";
     import SidebarItem from "./SidebarItem.svelte";
     import { sidebarOpen } from "./Sidebar.svelte";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
     import IconSidebarItem from "./IconSidebarItem.svelte";
     import { EMAIL, DISCORD, STATUS, GITHUB, DONATIONS } from "../../constants";
     import { CURRENT_SEASON } from "@ftc-scout/common";
@@ -27,15 +27,15 @@
 
     onMount(loadSeenBlogPosts);
 
-    $: newPosts = ($page.data.newPosts ?? []) as { slug: string }[];
-    $: unseenCount = $seenBlogPosts
-        ? newPosts.filter((post) => !$seenBlogPosts?.includes(post.slug)).length
-        : 0;
+    let newPosts = $derived(($page.data.newPosts ?? []) as { slug: string }[]);
+    let unseenCount = $derived(
+        $seenBlogPosts ? newPosts.filter((post) => !$seenBlogPosts?.includes(post.slug)).length : 0
+    );
 </script>
 
 <b>
     <span>Navigate</span>
-    <button on:click={() => ($sidebarOpen = false)}>
+    <button onclick={() => ($sidebarOpen = false)}>
         <Fa icon={faClose} size="1.75x" style="margin-right: var(--md-gap)" />
     </button>
 </b>

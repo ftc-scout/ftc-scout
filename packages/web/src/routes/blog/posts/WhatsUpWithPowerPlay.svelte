@@ -8,9 +8,15 @@
 </script>
 
 <BlogTemplate slug="whats-up-with-power-play">
-    <svelte:fragment slot="title">What’s Up With Power Play?</svelte:fragment>
-    <svelte:fragment slot="author">Daniel James</svelte:fragment>
-    <svelte:fragment slot="date">November 4, 2022</svelte:fragment>
+    {#snippet title()}
+        What’s Up With Power Play?
+    {/snippet}
+    {#snippet author()}
+        Daniel James
+    {/snippet}
+    {#snippet date()}
+        November 4, 2022
+    {/snippet}
 
     <p>
         We are now 8 weeks into the Power Play season and are starting to get a good number of
@@ -26,8 +32,9 @@
         </a>
         and
         <a href="/teams/12995">12995 Monkey Wrench Robotics</a> at the
-        <a href="/events/2022/USGADOUGM1/matches?scores=USGADOUGM1-9">2022 GA Douglasville Meet 1</a
-        >.
+        <a href="/events/2022/USGADOUGM1/matches?scores=USGADOUGM1-9">
+            2022 GA Douglasville Meet 1
+        </a>.
     </p>
 
     <MatchTable event={data.event} matches={data.matches} />
