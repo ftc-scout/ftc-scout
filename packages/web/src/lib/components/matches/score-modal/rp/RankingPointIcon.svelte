@@ -4,12 +4,16 @@
     import type { RankingPointType } from "@ftc-scout/common";
     import Fa from "$lib/components/ui/Fa.svelte";
 
-    export let rp: RankingPointType;
-    export let active: boolean;
-    export let alliance: Alliance;
+    interface Props {
+        rp: RankingPointType;
+        active: boolean;
+        alliance: Alliance;
+    }
 
-    $: id = rp.id;
-    $: name = rp.name;
+    let { rp, active, alliance }: Props = $props();
+
+    let id = $derived(rp.id);
+    let name = $derived(rp.name);
 </script>
 
 <!-- HTML for this section taken from FTC Event Web. For adding future years, simply add a new branch in the conditional and copy over from FTC Event Web.  -->
@@ -31,7 +35,7 @@
     background-repeat: no-repeat;
     color: #fff;
     font-size: 2em;"
-        />
+></i>
     {:else if id == "movementRp"}
         <Fa size="2x" icon={faRobot} class="fa-solid" />
     {:else if id == "patternRp"}
@@ -48,7 +52,7 @@ background-position: left center, center center, right center;
 background-repeat: no-repeat;
 color: #fff;
     font-size: 2em;"
-        />
+></i>
     {:else if id == "swarmRp"}
         <Fa size="2x" icon={faRobot} class="fa-solid" />
     {:else if id == "pollinator1Rp"}
@@ -64,7 +68,7 @@ color: #fff;
     background-repeat: no-repeat;
     color: #fff;
     font-size: 2em;"
-        />
+></i>
     {:else if id == "pollinator2Rp"}
         <i
             class="fa-solid"
@@ -78,7 +82,7 @@ color: #fff;
     background-repeat: no-repeat;
     color: #fff;
     font-size: 2em;"
-        />
+></i>
     {/if}
 </span>
 

@@ -9,6 +9,11 @@
     import { sendAnalyticsRequest } from "./analytics";
     import "../../static/css/global.css";
     import "../../static/css/form-reset.css";
+    interface Props {
+        children?: import('svelte').Snippet;
+    }
+
+    let { children }: Props = $props();
 
     if (browser) {
         // Svelte uses window.scrollTo to emulate the scroll resetting when navigation. However we
@@ -44,9 +49,9 @@
 <Sidebar />
 
 <!-- Autofocus allows the document to be scrolled immediately without having to click. -->
-<!-- svelte-ignore a11y-autofocus -->
+<!-- svelte-ignore a11y_autofocus -->
 <div id="content" tabindex="-1" autofocus>
-    <slot />
+    {@render children?.()}
 </div>
 
 <OfflineNotice />

@@ -7,12 +7,16 @@
 
     type T = $$Generic;
 
-    export let data: StatData<T>;
-    export let stat: StatColumn<T>;
-    export let focusedTeam: number | null;
+    interface Props {
+        data: StatData<T>;
+        stat: StatColumn<T>;
+        focusedTeam: number | null;
+    }
 
-    $: eventCode = "eventCode" in (data.data as any) ? (data.data as any).eventCode : null;
-    $: val = stat.getValue(data);
+    let { data, stat, focusedTeam }: Props = $props();
+
+    let eventCode = $derived("eventCode" in (data.data as any) ? (data.data as any).eventCode : null);
+    let val = $derived(stat.getValue(data));
 </script>
 
 {#if val == null}

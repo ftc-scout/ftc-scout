@@ -5,15 +5,25 @@
 
     type T = $$Generic;
 
-    export let data: StatData<T>[];
-    export let focusedTeam: number | null;
 
-    export let stats: StatColumn<T>[];
-    export let currentSort: { id: string; dir: SortDir };
-    export let rankStat: StatColumn<T> | null;
+    interface Props {
+        data: StatData<T>[];
+        focusedTeam: number | null;
+        stats: StatColumn<T>[];
+        currentSort: { id: string; dir: SortDir };
+        rankStat: StatColumn<T> | null;
+    }
+
+    let {
+        data,
+        focusedTeam,
+        stats,
+        currentSort,
+        rankStat
+    }: Props = $props();
 </script>
 
-<table class:no-data={stats.length == 0}>
+<table class={{ 'no-data': stats.length == 0 }}>
     {#if stats.length}
         <StatHeader {stats} {currentSort} {rankStat} on:change_sort on:move_column />
     {/if}

@@ -4,25 +4,36 @@
     import Fa from "$lib/components/ui/Fa.svelte";
     import { sidebarOpen } from "./Sidebar.svelte";
 
-    export let icon: IconDefinition;
-    export let name: string;
-    export let link: string;
-    export let strict = false;
-    export let internal = true;
-    export let newTab: boolean | null = null;
+    interface Props {
+        icon: IconDefinition;
+        name: string;
+        link: string;
+        strict?: boolean;
+        internal?: boolean;
+        newTab?: boolean | null;
+    }
 
-    $: activePath = "/" + link.split("/")[1];
-    $: active = strict
+    let {
+        icon,
+        name,
+        link,
+        strict = false,
+        internal = true,
+        newTab = null
+    }: Props = $props();
+
+    let activePath = $derived("/" + link.split("/")[1]);
+    let active = $derived(strict
         ? $page.url.pathname == activePath && internal
-        : $page.url.pathname.startsWith(activePath) && internal;
+        : $page.url.pathname.startsWith(activePath) && internal);
 </script>
 
 <a
     href={link}
-    class:active
+    class={{ active }}
     target={newTab ? "_blank" : null}
     rel={newTab ? "noreferrer" : null}
-    on:click={() => ($sidebarOpen = false)}
+    onclick={() => ($sidebarOpen = false)}
 >
     <Fa {icon} fw size="1.25x" />
     {name}

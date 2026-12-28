@@ -4,10 +4,21 @@
     import { fade } from "svelte/transition";
     import { clickOutside, quickFocus } from "../util/directives";
 
-    export let shown = false;
-    export let titleText: string;
-    export let closeText = "Close";
-    export let close: (() => void) | null = null;
+    interface Props {
+        shown?: boolean;
+        titleText: string;
+        closeText?: string;
+        close?: (() => void) | null;
+        children?: import('svelte').Snippet;
+    }
+
+    let {
+        shown = $bindable(false),
+        titleText,
+        closeText = "Close",
+        close = null,
+        children
+    }: Props = $props();
 
     function _close() {
         if (close == null) {
@@ -18,19 +29,19 @@
     }
 </script>
 
-<svelte:body on:keydown={(e) => (e.key == "Escape" ? _close() : undefined)} />
+<svelte:body onkeydown={(e) => (e.key == "Escape" ? _close() : undefined)} />
 
 {#if shown}
     <div transition:fade={{ duration: 100 }} class="outer-wrapper">
-        <div class="content-wrapper" use:clickOutside on:click_outside={_close}>
+        <div class="content-wrapper" use:clickOutside onclick_outside={_close}>
             <div class="title-wrapper">
                 <span>{titleText}</span>
-                <button class="x" on:click={_close}> <Fa icon={faXmark} size="1.5x" /> </button>
+                <button class="x" onclick={_close}> <Fa icon={faXmark} size="1.5x" /> </button>
             </div>
             <div class="scroll-wrapper" tabindex="-1" use:quickFocus>
-                <slot />
+                {@render children?.()}
             </div>
-            <button class="close" on:click={_close}> {closeText} </button>
+            <button class="close" onclick={_close}> {closeText} </button>
         </div>
     </div>
 {/if}

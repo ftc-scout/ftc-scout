@@ -7,11 +7,15 @@
     import BioBuzzFlowers from "./2026/BioBuzzFlowers.svelte";
     import type { SimpleTeamMatchParticipation } from "./2022/HoverInfo.svelte";
 
-    export let scores: FullMatchFragment["scores"];
-    export let teams: SimpleTeamMatchParticipation[];
-    export let matchDescription: string;
+    interface Props {
+        scores: FullMatchFragment["scores"];
+        teams: SimpleTeamMatchParticipation[];
+        matchDescription: string;
+    }
 
-    let shown2022 = false;
+    let { scores, teams, matchDescription }: Props = $props();
+
+    let shown2022 = $state(false);
 </script>
 
 {#if scores && scores.__typename == "MatchScores2022"}

@@ -7,12 +7,23 @@
     import SeasonSelect from "$lib/components/ui/form/SeasonSelect.svelte";
     import SearchInput from "$lib/components/ui/form/SearchInput.svelte";
 
-    export let season: Season;
-    export let region: RegionOption;
-    export let eventType: EventTypeOption;
-    export let start: Date | null;
-    export let end: Date | null;
-    export let searchText: string;
+    interface Props {
+        season: Season;
+        region: RegionOption;
+        eventType: EventTypeOption;
+        start: Date | null;
+        end: Date | null;
+        searchText: string;
+    }
+
+    let {
+        season = $bindable(),
+        region = $bindable(),
+        eventType = $bindable(),
+        start = $bindable(),
+        end = $bindable(),
+        searchText = $bindable()
+    }: Props = $props();
 </script>
 
 <Form id="season-search" style="col">

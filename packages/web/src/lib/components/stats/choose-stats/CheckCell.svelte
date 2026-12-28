@@ -5,9 +5,13 @@
 
     type T = $$Generic;
 
-    export let column: StatSectionColumn;
-    export let selectedStats: string[];
-    export let id: string;
+    interface Props {
+        column: StatSectionColumn;
+        selectedStats: string[];
+        id: string;
+    }
+
+    let { column, selectedStats, id }: Props = $props();
 
     let dispatch = createEventDispatcher();
 

@@ -1,27 +1,44 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     export const TAB_CONTEXT = {};
 </script>
 
 <script lang="ts">
+    import { run, preventDefault } from 'svelte/legacy';
+
     import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
     import { setContext } from "svelte";
     import { writable } from "svelte/store";
     import Card from "../Card.svelte";
     import Fa from "$lib/components/ui/Fa.svelte";
 
-    export let tabs: [icon: IconDefinition, name: string, id: string, shown: boolean][];
-    $: shownTabs = tabs.filter((n) => n[3]);
 
-    export let selectedTab: string;
+    interface Props {
+        tabs: [icon: IconDefinition, name: string, id: string, shown: boolean][];
+        selectedTab: string;
+        children?: import('svelte').Snippet;
+        empty?: import('svelte').Snippet;
+    }
+
+    let {
+        tabs,
+        selectedTab = $bindable(),
+        children,
+        empty
+    }: Props = $props();
     let selectedTabStore = writable(selectedTab);
-    $: $selectedTabStore = selectedTab;
     setContext(TAB_CONTEXT, selectedTabStore);
 
-    $: if (!shownTabs.some((t) => t[2] == selectedTab) && shownTabs.length)
-        selectedTab = shownTabs[0][2];
 
-    let tabsWidth = 0;
-    let cardWidth = 0;
+    let tabsWidth = $state(0);
+    let cardWidth = $state(0);
+    let shownTabs = $derived(tabs.filter((n) => n[3]));
+    run(() => {
+        if (!shownTabs.some((t) => t[2] == selectedTab) && shownTabs.length)
+            selectedTab = shownTabs[0][2];
+    });
+    run(() => {
+        $selectedTabStore = selectedTab;
+    });
 </script>
 
 {#if shownTabs.length}
@@ -29,9 +46,8 @@
         <div class="tabs" bind:offsetWidth={tabsWidth}>
             {#each shownTabs as [icon, name, id]}
                 <a
-                    class="tab"
-                    class:selected={id == selectedTab}
-                    on:click|preventDefault={() => (selectedTab = id)}
+                    class={['tab', { selected: id == selectedTab }]}
+                    onclick={preventDefault(() => (selectedTab = id))}
                     href={id}
                 >
                     <Fa {icon} />
@@ -41,15 +57,14 @@
         </div>
 
         <div
-            class="card"
-            class:flat-top={shownTabs[0][2] == selectedTab && cardWidth <= tabsWidth}
+            class={['card', { 'flat-top': shownTabs[0][2] == selectedTab && cardWidth <= tabsWidth }]}
             bind:offsetWidth={cardWidth}
         >
-            <slot />
+            {@render children?.()}
         </div>
     </Card>
 {:else}
-    <slot name="empty" />
+    {@render empty?.()}
 {/if}
 
 <style>
@@ -93,7 +108,7 @@
     }
 
     /* Far left tab shows "under" the card where the border radius is, so extend hover color down */
-    .tabs:has(.tab:first-child:hover:not(.selected)):after {
+    .tabs:has(:global(.tab:first-child:hover:not(.selected))):after {
         position: absolute;
         content: "";
         background: var(--tab-hover-color);

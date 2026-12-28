@@ -10,9 +10,9 @@
     const MAX = 110;
     const SLOP = 10;
 
-    let pull = 0;
-    let dragging = false;
-    let reloading = false;
+    let pull = $state(0);
+    let dragging = $state(false);
+    let reloading = $state(false);
 
     /** Touches in a modal, the focused team bar or a scrolled inner list aren't pulling the page. */
     function canPull(target: EventTarget | null, content: HTMLElement): boolean {
@@ -83,10 +83,7 @@
 </script>
 
 <div
-    class="pull"
-    class:dragging
-    class:ready={pull >= TRIGGER}
-    class:reloading
+    class={['pull', { dragging, ready: pull >= TRIGGER, reloading }]}
     style:--pull="{pull}px"
     style:opacity={reloading ? 1 : Math.min(1, pull / TRIGGER)}
     aria-hidden="true"

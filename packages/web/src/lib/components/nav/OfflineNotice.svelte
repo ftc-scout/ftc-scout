@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { run } from 'svelte/legacy';
+
     import { browser } from "$app/environment";
     import { page } from "$app/stores";
     import { UNREACHABLE } from "$lib/constants";
@@ -6,17 +8,19 @@
     import { online } from "$lib/pwa/online";
     import { keptLine } from "$lib/pwa/shown";
 
-    $: line = keptLine($kept, browser && !$online, UNREACHABLE, new Date());
-    $: shown = !!line && !$page.error;
+    let line = $derived(keptLine($kept, browser && !$online, UNREACHABLE, new Date()));
+    let shown = $derived(!!line && !$page.error);
 
     // Other things fixed to the bottom (FocusedTeam) move up by this much
-    let height = 0;
-    $: if (browser) {
-        document.documentElement.style.setProperty(
-            "--offline-notice-height",
-            shown ? `${height}px` : "0px"
-        );
-    }
+    let height = $state(0);
+    run(() => {
+        if (browser) {
+            document.documentElement.style.setProperty(
+                "--offline-notice-height",
+                shown ? `${height}px` : "0px"
+            );
+        }
+    });
 </script>
 
 {#if shown}

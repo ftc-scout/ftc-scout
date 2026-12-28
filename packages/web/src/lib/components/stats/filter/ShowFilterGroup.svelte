@@ -1,4 +1,5 @@
 <script lang="ts">
+    import ShowFilterGroup from './ShowFilterGroup.svelte';
     import { slide } from "svelte/transition";
     import Fa from "$lib/components/ui/Fa.svelte";
     import { faFolderPlus, faPlus, faXmark } from "@fortawesome/free-solid-svg-icons";
@@ -15,11 +16,15 @@
 
     type T = $$Generic;
 
-    export let stats: StatSet<T>;
-    export let group: FilterGroup;
-    export let depth = 0;
+    interface Props {
+        stats: StatSet<T>;
+        group: FilterGroup;
+        depth?: number;
+    }
 
-    let childCount = countChildrenForSidebar(group);
+    let { stats, group = $bindable(), depth = 0 }: Props = $props();
+
+    let childCount = $state(countChildrenForSidebar(group));
     function computeChildCount() {
         childCount = countChildrenForSidebar(group);
     }
@@ -56,8 +61,7 @@
 </script>
 
 <li
-    class="wrap"
-    class:not-root={depth != 0}
+    class={['wrap', { 'not-root': depth != 0 }]}
     style:--depth={depth}
     style:--children={childCount}
     transition:slide|global={{ duration: 350 }}
@@ -73,20 +77,20 @@
     />
 
     <div class="buttons">
-        <button title="Add Condition" on:click={addCondition}> <Fa icon={faPlus} fw /> </button>
-        <button title="Add Group" on:click={addGroup}> <Fa icon={faFolderPlus} fw /> </button>
+        <button title="Add Condition" onclick={addCondition}> <Fa icon={faPlus} fw /> </button>
+        <button title="Add Group" onclick={addGroup}> <Fa icon={faFolderPlus} fw /> </button>
         {#if depth != 0}
-            <button title="Remove" on:click={() => dispatch("remove")}>
+            <button title="Remove" onclick={() => dispatch("remove")}>
                 <Fa icon={faXmark} fw />
             </button>
         {/if}
     </div>
 </li>
 
-<ul class:not-root={depth != 0}>
+<ul class={{ 'not-root': depth != 0 }}>
     {#each group.children as child, i (child.id)}
         {#if child.ty == "group"}
-            <svelte:self
+            <ShowFilterGroup
                 {stats}
                 bind:group={child.group}
                 depth={depth + 1}

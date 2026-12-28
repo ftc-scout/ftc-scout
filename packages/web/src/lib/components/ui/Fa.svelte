@@ -1,31 +1,43 @@
 <script lang="ts">
     import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
 
-    let clazz = "";
-    export { clazz as class };
-    export let icon: IconDefinition;
+    
 
-    /** Applied after `size`, to prioritize font-size. */
-    export let style = "";
+    
 
-    /** `xs`, `sm`, `lg`, or a multiple of the font size like `1.5x`. */
-    export let size: "xs" | "sm" | "lg" | `${number}x` | undefined = undefined;
+    
 
-    export let color: string | null | undefined = undefined;
-    export let fw = false; // fixed width, all icons are equally high but wide, fixes at 1.25em
+    interface Props {
+        class?: string;
+        icon: IconDefinition;
+        /** Applied after `size`, to prioritize font-size. */
+        style?: string;
+        /** `xs`, `sm`, `lg`, or a multiple of the font size like `1.5x`. */
+        size?: "xs" | "sm" | "lg" | `${number}x` | undefined;
+        color?: string | null | undefined;
+        fw?: boolean; // fixed width, all icons are equally high but wide, fixes at 1.25em
+    }
+
+    let {
+        class: clazz = "",
+        icon,
+        style = "",
+        size = undefined,
+        color = undefined,
+        fw = false
+    }: Props = $props();
 
     // [width, height, ligatures, unicode, path]
-    $: [width, height, , , path] = icon.icon;
-    $: fill = color || "currentColor";
-    $: sizeClass = size == "xs" || size == "sm" || size == "lg" ? size : "";
-    $: css = [size?.endsWith("x") && `font-size:${size.slice(0, -1)}em`, style]
+    let [width, height, , , path] = $derived(icon.icon);
+    let fill = $derived(color || "currentColor");
+    let sizeClass = $derived(size == "xs" || size == "sm" || size == "lg" ? size : "");
+    let css = $derived([size?.endsWith("x") && `font-size:${size.slice(0, -1)}em`, style]
         .filter(Boolean)
-        .join(";");
+        .join(";"));
 </script>
 
 <svg
-    class="fa {sizeClass} {clazz}"
-    class:fw
+    class={[['fa ', sizeClass, ' ', clazz].join(''), { fw }]}
     style={css || undefined}
     viewBox="0 0 {width} {height}"
     aria-hidden="true"

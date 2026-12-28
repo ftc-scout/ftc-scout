@@ -25,7 +25,7 @@
 
 <b>
     <span>Navigate</span>
-    <button on:click={() => ($sidebarOpen = false)}>
+    <button onclick={() => ($sidebarOpen = false)}>
         <Fa icon={faClose} size="1.75x" style="margin-right: var(--md-gap)" />
     </button>
 </b>

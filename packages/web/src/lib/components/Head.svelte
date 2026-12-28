@@ -2,14 +2,25 @@
     import { page } from "$app/stores";
     import { IS_DEV } from "$lib/constants";
 
-    export let title: string;
-    export let description: string =
-        "FTCScout is a new way to track and scout FIRST Tech Challenge, providing advanced statistics and data on all aspects of FTC.";
-    export let image = "/head/banner.png";
-    export let url: string | null = null;
-    export let canonical: string | null = null;
+    interface Props {
+        title: string;
+        description?: string;
+        image?: string;
+        url?: string | null;
+        canonical?: string | null; // import { env } from "$env/dynamic/public";
+        children?: import('svelte').Snippet;
+    }
 
-    // import { env } from "$env/dynamic/public";
+    let {
+        title,
+        description = "FTCScout is a new way to track and scout FIRST Tech Challenge, providing advanced statistics and data on all aspects of FTC.",
+        image = "/head/banner.png",
+        url = null,
+        canonical = null,
+        children
+    }: Props = $props();
+
+    
     // const endpoint = `http${IS_DEV ? "" : "s"}://${env.PUBLIC_SERVER_ORIGIN}`;
 </script>
 
@@ -47,5 +58,5 @@
         <link rel="canonical" href={"https://ftcscout.org" + canonical} />
     {/if}
 
-    <slot />
+    {@render children?.()}
 </svelte:head>

@@ -1,16 +1,27 @@
 <script lang="ts">
-    export let venue: string | null = null;
-    export let city: string;
-    export let state: string;
-    export let country: string;
 
-    export let __typename: "Location" | undefined = undefined;
     __typename;
 
-    export let link = true;
+    interface Props {
+        venue?: string | null;
+        city: string;
+        state: string;
+        country: string;
+        __typename?: "Location" | undefined;
+        link?: boolean;
+    }
 
-    $: computedVenue = venue ? `${venue}, ` : "";
-    $: href = `https://www.google.com/maps/search/?api=1&query=${computedVenue}${city}, ${state}, ${country}`;
+    let {
+        venue = null,
+        city,
+        state,
+        country,
+        __typename = undefined,
+        link = true
+    }: Props = $props();
+
+    let computedVenue = $derived(venue ? `${venue}, ` : "");
+    let href = $derived(`https://www.google.com/maps/search/?api=1&query=${computedVenue}${city}, ${state}, ${country}`);
 </script>
 
 {#if link}

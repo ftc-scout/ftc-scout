@@ -5,9 +5,13 @@
 
     type T = $$Generic;
 
-    export let selectedStats: string[];
-    export let stats: StatSet<T>;
-    export let shown = false;
+    interface Props {
+        selectedStats: string[];
+        stats: StatSet<T>;
+        shown?: boolean;
+    }
+
+    let { selectedStats, stats, shown = $bindable(false) }: Props = $props();
 </script>
 
 <Modal bind:shown titleText="Choose Statistics">

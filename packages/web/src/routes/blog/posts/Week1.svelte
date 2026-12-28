@@ -8,9 +8,15 @@
 </script>
 
 <BlogTemplate slug="worst-surrogacy">
-    <svelte:fragment slot="title">The Search for the Worst Surrogacy</svelte:fragment>
-    <svelte:fragment slot="author">Daniel James</svelte:fragment>
-    <svelte:fragment slot="date">October 14, 2022</svelte:fragment>
+    {#snippet title()}
+        The Search for the Worst Surrogacy
+    {/snippet}
+    {#snippet author()}
+        Daniel James
+    {/snippet}
+    {#snippet date()}
+        October 14, 2022
+    {/snippet}
 
     <p>
         When the number of teams at an FTC doesn’t allow every team to play exactly five matches and

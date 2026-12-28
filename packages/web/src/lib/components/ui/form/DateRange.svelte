@@ -2,14 +2,23 @@
     import { DESCRIPTORS, type Season } from "@ftc-scout/common";
     import DateInput from "./DateInput.svelte";
 
-    export let id: string | null = null;
 
-    export let start: Date | null;
-    export let end: Date | null;
-    export let season: Season;
+    interface Props {
+        id?: string | null;
+        start: Date | null;
+        end: Date | null;
+        season: Season;
+    }
 
-    $: min = DESCRIPTORS[season].firstDate;
-    $: max = DESCRIPTORS[season].lastDate;
+    let {
+        id = null,
+        start = $bindable(),
+        end = $bindable(),
+        season
+    }: Props = $props();
+
+    let min = $derived(DESCRIPTORS[season].firstDate);
+    let max = $derived(DESCRIPTORS[season].lastDate);
 </script>
 
 <div>

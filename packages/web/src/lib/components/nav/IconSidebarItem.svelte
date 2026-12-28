@@ -3,10 +3,19 @@
     import type { IconDefinition as IconDefinition2 } from "@fortawesome/free-brands-svg-icons";
     import Fa from "$lib/components/ui/Fa.svelte";
 
-    export let icon: IconDefinition1 | IconDefinition2;
-    export let name: string;
-    export let link: string;
-    export let newTab: boolean | null = null;
+    interface Props {
+        icon: IconDefinition1 | IconDefinition2;
+        name: string;
+        link: string;
+        newTab?: boolean | null;
+    }
+
+    let {
+        icon,
+        name,
+        link,
+        newTab = null
+    }: Props = $props();
 </script>
 
 <a href={link} title={name} target={newTab ? "_blank" : null} rel={newTab ? "noreferrer" : null}>

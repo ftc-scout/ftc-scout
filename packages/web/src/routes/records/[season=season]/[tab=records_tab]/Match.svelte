@@ -8,25 +8,29 @@
     import { PAGE_SIZE } from "./+page.svelte";
     import { getMatchScoresForAlliance } from "../../../../lib/components/stats/getMatchScores";
 
-    $: season = +$page.params.season! as Season;
-    export let matchData: PageData["matchData"];
-    export let focusedTeam: number | null;
+    let season = $derived(+$page.params.season! as Season);
+    interface Props {
+        matchData: PageData["matchData"];
+        focusedTeam: number | null;
+    }
+
+    let { matchData, focusedTeam }: Props = $props();
 
     // Undefined while the other tab is shown.
-    $: matchStore = matchData ?? (readable(null) as NonNullable<typeof matchData>);
-    $: info = $matchStore?.data.matchRecords;
-    $: data = info?.data?.map((d) => ({
+    let matchStore = $derived(matchData ?? (readable(null) as NonNullable<typeof matchData>));
+    let info = $derived($matchStore?.data.matchRecords);
+    let data = $derived(info?.data?.map((d) => ({
         data: getMatchScoresForAlliance(d.data.match, d.data.alliance),
         filterRank: d.filterRank,
         filterSkipRank: d.filterSkipRank,
         noFilterRank: d.noFilterRank,
         noFilterSkipRank: d.noFilterSkipRank,
-    }));
+    })));
 
-    $: descriptor = DESCRIPTORS[season];
-    $: stats = getMatchStatSet(season, false);
-    $: totalPoints = descriptor.pensSubtract ? "totalPointsThis" : "totalPointsNpThis";
-    $: defaultStats = [
+    let descriptor = $derived(DESCRIPTORS[season]);
+    let stats = $derived(getMatchStatSet(season, false));
+    let totalPoints = $derived(descriptor.pensSubtract ? "totalPointsThis" : "totalPointsNpThis");
+    let defaultStats = $derived([
         totalPoints,
         "autoPointsThis",
         "dcPointsThis",
@@ -37,12 +41,12 @@
         "event",
         "matchNum",
         "alliance",
-    ];
-    $: defaultSort = { id: totalPoints, dir: SortDir.Desc };
+    ]);
+    let defaultSort = $derived({ id: totalPoints, dir: SortDir.Desc });
 
-    $: filename = `${season}_Match_Records`;
-    $: title = `${season} Match Records`;
-    $: csv = { filename, title };
+    let filename = $derived(`${season}_Match_Records`);
+    let title = $derived(`${season} Match Records`);
+    let csv = $derived({ filename, title });
 </script>
 
 {#if info && data}

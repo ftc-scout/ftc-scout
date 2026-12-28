@@ -1,4 +1,4 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     import { NectarType } from "$lib/graphql/generated/graphql-operations";
 
     type Side = "red" | "blue";
@@ -37,10 +37,14 @@
         { __typename: "MatchScores2026" }
     >;
 
-    export let scores: Scores2026;
+    interface Props {
+        scores: Scores2026;
+    }
 
-    $: openSections = SM_OPEN_SECTIONS[scores.season as Season];
-    $: open = !!$openSections["flowers"];
+    let { scores }: Props = $props();
+
+    let openSections = $derived(SM_OPEN_SECTIONS[scores.season as Season]);
+    let open = $derived(!!$openSections["flowers"]);
 
     const POLLEN_PX = 28;
     const NECTAR_PX = 34;
@@ -60,23 +64,23 @@
     };
 
     // Both alliances have the field, just use red
-    $: field = scores.red;
-    $: flowers = [
+    let field = $derived(scores.red);
+    let flowers = $derived([
         { name: "Red Alliance", stack: field.redAllianceFlowerState },
         { name: "Blue Alliance", stack: field.blueAllianceFlowerState },
         { name: "Scoring", stack: field.scoringFlowerState },
         { name: "Audience", stack: field.audienceFlowerState },
-    ].map((f) => ({ ...f, stack: f.stack ?? [], ...flowerPoints(f.stack ?? []) }));
+    ].map((f) => ({ ...f, stack: f.stack ?? [], ...flowerPoints(f.stack ?? []) })));
 
-    $: total = {
+    let total = $derived({
         red: flowers.reduce((sum, f) => sum + f.points.red, 0),
         blue: flowers.reduce((sum, f) => sum + f.points.blue, 0),
-    };
+    });
 
-    $: flowerHeight = Math.max(
+    let flowerHeight = $derived(Math.max(
         stackHeight(Array(4).fill(NectarType.Pollen)),
         ...flowers.map((f) => stackHeight(f.stack))
-    );
+    ));
 
     function piecesText(stack: (NectarType | null)[]): string {
         if (!stack.length) return "Empty";
@@ -108,7 +112,7 @@
             class="heading"
             aria-expanded={open}
             aria-controls="flowers-body"
-            on:click={() => ($openSections["flowers"] = !open)}
+            onclick={() => ($openSections["flowers"] = !open)}
         >
             <span class="title">
                 <Fa
@@ -120,7 +124,7 @@
                 Flowers
             </span>
             {#each SIDES as s}
-                <span class="data {s}" class:zero={!total[s]}>
+                <span class={[['data ', s].join(''), { zero: !total[s] }]}>
                     <span class="sr-only">{SIDE_NAME[s]} total:</span>
                     {total[s]}
                 </span>
@@ -128,15 +132,13 @@
         </button>
     </h3>
 
-    <div id="flowers-body" class="body" class:open>
+    <div id="flowers-body" class={['body', { open }]}>
         <div class="body-inner">
             <ul class="grid">
                 {#each flowers as f}
                     <li>
                         <div
-                            class="flower"
-                            class:red={f.owner == "red"}
-                            class:blue={f.owner == "blue"}
+                            class={['flower', { red: f.owner == "red", blue: f.owner == "blue" }]}
                             style:height="{flowerHeight}px"
                             role="img"
                             aria-label="{f.name} flower. {piecesText(f.stack)}"
@@ -144,7 +146,7 @@
                         >
                             {#each f.stack as el}
                                 <span class="ball-wrap">
-                                    <span class="ball {sideOf(el) ?? 'pollen'}" />
+                                    <span class="ball {sideOf(el) ?? 'pollen'}"></span>
                                 </span>
                             {/each}
                         </div>
@@ -170,13 +172,13 @@
 
             <p class="legend" aria-hidden="true">
                 <span class="key">
-                    <span class="ball-wrap"><span class="ball pollen" /></span> Pollen
+                    <span class="ball-wrap"><span class="ball pollen"></span></span> Pollen
                 </span>
                 <span class="key">
-                    <span class="ball-wrap"><span class="ball red" /></span> Red Nectar
+                    <span class="ball-wrap"><span class="ball red"></span></span> Red Nectar
                 </span>
                 <span class="key">
-                    <span class="ball-wrap"><span class="ball blue" /></span> Blue Nectar
+                    <span class="ball-wrap"><span class="ball blue"></span></span> Blue Nectar
                 </span>
             </p>
         </div>

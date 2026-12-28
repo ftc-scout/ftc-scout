@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { run } from 'svelte/legacy';
+
     import {
         NonRankStatColumn,
         RankTy,
@@ -20,36 +22,52 @@
 
     type T = $$Generic;
 
-    export let data: StatData<T>[];
-    export let stats: StatSet<T>;
-    export let focusedTeam: number | null;
-    export let rankTy: RankTy;
-    export let showRank: boolean;
-    export let includeSkipRankTys: boolean = false;
 
-    export let shownStats: NonRankStatColumn<T>[];
-    export let currentSort: { id: string; dir: SortDir };
-    export let filter: FilterGroup | null;
 
-    export let isDefaultStats: boolean;
 
-    export let csv: { filename: string; title: string };
+    interface Props {
+        data: StatData<T>[];
+        stats: StatSet<T>;
+        focusedTeam: number | null;
+        rankTy: RankTy;
+        showRank: boolean;
+        includeSkipRankTys?: boolean;
+        shownStats: NonRankStatColumn<T>[];
+        currentSort: { id: string; dir: SortDir };
+        filter: FilterGroup | null;
+        isDefaultStats: boolean;
+        csv: { filename: string; title: string };
+    }
+
+    let {
+        data,
+        stats,
+        focusedTeam,
+        rankTy = $bindable(),
+        showRank,
+        includeSkipRankTys = false,
+        shownStats,
+        currentSort,
+        filter,
+        isDefaultStats,
+        csv
+    }: Props = $props();
 
     let dispatch = createEventDispatcher();
 
-    let viewStatsModalShown = false;
-    let viewStatsData: StatData<T>;
+    let viewStatsModalShown = $state(false);
+    let viewStatsData: StatData<T> = $state();
 
     function rowClick(e: CustomEvent) {
         viewStatsModalShown = true;
         viewStatsData = e.detail;
     }
 
-    let chooseStatsModalShown = false;
-    let filtersShown = false;
+    let chooseStatsModalShown = $state(false);
+    let filtersShown = $state(false);
 
-    let skip: "skip" | "keep";
-    let rankAfterFilters: "yes" | "no";
+    let skip: "skip" | "keep" = $state();
+    let rankAfterFilters: "yes" | "no" = $state();
 
     function updateRankComponents(t: RankTy) {
         skip = t == RankTy.FilterSkip || t == RankTy.NoFilterSkip ? "skip" : "keep";
@@ -64,8 +82,12 @@
         }
     }
 
-    $: updateRankComponents(rankTy);
-    $: computeRankTy(skip, rankAfterFilters);
+    run(() => {
+        updateRankComponents(rankTy);
+    });
+    run(() => {
+        computeRankTy(skip, rankAfterFilters);
+    });
 </script>
 
 <ViewStatsModal bind:shown={viewStatsModalShown} {stats} data={viewStatsData?.data} />
@@ -77,7 +99,7 @@
 />
 <FilterModal bind:shown={filtersShown} root={filter} {stats} on:new-filter />
 
-<div class="controls" class:extras={!isDefaultStats || filter != null}>
+<div class={['controls', { extras: !isDefaultStats || filter != null }]}>
     <Button icon={faEdit} on:click={() => (chooseStatsModalShown = true)}>Statistics</Button>
     {#if !isDefaultStats}
         <Button icon={faXmark} on:click={() => dispatch("reset-stats")}>Reset Stats</Button>

@@ -1,4 +1,4 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     export function cycleSortDir(dir: SortDir | null): SortDir | null {
         switch (dir) {
             case null:
@@ -23,17 +23,24 @@
 </script>
 
 <script lang="ts">
+    import { createBubbler } from 'svelte/legacy';
+
+    const bubble = createBubbler();
     import { faSort, faSortAsc, faSortDesc } from "@fortawesome/free-solid-svg-icons";
     import { SortDir } from "@ftc-scout/common";
     import Fa from "$lib/components/ui/Fa.svelte";
 
-    export let sort: SortDir | null = null;
-    export let name: string;
+    interface Props {
+        sort?: SortDir | null;
+        name: string;
+    }
 
-    $: icon = sort == null ? faSort : sort == SortDir.Desc ? faSortDesc : faSortAsc;
+    let { sort = null, name }: Props = $props();
+
+    let icon = $derived(sort == null ? faSort : sort == SortDir.Desc ? faSortDesc : faSortAsc);
 </script>
 
-<button on:click aria-label="Sort by {name}">
+<button onclick={bubble('click')} aria-label="Sort by {name}">
     <Fa {icon} />
 </button>
 

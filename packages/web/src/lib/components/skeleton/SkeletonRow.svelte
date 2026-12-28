@@ -1,9 +1,13 @@
 <script lang="ts">
     import Card from "../Card.svelte";
 
-    export let rows: number;
-    export let card = true;
-    export let header = true;
+    interface Props {
+        rows: number;
+        card?: boolean;
+        header?: boolean;
+    }
+
+    let { rows, card = true, header = true }: Props = $props();
 
     const lens = ["90%", "75%", "60%", "80%"];
 </script>
@@ -11,18 +15,18 @@
 {#if card}
     <Card>
         {#if header}
-            <span class="title" />
+            <span class="title"></span>
         {/if}
         {#each Array(rows) as _, i}
-            <span style:width={lens[i % lens.length]} />
+            <span style:width={lens[i % lens.length]}></span>
         {/each}
     </Card>
 {:else}
     {#if header}
-        <span class="title" />
+        <span class="title"></span>
     {/if}
     {#each Array(rows) as _, i}
-        <span style:width={lens[i % lens.length]} />
+        <span style:width={lens[i % lens.length]}></span>
     {/each}
 {/if}
 

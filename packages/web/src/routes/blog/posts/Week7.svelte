@@ -3,9 +3,15 @@
 </script>
 
 <BlogTemplate slug="change-log">
-    <svelte:fragment slot="title">FTC<em>Scout</em> Season 2: What's New</svelte:fragment>
-    <svelte:fragment slot="author">Daniel James</svelte:fragment>
-    <svelte:fragment slot="date">October 15, 2023</svelte:fragment>
+    {#snippet title()}
+        FTC<em>Scout</em> Season 2: What's New
+    {/snippet}
+    {#snippet author()}
+        Daniel James
+    {/snippet}
+    {#snippet date()}
+        October 15, 2023
+    {/snippet}
 
     <p>
         This offseason we rewrote FTC<em>Scout</em> from the ground up. In the process we made many improvements,

@@ -3,14 +3,19 @@
     import { REQUESTED_WIDTH } from "./WidthProvider.svelte";
     import type { Readable } from "svelte/store";
 
-    export let style = "";
-    export let classList = "";
+    interface Props {
+        style?: string;
+        classList?: string;
+        children?: import('svelte').Snippet;
+    }
+
+    let { style = "", classList = "", children }: Props = $props();
 
     let requestedWidth: Readable<string> = getContext(REQUESTED_WIDTH);
 </script>
 
 <div style:--requested-width={$requestedWidth} {style} class={classList}>
-    <slot />
+    {@render children?.()}
 </div>
 
 <style>

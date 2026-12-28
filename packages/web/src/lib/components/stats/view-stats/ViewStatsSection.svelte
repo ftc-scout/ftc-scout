@@ -5,20 +5,24 @@
 
     type T = $$Generic;
 
-    export let data: T;
-    export let stats: StatSet<T>;
-    export let section: StatSetSection;
+    interface Props {
+        data: T;
+        stats: StatSet<T>;
+        section: StatSetSection;
+    }
 
-    $: colCount = section.columns.length;
-    $: maxLen = Math.max(...section.rows.map((c) => c.val.name.length));
-    $: noChildren = section.rows.every((r) => r.children.length == 0);
+    let { data, stats, section }: Props = $props();
+
+    let colCount = $derived(section.columns.length);
+    let maxLen = $derived(Math.max(...section.rows.map((c) => c.val.name.length)));
+    let noChildren = $derived(section.rows.every((r) => r.children.length == 0));
 </script>
 
 <table
     style:--col-count={colCount}
     style:--name-min-len="{maxLen}ch"
     style:--data-max={colCount == 1 ? "var(--data-percent)" : "0"}
-    class:no-children={noChildren}
+    class={{ 'no-children': noChildren }}
 >
     <ViewStatSectionHeader {section} />
     <tbody>

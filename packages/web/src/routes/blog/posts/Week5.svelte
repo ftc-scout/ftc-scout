@@ -11,9 +11,15 @@
 </script>
 
 <BlogTemplate slug="tie-a-tie">
-    <svelte:fragment slot="title">How To Tie a Tie</svelte:fragment>
-    <svelte:fragment slot="author">Jonah Reinis</svelte:fragment>
-    <svelte:fragment slot="date">February 20, 2023</svelte:fragment>
+    {#snippet title()}
+        How To Tie a Tie
+    {/snippet}
+    {#snippet author()}
+        Jonah Reinis
+    {/snippet}
+    {#snippet date()}
+        February 20, 2023
+    {/snippet}
 
     <p>After much waiting, the Scouting Report hath returned.</p>
 

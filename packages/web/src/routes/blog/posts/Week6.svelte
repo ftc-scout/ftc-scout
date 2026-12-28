@@ -11,9 +11,15 @@
 </script>
 
 <BlogTemplate slug="circuitous-circuits">
-    <svelte:fragment slot="title">Circuitous Circuits</svelte:fragment>
-    <svelte:fragment slot="author">Daniel James</svelte:fragment>
-    <svelte:fragment slot="date">March 10, 2023</svelte:fragment>
+    {#snippet title()}
+        Circuitous Circuits
+    {/snippet}
+    {#snippet author()}
+        Daniel James
+    {/snippet}
+    {#snippet date()}
+        March 10, 2023
+    {/snippet}
 
     <p>
         FTCScout recently started tracking the exact positions of all cones scored in every Power

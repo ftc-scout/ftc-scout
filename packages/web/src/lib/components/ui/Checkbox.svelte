@@ -1,9 +1,16 @@
 <script lang="ts">
-    export let checked = false;
-    export let disabled = false;
+    import { createBubbler } from 'svelte/legacy';
+
+    const bubble = createBubbler();
+    interface Props {
+        checked?: boolean;
+        disabled?: boolean;
+    }
+
+    let { checked = $bindable(false), disabled = false }: Props = $props();
 </script>
 
-<input type="checkbox" bind:checked on:click {disabled} />
+<input type="checkbox" bind:checked onclick={bubble('click')} {disabled} />
 
 <style>
     input {

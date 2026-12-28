@@ -1,30 +1,39 @@
 <script lang="ts">
+    import RemoteScoreLine from './RemoteScoreLine.svelte';
     import type { ScoreModalComponent, Season } from "@ftc-scout/common";
     import type { RemoteScoresTy } from "../MatchScore.svelte";
     import ExpandButton from "../../ExpandButton.svelte";
     import { slide } from "svelte/transition";
     import { SM_OPEN_SECTIONS } from "./ScoreModal.svelte";
 
-    export let scores: RemoteScoresTy;
-    export let prop: ScoreModalComponent;
-    export let children: ScoreModalComponent[] = [];
-    export let heading: boolean = false;
-    export let sub = false;
+    interface Props {
+        scores: RemoteScoresTy;
+        prop: ScoreModalComponent;
+        children?: ScoreModalComponent[];
+        heading?: boolean;
+        sub?: boolean;
+    }
 
-    $: value = prop.getValue(scores);
+    let {
+        scores,
+        prop,
+        children = [],
+        heading = false,
+        sub = false
+    }: Props = $props();
 
-    $: p = sub ? "+" : "";
+    let value = $derived(prop.getValue(scores));
 
-    $: id = prop.id;
-    $: openSections = SM_OPEN_SECTIONS[scores.season as Season];
-    $: shownList = $openSections[id] ? (children ?? []) : [];
+    let p = $derived(sub ? "+" : "");
+
+    let id = $derived(prop.id);
+    let openSections = $derived(SM_OPEN_SECTIONS[scores.season as Season]);
+    let shownList = $derived($openSections[id] ? (children ?? []) : []);
 </script>
 
 <tr
-    class:heading
-    class:sub
-    class:has-subs={children.length}
-    on:click={() => ($openSections[id] = !$openSections[id])}
+    class={{ heading, sub, 'has-subs': children.length }}
+    onclick={() => ($openSections[id] = !$openSections[id])}
     transition:slide={{ duration: 250 }}
 >
     <td class="name">
@@ -36,11 +45,11 @@
         {/if}
         {prop.remoteDisplayName}
     </td>
-    <td class="data" class:zero={value == 0} title={prop.getTitle(scores)}> {p}{value} </td>
+    <td class={['data', { zero: value == 0 }]} title={prop.getTitle(scores)}> {p}{value} </td>
 </tr>
 
 {#each shownList as sub}
-    <svelte:self {scores} prop={sub} sub />
+    <RemoteScoreLine {scores} prop={sub} sub />
 {/each}
 
 <style>

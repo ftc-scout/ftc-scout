@@ -1,8 +1,10 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     export let PAGE_SIZE = 50;
 </script>
 
 <script lang="ts">
+    import { run } from 'svelte/legacy';
+
     import Card from "$lib/components/Card.svelte";
     import WidthProvider from "$lib/components/WidthProvider.svelte";
     import { page } from "$app/stores";
@@ -51,22 +53,28 @@
         }
     }
 
-    let season = +$page.params.season! as Season;
-    let selectedTab = $page.params.tab!;
-    $: go(selectedTab, season);
+    let season = $state(+$page.params.season! as Season);
+    let selectedTab = $state($page.params.tab!);
+    run(() => {
+        go(selectedTab, season);
+    });
 
     afterNavigate(() => {
         season = +$page.params.season! as Season;
         selectedTab = $page.params.tab!;
     });
 
-    export let data: PageData;
-    $: tepData = data.tepData;
-    $: matchData = data.matchData;
+    interface Props {
+        data: PageData;
+    }
 
-    let focusedTeam: number | null = null;
-    let focusedTeamName: string | null;
-    let focusedTeamEvent: string | null;
+    let { data }: Props = $props();
+    let tepData = $derived(data.tepData);
+    let matchData = $derived(data.matchData);
+
+    let focusedTeam: number | null = $state(null);
+    let focusedTeamName: string | null = $state();
+    let focusedTeamEvent: string | null = $state();
     setContext(TEAM_CLICK_ACTION_CTX, (t: number, name: string, event?: string) => {
         if (focusedTeam == t) {
             focusedTeam = null;

@@ -8,11 +8,15 @@
 
     type T = $$Generic;
 
-    export let section: StatSetSection;
+    interface Props {
+        section: StatSetSection;
+    }
 
-    $: colCount = section.columns.length;
-    $: singleGroup = colCount == 1;
-    $: colspan = singleGroup ? 2 : 1;
+    let { section }: Props = $props();
+
+    let colCount = $derived(section.columns.length);
+    let singleGroup = $derived(colCount == 1);
+    let colspan = $derived(singleGroup ? 2 : 1);
 
     let tippy = createTippy({});
 </script>

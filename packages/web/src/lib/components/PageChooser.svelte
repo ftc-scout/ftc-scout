@@ -1,33 +1,41 @@
 <script lang="ts">
+    import { run, createBubbler, preventDefault } from 'svelte/legacy';
+
+    const bubble = createBubbler();
     import { faArrowLeft, faArrowRight } from "@fortawesome/free-solid-svg-icons";
     import Fa from "$lib/components/ui/Fa.svelte";
     import { queryParamUrl } from "../util/search-params/search-params";
     import { PAGE_EC_DC } from "../util/search-params/int";
 
-    export let page: number;
-    export let totalPageCount: number;
+    interface Props {
+        page: number;
+        totalPageCount: number;
+    }
 
-    let inputVal = page;
-    $: inputVal = page;
+    let { page = $bindable(), totalPageCount }: Props = $props();
+
+    let inputVal = $state(page);
+    run(() => {
+        inputVal = page;
+    });
 
     function constrain(p: number): number {
         return Math.max(Math.min(p, totalPageCount), 1);
     }
 
-    $: previousPage = constrain(page - 1);
-    $: nextPage = constrain(page + 1);
+    let previousPage = $derived(constrain(page - 1));
+    let nextPage = $derived(constrain(page + 1));
 
-    $: previousUrl = queryParamUrl("page", PAGE_EC_DC, previousPage);
-    $: nextUrl = queryParamUrl("page", PAGE_EC_DC, nextPage);
+    let previousUrl = $derived(queryParamUrl("page", PAGE_EC_DC, previousPage));
+    let nextUrl = $derived(queryParamUrl("page", PAGE_EC_DC, nextPage));
 </script>
 
-<form class="wrap" on:submit|preventDefault>
+<form class="wrap" onsubmit={preventDefault(bubble('submit'))}>
     <a
-        class="left"
+        class={['left', { disabled: page == 1 }]}
         href={$previousUrl}
-        class:disabled={page == 1}
         aria-disabled={page == 1}
-        on:click|preventDefault={() => (page = previousPage)}
+        onclick={preventDefault(() => (page = previousPage))}
         aria-label="Previous Page"
     >
         <Fa icon={faArrowLeft} />
@@ -39,19 +47,18 @@
             bind:value={inputVal}
             min="1"
             max={totalPageCount}
-            on:focusout={() => (page = constrain(inputVal))}
-            on:keypress={(e) => {
+            onfocusout={() => (page = constrain(inputVal))}
+            onkeypress={(e) => {
                 if (e.code == "Enter") page = constrain(inputVal);
             }}
         />
         <span>/ {totalPageCount}</span>
     </div>
     <a
-        class="right"
+        class={['right', { disabled: page == totalPageCount }]}
         href={$nextUrl}
-        class:disabled={page == totalPageCount}
         aria-disabled={page == totalPageCount}
-        on:click|preventDefault={() => (page = nextPage)}
+        onclick={preventDefault(() => (page = nextPage))}
         aria-label="Next Page"
     >
         <Fa icon={faArrowRight} />

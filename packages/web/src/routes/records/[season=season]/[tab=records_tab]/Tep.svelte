@@ -7,19 +7,23 @@
     import SkeletonRow from "$lib/components/skeleton/SkeletonRow.svelte";
     import { PAGE_SIZE } from "./+page.svelte";
 
-    $: season = +$page.params.season! as Season;
-    export let tepData: PageData["tepData"];
-    export let focusedTeam: number | null;
+    let season = $derived(+$page.params.season! as Season);
+    interface Props {
+        tepData: PageData["tepData"];
+        focusedTeam: number | null;
+    }
+
+    let { tepData, focusedTeam }: Props = $props();
 
     // Undefined while the other tab is shown.
-    $: tepStore = tepData ?? (readable(null) as NonNullable<typeof tepData>);
-    $: info = $tepStore?.data.tepRecords;
-    $: data = info?.data;
+    let tepStore = $derived(tepData ?? (readable(null) as NonNullable<typeof tepData>));
+    let info = $derived($tepStore?.data.tepRecords);
+    let data = $derived(info?.data);
 
-    $: descriptor = DESCRIPTORS[season];
-    $: stats = getTepStatSet(season, false);
-    $: totalPoints = descriptor.pensSubtract ? "totalPoints" : "totalPointsNp";
-    $: defaultStats = [
+    let descriptor = $derived(DESCRIPTORS[season]);
+    let stats = $derived(getTepStatSet(season, false));
+    let totalPoints = $derived(descriptor.pensSubtract ? "totalPoints" : "totalPointsNp");
+    let defaultStats = $derived([
         "team",
         totalPoints + "Opr",
         "autoPointsOpr",
@@ -29,12 +33,12 @@
         "eventRank",
         "event",
         "eventRecord",
-    ];
-    $: defaultSort = { id: totalPoints + "Opr", dir: SortDir.Desc };
+    ]);
+    let defaultSort = $derived({ id: totalPoints + "Opr", dir: SortDir.Desc });
 
-    $: filename = `${season}_Team_Records`;
-    $: title = `${season} Team Records`;
-    $: csv = { filename, title };
+    let filename = $derived(`${season}_Team_Records`);
+    let title = $derived(`${season} Team Records`);
+    let csv = $derived({ filename, title });
 </script>
 
 {#if info && data}

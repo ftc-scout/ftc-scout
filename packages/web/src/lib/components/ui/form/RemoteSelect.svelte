@@ -2,9 +2,13 @@
     import { RemoteOption } from "@ftc-scout/common";
     import Select from "./Select.svelte";
 
-    export let remote: RemoteOption;
-    export let nonForm = false;
-    export let id: string | null = null;
+    interface Props {
+        remote: RemoteOption;
+        nonForm?: boolean;
+        id?: string | null;
+    }
+
+    let { remote = $bindable(), nonForm = false, id = null }: Props = $props();
 </script>
 
 <Select

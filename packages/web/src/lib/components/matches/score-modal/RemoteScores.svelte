@@ -6,11 +6,20 @@
     import FieldVis from "../vis/FieldVis.svelte";
     import type { SimpleTeamMatchParticipation } from "../vis/2022/HoverInfo.svelte";
 
-    export let scores: RemoteScoresTy;
-    export let teams: SimpleTeamMatchParticipation[];
-    export let matchDescription: string;
-    export let teamNumber: number;
-    $: season = scores.season as Season;
+    interface Props {
+        scores: RemoteScoresTy;
+        teams: SimpleTeamMatchParticipation[];
+        matchDescription: string;
+        teamNumber: number;
+    }
+
+    let {
+        scores,
+        teams,
+        matchDescription,
+        teamNumber
+    }: Props = $props();
+    let season = $derived(scores.season as Season);
 </script>
 
 <table>

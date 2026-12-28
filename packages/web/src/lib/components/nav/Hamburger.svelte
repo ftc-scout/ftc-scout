@@ -9,7 +9,7 @@
 </script>
 
 <div class="wrapper" aria-hidden="true">
-    <button class="hamburger-button" on:click={click} aria-expanded="true">
+    <button class="hamburger-button" onclick={click} aria-expanded="true">
         <Fa icon={faBars} fw size="1.75x" />
     </button>
 </div>

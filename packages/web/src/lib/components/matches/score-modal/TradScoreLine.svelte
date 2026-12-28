@@ -1,4 +1,5 @@
 <script lang="ts">
+    import TradScoreLine from './TradScoreLine.svelte';
     import type { ScoreModalComponent } from "@ftc-scout/common";
     import type { TradScoresTy } from "../MatchScore.svelte";
     import ExpandButton from "../../ExpandButton.svelte";
@@ -6,27 +7,35 @@
     import { SM_OPEN_SECTIONS } from "./ScoreModal.svelte";
     import type { Season } from "@ftc-scout/common";
 
-    export let scores: TradScoresTy;
-    export let prop: ScoreModalComponent;
-    export let children: ScoreModalComponent[] = [];
-    export let heading: boolean = false;
-    export let sub = false;
+    interface Props {
+        scores: TradScoresTy;
+        prop: ScoreModalComponent;
+        children?: ScoreModalComponent[];
+        heading?: boolean;
+        sub?: boolean;
+    }
 
-    $: red = prop.getValue(scores.red);
-    $: blue = prop.getValue(scores.blue);
+    let {
+        scores,
+        prop,
+        children = [],
+        heading = false,
+        sub = false
+    }: Props = $props();
 
-    $: p = sub ? "+" : "";
+    let red = $derived(prop.getValue(scores.red));
+    let blue = $derived(prop.getValue(scores.blue));
 
-    $: id = prop.id;
-    $: openSections = SM_OPEN_SECTIONS[scores.season as Season];
-    $: shownList = $openSections[id] ? (children ?? []) : [];
+    let p = $derived(sub ? "+" : "");
+
+    let id = $derived(prop.id);
+    let openSections = $derived(SM_OPEN_SECTIONS[scores.season as Season]);
+    let shownList = $derived($openSections[id] ? (children ?? []) : []);
 </script>
 
 <tr
-    class:heading
-    class:sub
-    class:has-subs={children.length}
-    on:click={() => ($openSections[id] = !$openSections[id])}
+    class={{ heading, sub, 'has-subs': children.length }}
+    onclick={() => ($openSections[id] = !$openSections[id])}
     transition:slide={{ duration: 250 }}
 >
     <td class="name">
@@ -35,12 +44,12 @@
         {/if}
         {prop.displayName}
     </td>
-    <td class="data red" class:zero={red == 0} title={prop.getTitle(scores.red)}> {p}{red} </td>
-    <td class="data blue" class:zero={blue == 0} title={prop.getTitle(scores.blue)}> {p}{blue} </td>
+    <td class={['data red', { zero: red == 0 }]} title={prop.getTitle(scores.red)}> {p}{red} </td>
+    <td class={['data blue', { zero: blue == 0 }]} title={prop.getTitle(scores.blue)}> {p}{blue} </td>
 </tr>
 
 {#each shownList as sub}
-    <svelte:self {scores} prop={sub} sub />
+    <TradScoreLine {scores} prop={sub} sub />
 {/each}
 
 <style>

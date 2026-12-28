@@ -1,4 +1,7 @@
 <script lang="ts">
+    import { run, createBubbler, preventDefault } from 'svelte/legacy';
+
+    const bubble = createBubbler();
     import Fa from "$lib/components/ui/Fa.svelte";
     import { faEdit } from "@fortawesome/free-solid-svg-icons";
     import type { StatSet, FilterVal } from "@ftc-scout/common";
@@ -6,12 +9,16 @@
 
     type T = $$Generic;
 
-    export let val: FilterVal;
-    export let stats: StatSet<T>;
-    export let varOnly = false;
+    interface Props {
+        val: FilterVal;
+        stats: StatSet<T>;
+        varOnly?: boolean;
+    }
 
-    let id: string | null;
-    let num: number | null;
+    let { val = $bindable(), stats, varOnly = false }: Props = $props();
+
+    let id: string | null = $state();
+    let num: number | null = $state();
 
     function i(val: FilterVal) {
         if (val.ty == "lit") {
@@ -27,11 +34,15 @@
         val = id != null ? { ty: "var", id } : { ty: "lit", lit: num };
     }
 
-    $: i(val);
-    $: o(id, num);
+    run(() => {
+        i(val);
+    });
+    run(() => {
+        o(id, num);
+    });
 
-    let shown = false;
-    $: selectedStats = id ? [id] : [];
+    let shown = $state(false);
+    let selectedStats = $derived(id ? [id] : []);
 
     function chooseStat(newId: string) {
         shown = false;
@@ -47,9 +58,9 @@
             name="variable"
             type="text"
             readonly
-            on:mousedown|preventDefault
-            on:click|preventDefault={() => (shown = true)}
-            on:keypress={(e) => {
+            onmousedown={preventDefault(bubble('mousedown'))}
+            onclick={preventDefault(() => (shown = true))}
+            onkeypress={(e) => {
                 if (e.key == "Enter") {
                     e.preventDefault();
                     shown = true;
@@ -63,7 +74,7 @@
 {:else}
     <div class="input-wrap separate">
         <input type="number" bind:value={num} class="non-form" />
-        <button class="icon" on:click={() => (shown = true)}> <Fa icon={faEdit} /> </button>
+        <button class="icon" onclick={() => (shown = true)}> <Fa icon={faEdit} /> </button>
     </div>
 {/if}
 

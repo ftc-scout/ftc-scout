@@ -82,11 +82,15 @@
         return null;
     }
 
-    export let cones: ConeLayout;
-    export let color: Color;
-    $: material = new THREE.MeshStandardMaterial({
+    interface Props {
+        cones: ConeLayout;
+        color: Color;
+    }
+
+    let { cones, color }: Props = $props();
+    let material = $derived(new THREE.MeshStandardMaterial({
         color: color == Color.Red ? RED_COLOR : BLUE_COLOR,
-    });
+    }));
 
     const LOCS: [number, number][] = [
         [0.25, 0.25],
@@ -95,15 +99,15 @@
         [0.25, 5.75],
     ];
 
-    $: counts = [
+    let counts = $derived([
         color == Color.Red ? !!cones.redNearTerminal : false,
         color == Color.Red ? !!cones.redFarTerminal : false,
         color == Color.Blue ? !!cones.blueNearTerminal : false,
         color == Color.Blue ? !!cones.blueFarTerminal : false,
-    ];
+    ]);
 
-    $: circuitPath = findCircuitPath(cones, color);
-    $: circuitPathWithTerminals = circuitPath ? [...circuitPath] : null;
+    let circuitPath = $derived(findCircuitPath(cones, color));
+    let circuitPathWithTerminals = $derived(circuitPath ? [...circuitPath] : null);
 </script>
 
 {#each [...Array(5).keys()] as x}

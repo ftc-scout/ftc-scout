@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { run } from 'svelte/legacy';
+
     import { CURRENT_SEASON, DESCRIPTORS, Season } from "@ftc-scout/common";
     import type { EventPageQuery } from "$lib/graphql/generated/graphql-operations";
     import Fa from "$lib/components/ui/Fa.svelte";
@@ -9,26 +11,32 @@
 
     type Team = Omit<NonNullable<EventPageQuery["eventByCode"]>["teams"][number], "__typename">;
 
-    export let team: Pick<Team, "stats" | "season"> & { eventCode?: string | undefined } & {
+    interface Props {
+        team: Pick<Team, "stats" | "season"> & { eventCode?: string | undefined } & {
         team: { name: string; number: number; avatar?: string | null };
     };
-    export let remote: boolean;
+        remote: boolean;
+    }
 
-    $: season = team.season as Season;
-    $: code = team.eventCode;
-    $: number = team.team.number;
-    $: name = team.team.name;
-    $: avatar = team.team.avatar ?? null;
+    let { team, remote }: Props = $props();
 
-    $: seasonPart = season == CURRENT_SEASON ? "" : `?season=${season}`;
-    $: codePart = code ? "#" + code : "";
-    $: href = `/teams/${number}${seasonPart}${codePart}`;
-    $: preloadData(href);
+    let season = $derived(team.season as Season);
+    let code = $derived(team.eventCode);
+    let number = $derived(team.team.number);
+    let name = $derived(team.team.name);
+    let avatar = $derived(team.team.avatar ?? null);
 
-    $: stats = team.stats;
-    $: useNp = !(DESCRIPTORS[season].pensSubtract || remote);
-    $: np = useNp ? "np" : "";
-    $: npStat = useNp ? ("totalPointsNp" as const) : ("totalPoints" as const);
+    let seasonPart = $derived(season == CURRENT_SEASON ? "" : `?season=${season}`);
+    let codePart = $derived(code ? "#" + code : "");
+    let href = $derived(`/teams/${number}${seasonPart}${codePart}`);
+    run(() => {
+        preloadData(href);
+    });
+
+    let stats = $derived(team.stats);
+    let useNp = $derived(!(DESCRIPTORS[season].pensSubtract || remote));
+    let np = $derived(useNp ? "np" : "");
+    let npStat = $derived(useNp ? ("totalPointsNp" as const) : ("totalPoints" as const));
 </script>
 
 <a {href} transition:fly={{ y: 100, duration: 300 }}>

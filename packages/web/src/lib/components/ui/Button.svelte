@@ -1,19 +1,34 @@
 <script lang="ts">
+    import { createBubbler } from 'svelte/legacy';
+
+    const bubble = createBubbler();
     import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
     import Fa from "$lib/components/ui/Fa.svelte";
 
-    export let icon: IconDefinition | null = null;
-    export let style = "";
-    export let fw = false;
-    export let disabled: string | null = null;
-    export let title: string = "";
+    interface Props {
+        icon?: IconDefinition | null;
+        style?: string;
+        fw?: boolean;
+        disabled?: string | null;
+        title?: string;
+        children?: import('svelte').Snippet;
+    }
+
+    let {
+        icon = null,
+        style = "",
+        fw = false,
+        disabled = null,
+        title = "",
+        children
+    }: Props = $props();
 </script>
 
-<button on:click {style} disabled={!!disabled} title={disabled ?? title}>
+<button onclick={bubble('click')} {style} disabled={!!disabled} title={disabled ?? title}>
     {#if icon}
         <Fa {icon} {fw} />
     {/if}
-    <slot />
+    {@render children?.()}
 </button>
 
 <style>

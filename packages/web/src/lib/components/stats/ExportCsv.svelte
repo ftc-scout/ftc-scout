@@ -6,9 +6,13 @@
 
     type T = $$Generic;
 
-    export let data: StatData<T>[];
-    export let shownStats: NonRankStatColumn<T>[];
-    export let csv: { filename: string; title: string };
+    interface Props {
+        data: StatData<T>[];
+        shownStats: NonRankStatColumn<T>[];
+        csv: { filename: string; title: string };
+    }
+
+    let { data, shownStats, csv }: Props = $props();
 </script>
 
 <Button

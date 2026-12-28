@@ -1,4 +1,7 @@
 <script lang="ts">
+    import { createBubbler } from 'svelte/legacy';
+
+    const bubble = createBubbler();
     import { highlight, type FuzzyResult } from "@ftc-scout/common";
     import type {
         EventsSearchEventFragment,
@@ -10,21 +13,30 @@
     import { watchForFocus } from "../../../util/directives";
     import type { Writable } from "svelte/store";
 
-    export let res: FuzzyResult<EventsSearchEventFragment | TeamsSearchTeamFragment>;
-    export let searchText: string;
-    export let focusNum: Writable<number>;
-    export let index: number;
+    interface Props {
+        res: FuzzyResult<EventsSearchEventFragment | TeamsSearchTeamFragment>;
+        searchText: string;
+        focusNum: Writable<number>;
+        index: number;
+    }
 
-    $: doc = res.document;
-    $: href =
-        doc.__typename == "Event"
+    let {
+        res,
+        searchText,
+        focusNum,
+        index
+    }: Props = $props();
+
+    let doc = $derived(res.document);
+    let href =
+        $derived(doc.__typename == "Event"
             ? `/events/${doc.season}/${doc.code}/matches`
-            : `/teams/${doc.number}`;
-    $: title = doc.__typename == "Event" ? doc.name : `${doc.number} - ${doc.name}`;
-    $: icon = doc.__typename == "Event" ? faCalendarAlt : faHashtag;
+            : `/teams/${doc.number}`);
+    let title = $derived(doc.__typename == "Event" ? doc.name : `${doc.number} - ${doc.name}`);
+    let icon = $derived(doc.__typename == "Event" ? faCalendarAlt : faHashtag);
 </script>
 
-<a {href} {title} use:watchForFocus={{ store: focusNum, myNum: index }} on:keydown on:click>
+<a {href} {title} use:watchForFocus={{ store: focusNum, myNum: index }} onkeydown={bubble('keydown')} onclick={bubble('click')}>
     <span class="icon">
         {#if doc.__typename == "Team" && doc.avatar}
             <img src={doc.avatar} alt="" class="avatar" />
@@ -38,9 +50,9 @@
             <span class="name">{@html highlight(doc.name, res.highlights)}</span>
             <i class="extra">{prettyPrintDateRangeString(doc.start, doc.end, true)}</i>
         {:else}
-            {@const name = highlight(doc.name, res.highlights)}
-            {@const topLoc =
-                doc.location.country == "USA" ? doc.location.state : doc.location.country}
+            {const name = $derived(highlight(doc.name, res.highlights))}
+            {const topLoc =
+                $derived(doc.location.country == "USA" ? doc.location.state : doc.location.country)}
 
             <span class="name">
                 {#if (doc.number + "").startsWith(searchText)}

@@ -6,8 +6,8 @@
     import { online } from "$lib/pwa/online";
 
     const TRIED = "offline-tried";
-    let here = false;
-    let unknown = false;
+    let here = $state(false);
+    let unknown = $state(false);
 
     function tried(address: string): boolean {
         try {

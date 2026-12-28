@@ -1,19 +1,34 @@
 <script lang="ts">
+    import { run } from 'svelte/legacy';
+
     import { DESCRIPTORS_LIST, type Season } from "@ftc-scout/common";
     import Select from "./Select.svelte";
 
-    export let season: Season;
-    export let nonForm = false;
-    export let id: string | null = null;
-    export let disabledValues: Season[] = [];
+    interface Props {
+        season: Season;
+        nonForm?: boolean;
+        id?: string | null;
+        disabledValues?: Season[];
+    }
+
+    let {
+        season = $bindable(),
+        nonForm = false,
+        id = null,
+        disabledValues = []
+    }: Props = $props();
 
     const i = (x: Season) => (seasonStr = "" + x);
     const o = (x: string) => (season = +x as Season);
 
-    let seasonStr: string;
+    let seasonStr: string = $state();
 
-    $: i(season);
-    $: o(seasonStr);
+    run(() => {
+        i(season);
+    });
+    run(() => {
+        o(seasonStr);
+    });
 </script>
 
 <Select

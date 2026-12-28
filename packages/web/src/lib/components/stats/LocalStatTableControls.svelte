@@ -1,4 +1,4 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     type State<T> = {
         shownStats: Writable<NonRankStatColumn<T>[]>;
         currentSort: Writable<{ id: string; dir: SortDir }>;
@@ -44,14 +44,8 @@
 
     type T = $$Generic;
 
-    export let saveId: string;
 
-    export let data: T[];
-    export let stats: StatSet<T>;
-    export let focusedTeam: number | null;
 
-    export let defaultStats: string[];
-    export let defaultSort: { id: string; dir: SortDir };
 
     let { shownStats, currentSort, filter, rankTy } = getSavedState<T>(
         saveId,
@@ -68,14 +62,29 @@
         return true;
     }
 
-    $: isDefaultStats = calcIsDefaultStats(defaultStats, $shownStats);
 
-    export let hideRankStats: string[] = [];
-    $: rankingByEquiv = hideRankStats.indexOf($currentSort.id) != -1;
-    $: rowsDroppedByFilter = rankedData.length != data.length;
-    $: showRank = !rankingByEquiv || (rowsDroppedByFilter && $rankTy != RankTy.NoFilter);
 
-    export let csv: { filename: string; title: string };
+    interface Props {
+        saveId: string;
+        data: T[];
+        stats: StatSet<T>;
+        focusedTeam: number | null;
+        defaultStats: string[];
+        defaultSort: { id: string; dir: SortDir };
+        hideRankStats?: string[];
+        csv: { filename: string; title: string };
+    }
+
+    let {
+        saveId,
+        data,
+        stats,
+        focusedTeam,
+        defaultStats,
+        defaultSort,
+        hideRankStats = [],
+        csv
+    }: Props = $props();
 
     function changeSort(id: string) {
         let oldDir = $currentSort.id == id ? $currentSort.dir : null;
@@ -160,7 +169,11 @@
         return filtered;
     }
 
-    $: rankedData = sortAndRank(data, stats.getStat($currentSort.id), $currentSort.dir, $filter);
+    let isDefaultStats = $derived(calcIsDefaultStats(defaultStats, $shownStats));
+    let rankingByEquiv = $derived(hideRankStats.indexOf($currentSort.id) != -1);
+    let rankedData = $derived(sortAndRank(data, stats.getStat($currentSort.id), $currentSort.dir, $filter));
+    let rowsDroppedByFilter = $derived(rankedData.length != data.length);
+    let showRank = $derived(!rankingByEquiv || (rowsDroppedByFilter && $rankTy != RankTy.NoFilter));
 </script>
 
 <StatTableControls

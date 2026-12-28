@@ -9,19 +9,30 @@
 
     type T = $$Generic;
 
-    export let data: T;
-    export let stats: StatSet<T>;
-    export let section: StatSetSection;
-    export let row: StatSectionRow;
-    export let column: StatSectionColumn;
-    export let extra = false;
+    interface Props {
+        data: T;
+        stats: StatSet<T>;
+        section: StatSetSection;
+        row: StatSectionRow;
+        column: StatSectionColumn;
+        extra?: boolean;
+    }
 
-    $: stat = stats.getStat(section.getId(row.id, column.id));
-    $: value = stat.getNonRankValue(data);
+    let {
+        data,
+        stats,
+        section,
+        row,
+        column,
+        extra = false
+    }: Props = $props();
+
+    let stat = $derived(stats.getStat(section.getId(row.id, column.id)));
+    let value = $derived(stat.getNonRankValue(data));
 </script>
 
-<td class={column.color} class:extra>
-    <div class:zero={value && "val" in value && !value.val}>
+<td class={[column.color, { extra }]}>
+    <div class={{ zero: value && "val" in value && !value.val }}>
         {#if value == null}
             <span class="na">N/A</span>
         {:else if value.ty == "int"}

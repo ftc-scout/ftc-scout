@@ -1,11 +1,23 @@
 <script lang="ts">
+    import { createBubbler, preventDefault } from 'svelte/legacy';
+
+    const bubble = createBubbler();
     import { faSearch, faXmark } from "@fortawesome/free-solid-svg-icons";
     import Fa from "$lib/components/ui/Fa.svelte";
 
-    export let value: string;
-    export let placeholder = "Search";
-    export let name: string | null = null;
-    export let id: string | null = null;
+    interface Props {
+        value: string;
+        placeholder?: string;
+        name?: string | null;
+        id?: string | null;
+    }
+
+    let {
+        value = $bindable(),
+        placeholder = "Search",
+        name = null,
+        id = null
+    }: Props = $props();
 </script>
 
 <div>
@@ -15,7 +27,7 @@
 
     <input type="search" autocomplete="off" {placeholder} {name} {id} bind:value />
 
-    <button on:mousedown|preventDefault on:click={() => (value = "")}>
+    <button onmousedown={preventDefault(bubble('mousedown'))} onclick={() => (value = "")}>
         <Fa icon={faXmark} />
     </button>
 </div>

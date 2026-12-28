@@ -66,7 +66,7 @@
 <div class="maybe-hide">
     <WidthProvider width="1600px">
         <Card>
-            <iframe src="https://api.ftcscout.org/graphql" title="FTCScout API Playground" />
+            <iframe src="https://api.ftcscout.org/graphql" title="FTCScout API Playground"></iframe>
         </Card>
     </WidthProvider>
 </div>

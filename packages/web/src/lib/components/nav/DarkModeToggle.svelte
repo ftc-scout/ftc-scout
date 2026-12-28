@@ -1,4 +1,4 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     function getSystemColorScheme(): "light" | "dark" {
         return browser
             ? window.matchMedia("(prefers-color-scheme: dark)").matches
@@ -32,6 +32,8 @@
 </script>
 
 <script lang="ts">
+    import { preventDefault } from 'svelte/legacy';
+
     import { serialize, parse } from "cookie";
     import { derived, writable, type Readable } from "svelte/store";
     import Fa from "$lib/components/ui/Fa.svelte";
@@ -68,7 +70,7 @@
         class="render-light"
         name="currTheme"
         value="light"
-        on:click|preventDefault={() => setTheme("dark")}
+        onclick={preventDefault(() => setTheme("dark"))}
     >
         <Fa icon={faMoon} fw style="font-size: 24px; transform: translateX(-0.25em)" />
     </button>
@@ -77,7 +79,7 @@
         class="render-dark"
         name="currTheme"
         value="dark"
-        on:click|preventDefault={() => setTheme("light")}
+        onclick={preventDefault(() => setTheme("light"))}
     >
         <Fa icon={faSun} fw style="font-size: 24px; transform: translateX(-0.25em)" />
     </button>

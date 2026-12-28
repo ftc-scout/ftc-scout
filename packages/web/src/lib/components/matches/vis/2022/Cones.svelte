@@ -1,4 +1,4 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     import type { BufferGeometry, InstancedMesh } from "three";
     import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
     import { writable, type Writable } from "svelte/store";
@@ -23,6 +23,8 @@
 </script>
 
 <script lang="ts">
+    import { run } from 'svelte/legacy';
+
     import { T } from "@threlte/core";
     import { onMount } from "svelte";
     import * as THREE from "three";
@@ -76,23 +78,29 @@
         return res;
     }
 
-    export let color: Color;
-    $: material = color == Color.Red ? RED_CONE_MAT : BLUE_CONE_MAT;
 
-    export let cones: ConeLayout;
-    $: positions = calcConePositions(cones, color);
-
-    let mesh: InstancedMesh;
-    $: if ($coneGeometry) {
-        const dummy = new THREE.Object3D();
-        mesh = new THREE.InstancedMesh($coneGeometry, material, 80);
-        mesh.count = positions.length;
-        for (let i = 0; i < positions.length; i++) {
-            dummy.position.set(positions[i][0], positions[i][1], positions[i][2]);
-            dummy.updateMatrix();
-            mesh.setMatrixAt(i, dummy.matrix);
-        }
+    interface Props {
+        color: Color;
+        cones: ConeLayout;
     }
+
+    let { color, cones }: Props = $props();
+
+    let mesh: InstancedMesh = $state();
+    let material = $derived(color == Color.Red ? RED_CONE_MAT : BLUE_CONE_MAT);
+    let positions = $derived(calcConePositions(cones, color));
+    run(() => {
+        if ($coneGeometry) {
+            const dummy = new THREE.Object3D();
+            mesh = new THREE.InstancedMesh($coneGeometry, material, 80);
+            mesh.count = positions.length;
+            for (let i = 0; i < positions.length; i++) {
+                dummy.position.set(positions[i][0], positions[i][1], positions[i][2]);
+                dummy.updateMatrix();
+                mesh.setMatrixAt(i, dummy.matrix);
+            }
+        }
+    });
 </script>
 
 {#if $coneGeometry}

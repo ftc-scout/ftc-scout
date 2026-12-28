@@ -14,9 +14,13 @@
 
     type T = $$Generic;
 
-    export let stats: StatSet<T>;
-    export let cond: FilterCondition;
-    export let depth: number;
+    interface Props {
+        stats: StatSet<T>;
+        cond: FilterCondition;
+        depth: number;
+    }
+
+    let { stats, cond = $bindable(), depth }: Props = $props();
 
     let dispatch = createEventDispatcher();
 </script>
@@ -31,7 +35,7 @@
     />
     <FilterValInput bind:val={cond.rhs} {stats} />
 
-    <button title="Remove" on:click={() => dispatch("remove")}> <Fa icon={faXmark} fw /> </button>
+    <button title="Remove" onclick={() => dispatch("remove")}> <Fa icon={faXmark} fw /> </button>
 </li>
 
 <style>

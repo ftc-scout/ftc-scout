@@ -1,26 +1,43 @@
 <script lang="ts">
+    import { run, createBubbler } from 'svelte/legacy';
+
+    const bubble = createBubbler();
     import { dateFromStr, dateToStr } from "../../../util/date";
 
-    export let date: Date | null;
-    export let id: string | null = null;
-    export let name: string | null = null;
 
     const i = (x: Date | null) => (dateStr = x ? dateToStr(x) : null);
     const o = (x: string | null) => (date = x ? dateFromStr(x) : null);
 
-    let dateStr: string | null;
+    let dateStr: string | null = $state();
 
-    $: i(date);
-    $: o(dateStr);
 
-    export let min: Date;
-    export let max: Date;
+    interface Props {
+        date: Date | null;
+        id?: string | null;
+        name?: string | null;
+        min: Date;
+        max: Date;
+    }
 
-    $: minStr = dateToStr(min);
-    $: maxStr = dateToStr(max);
+    let {
+        date = $bindable(),
+        id = null,
+        name = null,
+        min,
+        max
+    }: Props = $props();
+
+    run(() => {
+        i(date);
+    });
+    run(() => {
+        o(dateStr);
+    });
+    let minStr = $derived(dateToStr(min));
+    let maxStr = $derived(dateToStr(max));
 </script>
 
-<input type="date" {id} {name} min={minStr} max={maxStr} bind:value={dateStr} on:change />
+<input type="date" {id} {name} min={minStr} max={maxStr} bind:value={dateStr} onchange={bubble('change')} />
 
 <style>
     input {

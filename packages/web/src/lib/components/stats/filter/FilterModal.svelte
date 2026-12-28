@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { run } from 'svelte/legacy';
+
     import Modal from "../../Modal.svelte";
     import { emptyFiler, trimFilterGroup, type FilterGroup, type StatSet } from "@ftc-scout/common";
     import ShowFilterGroup from "./ShowFilterGroup.svelte";
@@ -6,12 +8,18 @@
 
     type T = $$Generic;
 
-    export let stats: StatSet<T>;
-    export let shown = false;
-    export let root: FilterGroup | null;
+    interface Props {
+        stats: StatSet<T>;
+        shown?: boolean;
+        root: FilterGroup | null;
+    }
 
-    $: editable = root ?? emptyFiler();
-    $: if (shown) editable = root ?? emptyFiler();
+    let { stats, shown = $bindable(false), root }: Props = $props();
+
+    let editable = $derived(root ?? emptyFiler());
+    run(() => {
+        if (shown) editable = root ?? emptyFiler();
+    });
 
     let dispatch = createEventDispatcher();
     function close() {

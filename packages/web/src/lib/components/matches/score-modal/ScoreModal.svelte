@@ -1,4 +1,4 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     type OpenMap = Writable<Record<string, boolean>>;
     export const SM_OPEN_SECTIONS = {} as Record<Season, OpenMap>;
     for (let season of ALL_SEASONS) {
@@ -16,15 +16,19 @@
     import { writable, type Writable } from "svelte/store";
     import { ALL_SEASONS, type Season } from "@ftc-scout/common";
 
-    export let shown = false;
-    export let match: FullMatchFragment | null = null;
+    interface Props {
+        shown?: boolean;
+        match?: FullMatchFragment | null;
+    }
 
-    $: scores = match?.scores;
-    $: matchDescription = match?.description;
-    $: level = match?.tournamentLevel;
+    let { shown = $bindable(false), match = null }: Props = $props();
 
-    $: trad = scores != null && "red" in scores ? (scores as TradScoresTy) : null;
-    $: remote = scores != null && !("red" in scores) ? (scores as RemoteScoresTy) : null;
+    let scores = $derived(match?.scores);
+    let matchDescription = $derived(match?.description);
+    let level = $derived(match?.tournamentLevel);
+
+    let trad = $derived(scores != null && "red" in scores ? (scores as TradScoresTy) : null);
+    let remote = $derived(scores != null && !("red" in scores) ? (scores as RemoteScoresTy) : null);
 
     let dispatch = createEventDispatcher();
 </script>

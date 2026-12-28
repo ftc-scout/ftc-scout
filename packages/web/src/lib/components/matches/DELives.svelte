@@ -11,9 +11,13 @@
     import { Alliance } from "@ftc-scout/common";
     import Fa from "$lib/components/ui/Fa.svelte";
 
-    export let alliance: Alliance;
-    export let alreadyLost: boolean;
-    export let lostThis: boolean;
+    interface Props {
+        alliance: Alliance;
+        alreadyLost: boolean;
+        lostThis: boolean;
+    }
+
+    let { alliance, alreadyLost, lostThis }: Props = $props();
 
     function compute(
         i: number,
@@ -27,8 +31,8 @@
         return faHeart;
     }
 
-    $: a = compute(1, alreadyLost, lostThis);
-    $: b = compute(2, alreadyLost, lostThis);
+    let a = $derived(compute(1, alreadyLost, lostThis));
+    let b = $derived(compute(2, alreadyLost, lostThis));
 
     function computeTitle(alreadyLost: boolean, lostThis: boolean) {
         let title = "";
@@ -51,13 +55,11 @@
         return title;
     }
 
-    $: title = computeTitle(alreadyLost, lostThis);
+    let title = $derived(computeTitle(alreadyLost, lostThis));
 </script>
 
 <td
-    class:red={alliance == Alliance.Red}
-    class:blue={alliance == Alliance.Blue}
-    class="hearts"
+    class={['hearts', { red: alliance == Alliance.Red, blue: alliance == Alliance.Blue }]}
     {title}
 >
     {#if a}

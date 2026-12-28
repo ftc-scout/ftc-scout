@@ -4,23 +4,26 @@
     import { TEAM_CLICK_ACTION_CTX } from "../matches/MatchTeam.svelte";
     import type { StatValue } from "@ftc-scout/common";
 
-    export let val: Extract<StatValue, { ty: "team" }>;
-    export let eventCode: string | null = null;
-    export let focusedTeam: number | null;
-    $: number = val.number;
-    $: name = val.name;
-    $: avatar = val.avatar ?? null;
-    $: href = `/teams/${number}`;
+    interface Props {
+        val: Extract<StatValue, { ty: "team" }>;
+        eventCode?: string | null;
+        focusedTeam: number | null;
+    }
+
+    let { val, eventCode = null, focusedTeam }: Props = $props();
+    let number = $derived(val.number);
+    let name = $derived(val.name);
+    let avatar = $derived(val.avatar ?? null);
+    let href = $derived(`/teams/${number}`);
 
     let clickAction = getContext(TEAM_CLICK_ACTION_CTX) as
         ((num: number, name: string, eventCode: string | null) => void) | undefined;
 </script>
 
 <td
-    class:focused={number == focusedTeam}
-    class="inner-hover"
+    class={['inner-hover', { focused: number == focusedTeam }]}
     title="{number} {name}"
-    on:click={(e) => {
+    onclick={(e) => {
         if (clickAction) {
             e.preventDefault();
             e.stopPropagation();

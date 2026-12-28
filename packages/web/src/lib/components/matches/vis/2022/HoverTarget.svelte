@@ -6,9 +6,13 @@
     import type * as THREE from "three";
     import type { ConeLayout } from "../../../../graphql/generated/graphql-operations";
 
-    export let cones: ConeLayout;
-    export let hoverPos: [number, number] | null = null;
-    export let hoverJunction: number | null = null;
+    interface Props {
+        cones: ConeLayout;
+        hoverPos?: [number, number] | null;
+        hoverJunction?: number | null;
+    }
+
+    let { cones, hoverPos = $bindable(null), hoverJunction = $bindable(null) }: Props = $props();
 
     interactivity({
         // Only return the first hit
@@ -16,8 +20,8 @@
     });
 
     let ctx = useThrelte();
-    $: size = ctx.size;
-    $: camera = ctx.camera;
+    let size = $derived(ctx.size);
+    let camera = $derived(ctx.camera);
 
     let target: THREE.Object3D | null = null;
 
@@ -61,9 +65,9 @@
 
 {#each [...Array(5).keys()] as x}
     {#each [...Array(5).keys()] as y}
-        {@const type = JUNCTION_TYPES[x][y]}
-        {@const junctionHeight = JUNCTION_HEIGHTS[type]}
-        {@const height = Math.max(junctionHeight, cones.junctions[x][y].length * 1.25 + 2.75)}
+        {const type = $derived(JUNCTION_TYPES[x][y])}
+        {const junctionHeight = $derived(JUNCTION_HEIGHTS[type])}
+        {const height = $derived(Math.max(junctionHeight, cones.junctions[x][y].length * 1.25 + 2.75))}
 
         <T.Mesh
             position={fPos3(x + 1, y + 1, height / 2)}
@@ -80,7 +84,7 @@
 {/each}
 
 {#each LOCS as [x, y], i}
-    {@const height = counts[i] * 1.25 + 3.75}
+    {const height = $derived(counts[i] * 1.25 + 3.75)}
     {#if counts[i]}
         <T.Mesh
             position={fPos3(x, y, height / 2)}

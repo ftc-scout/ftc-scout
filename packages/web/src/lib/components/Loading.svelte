@@ -4,16 +4,29 @@
 
     type T = $$Generic;
 
-    export let store: ApolloQueryResult<T> | null;
-    export let checkExists: (_: T) => boolean;
+    interface Props {
+        store: ApolloQueryResult<T> | null;
+        checkExists: (_: T) => boolean;
+        loading?: import('svelte').Snippet;
+        error?: import('svelte').Snippet;
+        children?: import('svelte').Snippet;
+    }
+
+    let {
+        store,
+        checkExists,
+        loading,
+        error,
+        children
+    }: Props = $props();
 </script>
 
 {#if !store}
-    <slot name="loading">
+    {#if loading}{@render loading()}{:else}
         <Skeleton />
-    </slot>
+    {/if}
 {:else if store?.data && !checkExists(store.data)}
-    <slot name="error" />
+    {@render error?.()}
 {:else}
-    <slot />
+    {@render children?.()}
 {/if}

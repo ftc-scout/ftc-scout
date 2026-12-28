@@ -7,13 +7,17 @@
 
     type T = $$Generic;
 
-    export let stats: StatColumn<T>[];
-    export let currentSort: { id: string; dir: SortDir };
-    export let rankStat: StatColumn<T> | null;
+    interface Props {
+        stats: StatColumn<T>[];
+        currentSort: { id: string; dir: SortDir };
+        rankStat: StatColumn<T> | null;
+    }
+
+    let { stats, currentSort, rankStat }: Props = $props();
 
     let dispatch = createEventDispatcher();
 
-    let elements: HTMLElement[] = [];
+    let elements: HTMLElement[] = $state([]);
     function draggable(element: HTMLElement, i: number) {
         let moving = false;
         let xOffset = 0;
@@ -178,12 +182,12 @@
 <thead use:stickTableHead>
     <tr>
         {#if rankStat}
-            <th class="{rankStat.color} empty" />
+            <th class="{rankStat.color} empty"></th>
         {/if}
 
         {#each stats as stat, i}
-            {@const sort = stat.id == currentSort.id ? currentSort.dir : null}
-            <th
+            {const sort = $derived(stat.id == currentSort.id ? currentSort.dir : null)}
+            <!-- @migration-task move calls and awaited class expressions into separate derived values before merging classes --><th
                 class={stat.color}
                 class:expand={stat.shouldExpand()}
                 bind:this={elements[i]}

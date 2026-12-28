@@ -5,15 +5,24 @@
 
     type T = $$Generic;
 
-    export let data: StatData<T>;
-    export let stats: StatColumn<T>[];
-    export let focusedTeam: number | null;
-    export let rankStat: StatColumn<T> | null;
+    interface Props {
+        data: StatData<T>;
+        stats: StatColumn<T>[];
+        focusedTeam: number | null;
+        rankStat: StatColumn<T> | null;
+    }
+
+    let {
+        data,
+        stats,
+        focusedTeam,
+        rankStat
+    }: Props = $props();
 
     let dispatch = createEventDispatcher();
 </script>
 
-<tr on:click={() => dispatch("row_click", data)}>
+<tr onclick={() => dispatch("row_click", data)}>
     {#if rankStat}
         <StatCell {data} stat={rankStat} {focusedTeam} />
     {/if}
@@ -32,14 +41,14 @@
         cursor: pointer;
     }
 
-    @supports selector(tr:has(td)) {
+    @supports selector(tr:has(:global(td))) {
         tr:hover:not(:has(td.inner-hover:hover)) {
             outline: 2px solid var(--neutral-team-color);
             z-index: var(--focused-row-zi);
         }
     }
 
-    @supports not selector(tr:has(td)) {
+    @supports not selector(tr:has(:global(td))) {
         tr:hover {
             outline: 2px solid var(--neutral-team-color);
             z-index: var(--focused-row-zi);

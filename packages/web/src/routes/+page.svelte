@@ -13,21 +13,26 @@
     import { tippyTheme } from "$lib/components/nav/DarkModeToggle.svelte";
     import Sponsor from "$lib/components/nav/Sponsor.svelte";
     import Select from "$lib/components/ui/form/Select.svelte";
-    // import AlertBar from "$lib/components/nav/AlertBar.svelte";
+    
 
-    export let data;
-    $: homeStore = data.home;
+    interface Props {
+        // import AlertBar from "$lib/components/nav/AlertBar.svelte";
+        data: any;
+    }
 
-    $: activeTeamsCount = $homeStore?.data?.activeTeamsCount;
-    $: matchesPlayedCount = $homeStore?.data?.matchesPlayedCount;
-    $: events = $homeStore?.data?.eventsOnDate;
+    let { data }: Props = $props();
+    let homeStore = $derived(data.home);
 
-    $: wr = $homeStore?.data.tradWorldRecord;
-    $: wrWithPens = $homeStore?.data.tradWorldRecordWithPenalties;
+    let activeTeamsCount = $derived($homeStore?.data?.activeTeamsCount);
+    let matchesPlayedCount = $derived($homeStore?.data?.matchesPlayedCount);
+    let events = $derived($homeStore?.data?.eventsOnDate);
+
+    let wr = $derived($homeStore?.data.tradWorldRecord);
+    let wrWithPens = $derived($homeStore?.data.tradWorldRecordWithPenalties);
 
     let tippy = createTippy({});
 
-    let wrMode = "wo-penalties";
+    let wrMode = $state("wo-penalties");
 </script>
 
 <Head title="FTCScout" />

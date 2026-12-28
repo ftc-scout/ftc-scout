@@ -1,4 +1,4 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     export const JType = {
         G: "G",
         L: "L",
@@ -41,10 +41,14 @@
     import Hover from "./HoverTarget.svelte";
     import HoverInfo from "./HoverInfo.svelte";
 
-    export let layout: ConeLayout;
-    export let teams: TeamMatchParticipation[];
-    let hoverPos: [number, number] | null;
-    let hoverJunction: number | null;
+    interface Props {
+        layout: ConeLayout;
+        teams: TeamMatchParticipation[];
+    }
+
+    let { layout, teams }: Props = $props();
+    let hoverPos: [number, number] | null = $state();
+    let hoverJunction: number | null = $state();
 </script>
 
 <div>

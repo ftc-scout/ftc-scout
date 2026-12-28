@@ -3,12 +3,17 @@
     import type { Readable } from "svelte/store";
     import { TAB_CONTEXT } from "./TabbedCard.svelte";
 
-    export let name: string;
+    interface Props {
+        name: string;
+        children?: import('svelte').Snippet;
+    }
+
+    let { name, children }: Props = $props();
 
     let selectedTabStore: Readable<string> = getContext(TAB_CONTEXT);
-    $: shouldRender = $selectedTabStore.toLowerCase() == name.toLowerCase();
+    let shouldRender = $derived($selectedTabStore.toLowerCase() == name.toLowerCase());
 </script>
 
 {#if shouldRender}
-    <slot />
+    {@render children?.()}
 {/if}
