@@ -1,9 +1,13 @@
 <script lang="ts">
-    export let name: string;
-    export let role: string;
-    export let imgSrc: string;
-    export let alt: string;
-    export let href: string;
+    interface Props {
+        name: string;
+        role: string;
+        imgSrc: string;
+        alt: string;
+        href: string;
+    }
+
+    let { name, role, imgSrc, alt, href }: Props = $props();
 </script>
 
 <a class="wrap" {href} target="_blank" rel="noreferrer">

@@ -1,4 +1,4 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     type State<T> = {
         shownStats: Writable<NonRankStatColumn<T>[]>;
         currentSort: Writable<{ id: string; dir: SortDir }>;
@@ -26,7 +26,7 @@
     }
 </script>
 
-<script lang="ts">
+<script generics="T" lang="ts">
     import { applyFilter } from "./filter/applyFilters";
     import { arrayMove } from "../../util/array";
     import { cycleSortDir, cycleSortDirNoNull } from "./SortButton.svelte";
@@ -42,24 +42,6 @@
     import StatTableControls from "./StatTableControls.svelte";
     import { writable, type Writable } from "svelte/store";
 
-    type T = $$Generic;
-
-    export let saveId: string;
-
-    export let data: T[];
-    export let stats: StatSet<T>;
-    export let focusedTeam: number | null;
-
-    export let defaultStats: string[];
-    export let defaultSort: { id: string; dir: SortDir };
-
-    let { shownStats, currentSort, filter, rankTy } = getSavedState<T>(
-        saveId,
-        stats,
-        defaultStats,
-        defaultSort
-    );
-
     function calcIsDefaultStats(def: string[], curr: NonRankStatColumn<T>[]): boolean {
         if (def.length != curr.length) return false;
         for (let i = 0; i < def.length; i++) {
@@ -68,14 +50,27 @@
         return true;
     }
 
-    $: isDefaultStats = calcIsDefaultStats(defaultStats, $shownStats);
+    interface Props {
+        saveId: string;
+        data: T[];
+        stats: StatSet<T>;
+        focusedTeam: number | null;
+        defaultStats: string[];
+        defaultSort: { id: string; dir: SortDir };
+        hideRankStats?: string[];
+        csv: { filename: string; title: string };
+    }
 
-    export let hideRankStats: string[] = [];
-    $: rankingByEquiv = hideRankStats.indexOf($currentSort.id) != -1;
-    $: rowsDroppedByFilter = rankedData.length != data.length;
-    $: showRank = !rankingByEquiv || (rowsDroppedByFilter && $rankTy != RankTy.NoFilter);
-
-    export let csv: { filename: string; title: string };
+    let {
+        saveId,
+        data,
+        stats,
+        focusedTeam,
+        defaultStats,
+        defaultSort,
+        hideRankStats = [],
+        csv,
+    }: Props = $props();
 
     function changeSort(id: string) {
         let oldDir = $currentSort.id == id ? $currentSort.dir : null;
@@ -142,7 +137,8 @@
         dir: SortDir,
         filter: FilterGroup | null
     ): StatData<T>[] {
-        let sorted = data
+        // Sort against a shallow copy to avoid mutating immutable inputs (e.g. frozen store data)
+        let sorted = [...data]
             .sort(statSortFn(stats.getStat(defaultSort.id), defaultSort.dir))
             .sort(statSortFn(sorter, dir))
             .map((s) => ({
@@ -152,6 +148,7 @@
                 noFilterSkipRank: 0,
                 data: s,
             }));
+
         assignRanks(sorted, sorter, true);
 
         let filtered = applyFilter(sorted, stats, filter);
@@ -160,7 +157,17 @@
         return filtered;
     }
 
-    $: rankedData = sortAndRank(data, stats.getStat($currentSort.id), $currentSort.dir, $filter);
+    // The saved state of this table (per saveId).
+    let { shownStats, currentSort, filter, rankTy } = $derived(
+        getSavedState<T>(saveId, stats, defaultStats, defaultSort)
+    );
+    let isDefaultStats = $derived(calcIsDefaultStats(defaultStats, $shownStats));
+    let rankingByEquiv = $derived(hideRankStats.indexOf($currentSort.id) != -1);
+    let rankedData = $derived(
+        sortAndRank(data, stats.getStat($currentSort.id), $currentSort.dir, $filter)
+    );
+    let rowsDroppedByFilter = $derived(rankedData.length != data.length);
+    let showRank = $derived(!rankingByEquiv || (rowsDroppedByFilter && $rankTy != RankTy.NoFilter));
 </script>
 
 <StatTableControls
@@ -174,9 +181,9 @@
     bind:rankTy={$rankTy}
     {showRank}
     {csv}
-    on:change_sort={(e) => changeSort(e.detail)}
-    on:move_column={(e) => moveColumn(e.detail.oldPos, e.detail.newPos)}
-    on:toggle-show-stat={(e) => toggleShowStat(e.detail)}
-    on:new-filter={(e) => ($filter = e.detail)}
-    on:reset-stats={() => ($shownStats = defaultStats.map((id) => stats.getStat(id)))}
+    onchangesort={changeSort}
+    onmovecolumn={(m) => moveColumn(m.oldPos, m.newPos)}
+    ontoggleshowstat={toggleShowStat}
+    onnewfilter={(f) => ($filter = f)}
+    onresetstats={() => ($shownStats = defaultStats.map((id) => stats.getStat(id)))}
 />

@@ -1,5 +1,5 @@
 <script lang="ts">
-    // import Fa from "svelte-fa";
+    // import Fa from "$lib/components/ui/Fa.svelte";
 
     // Ensure animations work properly
     // function cycleFeatures(container: HTMLElement) {
@@ -88,9 +88,5 @@
 
     .dark {
         color: white;
-    }
-
-    .light {
-        color: #1c1c1e;
     }
 </style>

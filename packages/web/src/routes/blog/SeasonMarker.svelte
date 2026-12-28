@@ -2,7 +2,11 @@
     import Card from "$lib/components/Card.svelte";
     import { DESCRIPTORS, type Season } from "@ftc-scout/common";
 
-    export let season: Season;
+    interface Props {
+        season: Season;
+    }
+
+    let { season }: Props = $props();
 </script>
 
 <!-- From https://www.labnol.org/code/20084-hr-center-text  -->

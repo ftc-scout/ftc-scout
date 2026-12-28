@@ -1,5 +1,5 @@
 <script lang="ts">
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
     import { faBars } from "@fortawesome/free-solid-svg-icons";
     import { sidebarOpen } from "./Sidebar.svelte";
 
@@ -9,7 +9,7 @@
 </script>
 
 <div class="wrapper" aria-hidden="true">
-    <button class="hamburger-button" on:click={click} aria-expanded="true">
+    <button class="hamburger-button" onclick={click} aria-expanded="true">
         <Fa icon={faBars} fw size="1.75x" />
     </button>
 </div>

@@ -1,4 +1,4 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     type OpenMap = Writable<Record<string, boolean>>;
     let allOpenSections: Record<string, OpenMap> = {};
 
@@ -11,7 +11,8 @@
     }
 </script>
 
-<script lang="ts">
+<script generics="T" lang="ts">
+    import ViewStatsRow from "./ViewStatsRow.svelte";
     import { writable, type Writable } from "svelte/store";
     import { slide } from "svelte/transition";
     import { Color, type Tree } from "@ftc-scout/common";
@@ -19,32 +20,36 @@
     import ViewCell from "./ViewCell.svelte";
     import ExpandButton from "../../ExpandButton.svelte";
 
-    type T = $$Generic;
+    interface Props {
+        data: T;
+        stats: StatSet<T>;
+        section: StatSetSection;
+        row: Tree<StatSectionRow>;
+        shown?: boolean;
+        depth?: number;
+    }
 
-    export let data: T;
-    export let stats: StatSet<T>;
-    export let section: StatSetSection;
-    export let row: Tree<StatSectionRow>;
+    let { data, stats, section, row, shown = true, depth = 0 }: Props = $props();
 
-    export let shown = true;
-    export let depth = 0;
-
-    $: openSections = getOpenSections(stats.id);
-    $: id = section.getRowId(row.val.id);
-    $: extra =
+    let openSections = $derived(getOpenSections(stats.id));
+    let id = $derived(section.getRowId(row.val.id));
+    let extra = $derived(
         section.columns.length == 2 &&
-        section.columns[0].color == Color.Blue &&
-        section.columns[1].color == Color.Red;
+            section.columns[0].color == Color.Blue &&
+            section.columns[1].color == Color.Red
+    );
 </script>
 
 {#if shown}
     <tr
-        on:click={() => ($openSections[id] = !$openSections[id])}
+        onclick={() => ($openSections[id] = !$openSections[id])}
         transition:slide={{ duration: 250 }}
-        class:header={depth == 0 && section.columns.length != 1}
-        class:single-col={section.columns.length == 1}
+        class={{
+            header: depth == 0 && section.columns.length != 1,
+            "single-col": section.columns.length == 1,
+        }}
     >
-        <td class="name" class:has-children={row.children.length} style:--depth={depth}>
+        <td class={["name", { "has-children": row.children.length }]} style:--depth={depth}>
             {#if row.children.length}
                 <ExpandButton
                     open={$openSections[id]}
@@ -62,7 +67,7 @@
 {/if}
 
 {#each row.children as child}
-    <svelte:self
+    <ViewStatsRow
         {data}
         {stats}
         {section}

@@ -1,4 +1,4 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     export const INCH_TO_METER = 0.0254;
     export const TILE_SIZE = 24;
     export const TILE_CNT = 6;

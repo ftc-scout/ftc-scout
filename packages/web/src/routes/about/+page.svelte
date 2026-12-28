@@ -21,8 +21,10 @@
                 <a href="/teams/16321">16321 X Drive</a>, and it is FOSS (<a
                     href="https://en.wikipedia.org/wiki/Free_and_open-source_software"
                     target="_blank"
-                    rel="noreferrer">Free and Open-Source Software</a
-                >), so you can contribute your ideas and improvements to it
+                    rel="noreferrer"
+                >
+                    Free and Open-Source Software
+                </a>), so you can contribute your ideas and improvements to it
                 <a href={GITHUB} target="_blank" rel="noreferrer">on our Github</a>.
             </p>
             <p>
@@ -74,13 +76,17 @@
                         information, and complete access to just about all of our data. Plus, it has
                         no authentication, so you can get started right away. View more info on the <a
                             href="/api"
-                            target="_blank">API page</a
-                        >, or try the query in the image
+                            target="_blank"
+                        >
+                            API page
+                        </a>, or try the query in the image
                         <a
                             href="https://studio.apollographql.com/sandbox/explorer?endpoint=https%3A%2F%2Fapi.ftcscout.org%2Fgraphql&explorerURLState=N4IgJg9gxgrgtgUwHYBcQC4QEcYIE4CeABMADpJFEoICGcAQgQHLwBG%2BAFEm-ukQIwA2AMwAmfgEoS5SpSR0EAGhmyAzgAcISVRDyrlFWQgBuyFKo6raOpH1EAGUaKllDsoibPS37ovMQq7gC%2BgbI0AO40eGCq3r6yKATqSqHu6gA2NFAIiKipRCE%2BhZSFhSBBQA"
-                            target="_blank">here</a
-                        >. We also have a simpler REST API, which provides easy access to basic data
-                        and stats.
+                            target="_blank"
+                        >
+                            here
+                        </a>. We also have a simpler REST API, which provides easy access to basic
+                        data and stats.
                     </p>
                 </div>
                 <img

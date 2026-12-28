@@ -6,12 +6,15 @@
     import { browser } from "$app/environment";
     import Location from "../../../../../lib/components/Location.svelte";
 
-    export let teams: NonNullable<EventPageQuery["eventByCode"]>["teams"];
-    export let focusedTeam: number | null;
+    interface Props {
+        teams: NonNullable<EventPageQuery["eventByCode"]>["teams"];
+        focusedTeam: number | null;
+    }
+
+    let { teams, focusedTeam }: Props = $props();
 
     let clickAction = getContext(TEAM_CLICK_ACTION_CTX) as
-        | ((num: number, name: string) => void)
-        | undefined;
+        ((num: number, name: string) => void) | undefined;
 </script>
 
 <ul>
@@ -21,9 +24,9 @@
                 href="/teams/{team.teamNumber}{team.season == CURRENT_SEASON
                     ? ''
                     : `?season=${team.season}`}#{team.eventCode}"
-                class:selected={focusedTeam == team.teamNumber}
+                class={{ selected: focusedTeam == team.teamNumber }}
                 role={browser && clickAction ? "button" : "link"}
-                on:click={(e) => {
+                onclick={(e) => {
                     if (clickAction) {
                         e.preventDefault();
                         clickAction(team.teamNumber, team.team.name);
