@@ -1,4 +1,4 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     function getSystemColorScheme(): "light" | "dark" {
         return browser
             ? window.matchMedia("(prefers-color-scheme: dark)").matches
@@ -34,7 +34,7 @@
 <script lang="ts">
     import { serialize, parse } from "cookie";
     import { derived, writable, type Readable } from "svelte/store";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
     import { faMoon, faSun } from "@fortawesome/free-solid-svg-icons";
     import { THEME_COOKIE_AGE, THEME_COOKIE_NAME } from "../../constants";
     import { browser } from "$app/environment";
@@ -69,9 +69,12 @@
         name="currTheme"
         value="light"
         aria-label="Switch to dark theme"
-        on:click|preventDefault={() => setTheme("dark")}
+        onclick={(e) => {
+            e.preventDefault();
+            setTheme("dark");
+        }}
     >
-        <Fa icon={faMoon} fw size="1.25x" translateX="-0.25" style="font-size: 24px" />
+        <Fa icon={faMoon} fw style="font-size: 24px; transform: translateX(-0.25em)" />
     </button>
 
     <button
@@ -79,9 +82,12 @@
         name="currTheme"
         value="dark"
         aria-label="Switch to light theme"
-        on:click|preventDefault={() => setTheme("light")}
+        onclick={(e) => {
+            e.preventDefault();
+            setTheme("light");
+        }}
     >
-        <Fa icon={faSun} fw size="1.25x" translateX="-0.25" style="font-size: 24px" />
+        <Fa icon={faSun} fw style="font-size: 24px; transform: translateX(-0.25em)" />
     </button>
 </form>
 

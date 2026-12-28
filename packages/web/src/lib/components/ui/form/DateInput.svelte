@@ -1,24 +1,32 @@
 <script lang="ts">
     import { dateFromStr, dateToStr } from "../../../util/date";
+    import type { ChangeEventHandler } from "svelte/elements";
 
-    export let date: Date | null;
-    export let id: string | null = null;
-    export let name: string | null = null;
-    export let label: string | null = null;
+    interface Props {
+        date: Date | null;
+        id?: string | null;
+        name?: string | null;
+        label?: string | null;
+        min: Date;
+        max: Date;
+        onchange?: ChangeEventHandler<HTMLInputElement> | undefined;
+    }
 
-    const i = (x: Date | null) => (dateStr = x ? dateToStr(x) : null);
-    const o = (x: string | null) => (date = x ? dateFromStr(x) : null);
+    let {
+        date = $bindable(),
+        id = null,
+        name = null,
+        label = null,
+        min,
+        max,
+        onchange,
+    }: Props = $props();
 
-    let dateStr: string | null;
-
-    $: i(date);
-    $: o(dateStr);
-
-    export let min: Date;
-    export let max: Date;
-
-    $: minStr = dateToStr(min);
-    $: maxStr = dateToStr(max);
+    // The input's text follows the date, and what's typed sets the date.
+    let dateStr = $derived(date ? dateToStr(date) : null);
+    const setDate = (s: string | null) => (date = s ? dateFromStr(s) : null);
+    let minStr = $derived(dateToStr(min));
+    let maxStr = $derived(dateToStr(max));
 </script>
 
 <input
@@ -28,8 +36,8 @@
     aria-label={label}
     min={minStr}
     max={maxStr}
-    bind:value={dateStr}
-    on:change
+    bind:value={() => dateStr, setDate}
+    {onchange}
 />
 
 <style>

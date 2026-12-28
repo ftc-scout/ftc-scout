@@ -1,4 +1,4 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     export function computeWinner(s: FullMatchFragment["scores"]): Alliance | "Tie" | null {
         if (s == undefined) {
             return null;
@@ -31,6 +31,7 @@
     } from "../../graphql/generated/graphql-operations";
     import { prettyPrintTimeString } from "../../printers/time";
     import { createTippy } from "svelte-tippy";
+    import { fromAction } from "svelte/attachments";
     import "tippy.js/dist/tippy.css";
     import "tippy.js/themes/light.css";
     import { tippyTheme } from "../nav/DarkModeToggle.svelte";
@@ -39,11 +40,15 @@
     import { SHOW_MATCH_SCORE, type ShowMatchFn } from "./MatchTable.svelte";
     import { cellHeaders } from "./headers";
 
-    export let match: FullMatchFragment;
-    export let timeZone: string;
-    export let showNonPenaltyScores = false;
+    interface Props {
+        match: FullMatchFragment;
+        timeZone: string;
+        showNonPenaltyScores?: boolean;
+    }
 
-    $: winner = computeWinner(match.scores);
+    let { match, timeZone, showNonPenaltyScores = false }: Props = $props();
+
+    let winner = $derived(computeWinner(match.scores));
 
     function calculateRP(s: FullMatchFragment["scores"]): [number, number] {
         if (s == undefined || !("red" in s)) return [0, 0];
@@ -60,16 +65,17 @@
 
         return [sumRp(s.red), sumRp(s.blue)];
     }
-    $: rps = calculateRP(match.scores);
+    let rps = $derived(calculateRP(match.scores));
 
-    $: hasRpDots =
+    let hasRpDots = $derived(
         match.scores != undefined &&
-        "red" in match.scores &&
-        !!DESCRIPTORS[match.season as Season]?.rankingPoints?.length &&
-        match.tournamentLevel == TournamentLevel.Quals;
+            "red" in match.scores &&
+            !!DESCRIPTORS[match.season as Season]?.rankingPoints?.length &&
+            match.tournamentLevel == TournamentLevel.Quals
+    );
 
     const tippy = createTippy({ placement: "left", delay: [750, 0], touch: false });
-    $: tip = matchTimeTip(match, timeZone, $tippyTheme);
+    let tip = $derived(matchTimeTip(match, timeZone, $tippyTheme));
 
     let show: ShowMatchFn = getContext(SHOW_MATCH_SCORE);
     const headers = cellHeaders();
@@ -84,17 +90,17 @@
 </script>
 
 <td
-    class:hasScores={match.scores}
-    use:tippy={tip}
-    on:click={() => show(match)}
+    class={{ hasScores: match.scores }}
+    {@attach fromAction(tippy, () => tip)}
+    onclick={() => show(match)}
     id="{match.eventCode}-{match.id}"
     headers={headers("match")}
 >
     <div
-        class="description"
-        class:red={winner == Alliance.Red}
-        class:blue={winner == Alliance.Blue}
-        class:tie={winner == "Tie"}
+        class={[
+            "description",
+            { red: winner == Alliance.Red, blue: winner == Alliance.Blue, tie: winner == "Tie" },
+        ]}
     >
         {match.description}
     </div>
@@ -102,11 +108,11 @@
         {#if match.scores == undefined}
             {prettyPrintTimeString(match.scheduledStartTime, timeZone)}
         {:else if "red" in match.scores}
-            <div class="left" class:winner={winner == Alliance.Red} class:tie={winner == "Tie"}>
+            <div class={["left", { winner: winner == Alliance.Red, tie: winner == "Tie" }]}>
                 {#if hasRpDots}
                     <div class="dots red">
                         {#each new Array(rps[0] + 3 * +(winner == Alliance.Red) + +(winner == "Tie")) as _, i}
-                            <div class="dot" style="right: calc({i} * var(--dot-stride))" />
+                            <div class="dot" style="right: calc({i} * var(--dot-stride))"></div>
                         {/each}
                     </div>
                 {/if}
@@ -114,13 +120,13 @@
                 {scoreValue(match.scores.red)}
             </div>
             <div class="minus">-</div>
-            <div class="right" class:winner={winner == Alliance.Blue} class:tie={winner == "Tie"}>
+            <div class={["right", { winner: winner == Alliance.Blue, tie: winner == "Tie" }]}>
                 {scoreValue(match.scores.blue)}
 
                 {#if hasRpDots}
                     <div class="dots blue">
                         {#each new Array(rps[1] + 3 * +(winner == Alliance.Blue) + +(winner == "Tie")) as _, i}
-                            <div class="dot" style="left: calc({i} * var(--dot-stride))" />
+                            <div class="dot" style="left: calc({i} * var(--dot-stride))"></div>
                         {/each}
                     </div>
                 {/if}

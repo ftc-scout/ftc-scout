@@ -225,8 +225,8 @@ export const Descriptor2020 = new Descriptor({
                     station == Station.Solo
                         ? ms.autoNav2020 * 5
                         : station == Station.One
-                        ? ms.autoNav2020_1 * 5
-                        : ms.autoNav2020_2 * 5,
+                          ? ms.autoNav2020_1 * 5
+                          : ms.autoNav2020_2 * 5,
                 columnPrefix: "Auto Nav Individual",
                 dialogName: "Individual",
                 fullName: "Auto Navigation Points Individual",

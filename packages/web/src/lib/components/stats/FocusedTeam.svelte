@@ -1,7 +1,7 @@
 <script lang="ts">
     import { CURRENT_SEASON, DESCRIPTORS, Season } from "@ftc-scout/common";
     import type { EventPageQuery } from "$lib/graphql/generated/graphql-operations";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
     import { faAngleRight } from "@fortawesome/free-solid-svg-icons";
     import { preloadData } from "$app/navigation";
     import { fly } from "svelte/transition";
@@ -9,54 +9,72 @@
 
     type Team = Omit<NonNullable<EventPageQuery["eventByCode"]>["teams"][number], "__typename">;
 
-    export let team: Pick<Team, "stats" | "season"> & { eventCode?: string | undefined } & {
-        team: { name: string; number: number };
-    };
-    export let remote: boolean;
+    interface Props {
+        team: Pick<Team, "stats" | "season"> & { eventCode?: string | undefined } & {
+            team: { name: string; number: number; avatar?: string | null };
+        };
+        remote: boolean;
+    }
 
-    $: season = team.season as Season;
-    $: code = team.eventCode;
-    $: number = team.team.number;
-    $: name = team.team.name;
+    let { team, remote }: Props = $props();
 
-    $: seasonPart = season == CURRENT_SEASON ? "" : `?season=${season}`;
-    $: codePart = code ? "#" + code : "";
-    $: href = `/teams/${number}${seasonPart}${codePart}`;
-    $: preloadData(href);
+    let season = $derived(team.season as Season);
+    let code = $derived(team.eventCode);
+    let number = $derived(team.team.number);
+    let name = $derived(team.team.name);
+    let avatar = $derived(team.team.avatar ?? null);
 
-    $: stats = team.stats;
-    $: useNp = !(DESCRIPTORS[season].pensSubtract || remote);
-    $: np = useNp ? "np" : "";
-    $: npStat = useNp ? ("totalPointsNp" as const) : ("totalPoints" as const);
+    let seasonPart = $derived(season == CURRENT_SEASON ? "" : `?season=${season}`);
+    let codePart = $derived(code ? "#" + code : "");
+    let href = $derived(`/teams/${number}${seasonPart}${codePart}`);
+    $effect(() => {
+        preloadData(href);
+    });
+
+    let stats = $derived(team.stats);
+    let useNp = $derived(!(DESCRIPTORS[season].pensSubtract || remote));
+    let np = $derived(useNp ? "np" : "");
+    let npStat = $derived(useNp ? ("totalPointsNp" as const) : ("totalPoints" as const));
 </script>
 
 <a {href} transition:fly={{ y: 100, duration: 300 }}>
-    <div class="top-row">
-        <b class="name"> {number} - <em> {name} </em> </b>
-        <span class="view-team"> View Team <Fa icon={faAngleRight} /></span>
-    </div>
-
-    {#if stats}
-        <div class="stats">
-            <b>{prettyPrintOrdinal(stats.rank)}</b> place ·
-            {#if "wins" in stats}
-                <b>{stats.wins}-{stats.losses}-{stats.ties}</b> W-L-T ·
-            {/if}
-            <b>{prettyPrintFloat(stats.opr[npStat])}</b>
-            {np}OPR ·
-            <b>{prettyPrintFloat(stats.avg[npStat])}</b>
-            {np}AVG
+    {#if avatar}
+        <div class="avatar-container">
+            <img src={avatar} alt="" class="avatar" width="50" height="50" loading="lazy" />
         </div>
     {/if}
+    <div class="content">
+        <div class="top-row">
+            <b class="name"> {number} - <em> {name} </em> </b>
+            <span class="view-team"> View Team <Fa icon={faAngleRight} /></span>
+        </div>
+
+        {#if stats}
+            <div class="stats">
+                <b>{prettyPrintOrdinal(stats.rank)}</b> place ·
+                {#if "wins" in stats}
+                    <b>{stats.wins}-{stats.losses}-{stats.ties}</b> W-L-T ·
+                {/if}
+                <b>{prettyPrintFloat(stats.opr[npStat])}</b>
+                {np}OPR ·
+                <b>{prettyPrintFloat(stats.avg[npStat])}</b>
+                {np}AVG
+            </div>
+        {/if}
+    </div>
 </a>
 
 <style>
     a {
-        display: block;
+        display: flex;
+        align-items: stretch;
+        gap: var(--md-pad);
+
         text-decoration: none;
 
         position: fixed;
-        bottom: 0;
+        /* The offline notice already pads for the safe area */
+        bottom: max(var(--safe-bottom), var(--offline-notice-height, 0px));
         margin: var(--md-gap);
         --team-bar-width: 350px;
         --team-bar-ss: var(--sidebar-size);
@@ -71,12 +89,32 @@
         color: var(--inverse-text-color);
         font-size: var(--lg-font-size);
 
-        padding: var(--lg-pad);
+        padding: var(--md-pad);
         border-radius: 5px;
 
         z-index: var(--focused-team-zi);
 
         outline-color: var(--inverse-text-color);
+    }
+
+    .avatar {
+        flex-shrink: 0;
+
+        width: 50px;
+        height: 50px;
+        object-fit: contain;
+        border-radius: 5px;
+    }
+
+    .avatar-container {
+        display: flex;
+        justify-content: center; /* Centers horizontally */
+        align-items: center;
+    }
+
+    .content {
+        min-width: 0;
+        flex: 1 1 auto;
     }
 
     @media (max-width: 1500px) {

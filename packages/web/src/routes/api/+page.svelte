@@ -22,14 +22,16 @@
 
             <p>
                 If you ever need help with either API, feel free to ask for assistance on our <a
-                    href={DISCORD}>Discord</a
-                >.
+                    href={DISCORD}
+                >
+                    Discord
+                </a>.
             </p>
 
             <h2>GraphQL</h2>
             <p>
-                The FTC<em>Scout</em> GraphQL API provides access to all of the FTC<em>Scout</em>'s
-                data and statistics. It is used internally by the website.
+                The FTC<em>Scout</em> GraphQL API provides access to all of FTC<em>Scout</em>'s data
+                and statistics. It is used internally by the website.
             </p>
             <p>
                 Because it uses
@@ -40,8 +42,9 @@
                 You can query this API at
                 <a href="https://api.ftcscout.org/graphql">api.ftcscout.org/graphql</a> or you can
                 try the playground <span class="maybe-hide">below or</span> in a new tab by clicking
-                <a href="https://api.ftcscout.org/graphql" target="_blank" rel="noreferrer">here</a
-                >.
+                <a href="https://api.ftcscout.org/graphql" target="_blank" rel="noreferrer">
+                    here
+                </a>.
             </p>
 
             <h2>REST</h2>
@@ -52,11 +55,13 @@
                 event statistics, it provides an easy way to access those.
             </p>
             <p>
-                Query the API at <a href="https://api.ftcscout.org/rest/v1"
-                    >api.ftcscout.org/rest/v1</a
-                >.
+                Query the API at <a href="https://api.ftcscout.org/rest/v1">
+                    api.ftcscout.org/rest/v1
+                </a>.
             </p>
             <p>You can view the full documentation for this API <a href="/api/rest">here</a>.</p>
+
+            <b>All users of the API are required to follow its <a href="/api/terms/">terms</a></b>
         </div>
     </Card>
 </WidthProvider>
@@ -64,7 +69,11 @@
 <div class="maybe-hide">
     <WidthProvider width="1600px">
         <Card>
-            <iframe src="https://api.ftcscout.org/graphql" title="FTCScout API Playground" />
+            <iframe
+                src="https://api.ftcscout.org/graphql"
+                title="FTCScout API Playground"
+                frameBorder="0"
+            ></iframe>
         </Card>
     </WidthProvider>
 </div>

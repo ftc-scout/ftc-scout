@@ -1,12 +1,16 @@
 <script lang="ts">
-    export let name: string;
-    export let id: string;
+    interface Props {
+        name: string;
+        id: string;
+    }
+
+    let { name, id }: Props = $props();
 </script>
 
 <tr>
-    <td />
-    <td class="red" />
-    <td class="blue" />
+    <td></td>
+    <td class="red"></td>
+    <td class="blue"></td>
     <th class="name" {id}> <span>{name}</span> </th>
 </tr>
 

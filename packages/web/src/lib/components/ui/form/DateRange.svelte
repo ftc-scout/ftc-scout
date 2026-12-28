@@ -1,15 +1,20 @@
 <script lang="ts">
     import { DESCRIPTORS, type Season } from "@ftc-scout/common";
     import DateInput from "./DateInput.svelte";
+    import type { ChangeEventHandler } from "svelte/elements";
 
-    export let id: string | null = null;
+    interface Props {
+        id?: string | null;
+        start: Date | null;
+        end: Date | null;
+        season: Season;
+        onchange?: ChangeEventHandler<HTMLInputElement> | undefined;
+    }
 
-    export let start: Date | null;
-    export let end: Date | null;
-    export let season: Season;
+    let { id = null, start = $bindable(), end = $bindable(), season, onchange }: Props = $props();
 
-    $: min = DESCRIPTORS[season].firstDate;
-    $: max = DESCRIPTORS[season].lastDate;
+    let min = $derived(DESCRIPTORS[season].firstDate);
+    let max = $derived(DESCRIPTORS[season].lastDate);
 </script>
 
 <div>
@@ -20,7 +25,7 @@
         id={id ? `start-${id}` : null}
         name="start"
         label="Start date"
-        on:change
+        {onchange}
     />
     to
     <DateInput
@@ -30,7 +35,7 @@
         id={id ? `end-${id}` : null}
         name="end"
         label="End date"
-        on:change
+        {onchange}
     />
 </div>
 

@@ -1,4 +1,4 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     function loadAlertPreference(): "show" | "hide" {
         if (!browser) return "hide";
         let parsed = parse(document.cookie)[ALERT_COOKIE_NAME];
@@ -11,13 +11,17 @@
 <script lang="ts">
     import { serialize, parse } from "cookie";
     import { writable } from "svelte/store";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
     import { faClose, faArrowRight, faInfoCircle } from "@fortawesome/free-solid-svg-icons";
     import { ALERT_COOKIE_AGE, ALERT_COOKIE_NAME } from "../../constants";
     import { browser } from "$app/environment";
 
-    export let message: string;
-    export let link: string | null = null;
+    interface Props {
+        message: string;
+        link?: string | null;
+    }
+
+    let { message, link = null }: Props = $props();
 
     function hide() {
         $theme = "hide";
@@ -29,7 +33,7 @@
     }
 </script>
 
-<div class="wrap" class:show={$theme == "show"}>
+<div class={["wrap", { show: $theme == "show" }]}>
     <div><Fa icon={faInfoCircle} /> {message}</div>
 
     <div>
@@ -38,7 +42,7 @@
                 <Fa icon={faArrowRight} fw size="1.5x" />
             </a>
         {/if}
-        <button on:click={hide}>
+        <button onclick={hide}>
             <Fa icon={faClose} fw size="1.5x" />
         </button>
     </div>
@@ -85,7 +89,7 @@
         background: var(--blue-team-text-color);
     }
 
-    :is(a, button):hover {
+    :is(:global(a, button)):hover {
         filter: brightness(0.9);
     }
 </style>

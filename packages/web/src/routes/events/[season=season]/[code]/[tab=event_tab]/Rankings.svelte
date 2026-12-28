@@ -5,16 +5,20 @@
 
     type DataTy = NonNullable<EventPageQuery["eventByCode"]>["teams"][number];
 
-    export let season: Season;
-    export let remote: boolean;
-    export let eventName: string;
-    export let data: DataTy[];
-    export let focusedTeam: number | null;
+    interface Props {
+        season: Season;
+        remote: boolean;
+        eventName: string;
+        data: DataTy[];
+        focusedTeam: number | null;
+    }
 
-    $: descriptor = DESCRIPTORS[season];
-    $: stats = getTepStatSet(season, remote);
-    $: totalPoints = descriptor.pensSubtract || remote ? "totalPoints" : "totalPointsNp";
-    $: defaultStats = [
+    let { season, remote, eventName, data, focusedTeam }: Props = $props();
+
+    let descriptor = $derived(DESCRIPTORS[season]);
+    let stats = $derived(getTepStatSet(season, remote));
+    let totalPoints = $derived(descriptor.pensSubtract || remote ? "totalPoints" : "totalPointsNp");
+    let defaultStats = $derived([
         "eventRank",
         "team",
         "rankingScore",
@@ -23,14 +27,14 @@
         totalPoints + "Avg",
         ...(remote ? [] : [totalPoints + "Opr"]),
         totalPoints + "Max",
-    ];
+    ]);
 
-    $: saveId = `eventPageTep${season}${remote ? "Remote" : "Trad"}`;
+    let saveId = $derived(`eventPageTep${season}${remote ? "Remote" : "Trad"}`);
 
-    $: underscoreEventName = eventName.replace(" ", "_");
-    $: filename = `${season}_${underscoreEventName}_Team_Stats`;
-    $: title = `${season} ${eventName} Team Stats`;
-    $: csv = { filename, title };
+    let underscoreEventName = $derived(eventName.replace(" ", "_"));
+    let filename = $derived(`${season}_${underscoreEventName}_Team_Stats`);
+    let title = $derived(`${season} ${eventName} Team Stats`);
+    let csv = $derived({ filename, title });
 </script>
 
 <LocalStatTableControls

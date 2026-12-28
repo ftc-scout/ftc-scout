@@ -1,24 +1,29 @@
 <script lang="ts">
     import { DESCRIPTORS_LIST, type Season } from "@ftc-scout/common";
     import Select from "./Select.svelte";
+    import type { ChangeEventHandler } from "svelte/elements";
 
-    export let season: Season;
-    export let nonForm = false;
-    export let id: string | null = null;
-    export let label: string | null = null;
-    export let disabledValues: Season[] = [];
+    interface Props {
+        season: Season;
+        nonForm?: boolean;
+        id?: string | null;
+        label?: string | null;
+        disabledValues?: Season[];
+        onchange?: ChangeEventHandler<HTMLSelectElement> | undefined;
+    }
 
-    const i = (x: Season) => (seasonStr = "" + x);
-    const o = (x: string) => (season = +x as Season);
-
-    let seasonStr: string;
-
-    $: i(season);
-    $: o(seasonStr);
+    let {
+        season = $bindable(),
+        nonForm = false,
+        id = null,
+        label = null,
+        disabledValues = [],
+        onchange,
+    }: Props = $props();
 </script>
 
 <Select
-    bind:value={seasonStr}
+    bind:value={() => "" + season, (s) => (season = +s as Season)}
     name={"season"}
     disabledValues={disabledValues.map((d) => d + "")}
     options={DESCRIPTORS_LIST.slice()
@@ -30,5 +35,5 @@
     {nonForm}
     {id}
     {label}
-    on:change
+    {onchange}
 />

@@ -1,4 +1,4 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     export function seasonFromUrl(url: URL): Season {
         let seasonName = url.searchParams.get("season");
         return ALL_SEASONS.find((s) => "" + s == seasonName) ?? CURRENT_SEASON;
@@ -41,14 +41,14 @@
 
     const toSeason = (n: number) => n as Season;
 
-    export let data;
+    let { data } = $props();
 
-    $: teamStore = data.team;
-    $: team = $teamStore?.data?.teamByNumber!;
-    $: activeSeasons = team?.activeSeasons ?? [];
-    $: inactiveSeasons = ALL_SEASONS.filter((s) => !activeSeasons.includes(s));
+    let teamStore = $derived(data.team);
+    let team = $derived($teamStore?.data?.teamByNumber!);
+    let activeSeasons = $derived(team?.activeSeasons ?? []);
+    let inactiveSeasons = $derived(ALL_SEASONS.filter((s) => !activeSeasons.includes(s)));
 
-    $: sortedEvents = [...(team?.events ?? [])].sort(eventSorter);
+    let sortedEvents = $derived([...(team?.events ?? [])].sort(eventSorter));
 
     let season: Writable<Season> = queryParam("season", {
         encode: (val) => (val == CURRENT_SEASON ? null : "" + val),
@@ -71,12 +71,19 @@
 
 <WidthProvider>
     <Loading store={$teamStore} checkExists={(t) => !!t.teamByNumber}>
-        <ErrorPage slot="error" status={404} message="No team with number {$page.params.number}">
-            (Try searching for teams on <a href="/teams">the teams page</a>)
-        </ErrorPage>
+        {#snippet error()}
+            <ErrorPage status={404} message="No team with number {$page.params.number}">
+                (Try searching for teams on <a href="/teams">the teams page</a>)
+            </ErrorPage>
+        {/snippet}
 
         <Card>
-            <h1>{team.number} - {team.name}</h1>
+            <div class="title-row">
+                {#if team.avatar}
+                    <img src={team.avatar} alt="" class="avatar" />
+                {/if}
+                <h1>{team.number} - {team.name}</h1>
+            </div>
 
             <InfoIconRow icon={faSchool}>{team.schoolName}</InfoIconRow>
 
@@ -117,8 +124,8 @@
         {/if}
 
         {#each sortedEvents as tep}
-            {@const event = tep.event}
-            {@const href = `/events/${event.season}/${event.code}/matches`}
+            {const event = $derived(tep.event)}
+            {const href = $derived(`/events/${event.season}/${event.code}/matches`)}
             <Card>
                 <h2 id={event.code}><a {href}>{event.name}</a></h2>
 
@@ -186,5 +193,28 @@
         align-items: center;
         gap: var(--md-gap);
         text-align: center;
+    }
+
+    .avatar {
+        object-fit: contain;
+        image-rendering: pixelated;
+        border-radius: 4px;
+        flex-shrink: 0;
+    }
+
+    .title-row {
+        display: flex;
+        align-items: center;
+        gap: var(--lg-gap);
+        margin-bottom: var(--lg-gap);
+    }
+
+    .title-row .avatar {
+        width: 40px;
+        height: 40px;
+    }
+
+    .title-row h1 {
+        margin: 0;
     }
 </style>
