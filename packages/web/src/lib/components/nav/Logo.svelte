@@ -3,7 +3,7 @@
     import Fa from "$lib/components/ui/Fa.svelte";
 </script>
 
-<a href="/">
+<a href="/" aria-label="FTCScout home">
     <Fa icon={faBinoculars} fw style="font-size: 24px; transform: translateX(-0.15em)" />
     <span> FTC<em>Scout</em> </span>
 </a>

@@ -10,6 +10,7 @@
         id?: string | null;
         style?: string;
         nonForm?: boolean;
+        label?: string | null;
         disabledValues?: string[];
         onchange?: ChangeEventHandler<HTMLSelectElement> | undefined;
     }
@@ -21,6 +22,7 @@
         id = null,
         style = "",
         nonForm = false,
+        label = null,
         disabledValues = [],
         onchange,
     }: Props = $props();
@@ -28,7 +30,16 @@
     let form = getContext(FORM_ID) as string | null;
 </script>
 
-<select bind:value {form} {name} {id} {onchange} {style} class={{ "non-form": nonForm }}>
+<select
+    bind:value
+    {form}
+    {name}
+    {id}
+    {onchange}
+    {style}
+    class={{ "non-form": nonForm }}
+    aria-label={label}
+>
     {#each options as o}
         <option
             selected={value == o.value}

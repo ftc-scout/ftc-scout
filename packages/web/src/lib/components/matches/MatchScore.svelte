@@ -38,6 +38,7 @@
     import { matchTimeTip } from "../../util/tippy";
     import { getContext } from "svelte";
     import { SHOW_MATCH_SCORE, type ShowMatchFn } from "./MatchTable.svelte";
+    import { cellHeaders } from "./headers";
 
     interface Props {
         match: FullMatchFragment;
@@ -77,6 +78,7 @@
     let tip = $derived(matchTimeTip(match, timeZone, $tippyTheme));
 
     let show: ShowMatchFn = getContext(SHOW_MATCH_SCORE);
+    const headers = cellHeaders();
 
     function scoreValue(score: any): number {
         if (!score || !("totalPoints" in score)) return 0;
@@ -92,6 +94,7 @@
     {@attach fromAction(tippy, () => tip)}
     onclick={() => show(match)}
     id="{match.eventCode}-{match.id}"
+    headers={headers("match")}
 >
     <div
         class={[

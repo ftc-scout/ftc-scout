@@ -203,7 +203,7 @@
     </div>
 </form>
 
-<button class="search-btn" onclick={show}>
+<button class="search-btn" aria-label="Search" onclick={show}>
     <Fa icon={faSearch} size="1.5x" />
 </button>
 

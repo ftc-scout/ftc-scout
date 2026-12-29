@@ -1,16 +1,17 @@
 <script lang="ts">
     interface Props {
         name: string;
+        id: string;
     }
 
-    let { name }: Props = $props();
+    let { name, id }: Props = $props();
 </script>
 
 <tr>
     <td></td>
     <td class="red"></td>
     <td class="blue"></td>
-    <td class="name"> <span>{name}</span> </td>
+    <th class="name" {id}> <span>{name}</span> </th>
 </tr>
 
 <style>
@@ -26,7 +27,8 @@
         }
     }
 
-    td {
+    td,
+    th {
         display: block;
     }
 
@@ -41,6 +43,7 @@
         grid-column: 3 / 4;
     }
     .name {
+        font-weight: normal;
         display: flex;
         align-items: center;
         justify-content: center;

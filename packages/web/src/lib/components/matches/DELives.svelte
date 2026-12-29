@@ -10,6 +10,7 @@
     } from "@fortawesome/free-regular-svg-icons";
     import { Alliance } from "@ftc-scout/common";
     import Fa from "$lib/components/ui/Fa.svelte";
+    import { cellHeaders } from "./headers";
 
     interface Props {
         alliance: Alliance;
@@ -18,6 +19,8 @@
     }
 
     let { alliance, alreadyLost, lostThis }: Props = $props();
+
+    const headers = cellHeaders();
 
     function compute(
         i: number,
@@ -58,7 +61,11 @@
     let title = $derived(computeTitle(alreadyLost, lostThis));
 </script>
 
-<td class={["hearts", { red: alliance == Alliance.Red, blue: alliance == Alliance.Blue }]} {title}>
+<td
+    class={["hearts", { red: alliance == Alliance.Red, blue: alliance == Alliance.Blue }]}
+    {title}
+    headers={headers(alliance == Alliance.Red ? "red" : "blue")}
+>
     {#if a}
         <Fa icon={a} class="heart {a == faHeartBroken || a == faHeartOutline ? 'broken' : ''}" />
     {/if}

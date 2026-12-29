@@ -24,10 +24,19 @@
         {max}
         id={id ? `start-${id}` : null}
         name="start"
+        label="Start date"
         {onchange}
     />
     to
-    <DateInput bind:date={end} {min} {max} id={id ? `end-${id}` : null} name="end" {onchange} />
+    <DateInput
+        bind:date={end}
+        {min}
+        {max}
+        id={id ? `end-${id}` : null}
+        name="end"
+        label="End date"
+        {onchange}
+    />
 </div>
 
 <style>

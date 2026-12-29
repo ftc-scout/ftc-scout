@@ -9,6 +9,8 @@
     import MatchScore, { computeWinner } from "./MatchScore.svelte";
     import MatchTeam from "./MatchTeam.svelte";
     import PlaceholderMatchTeam from "./PlaceholderMatchTeam.svelte";
+    import { setSection } from "./headers";
+    import { untrack } from "svelte";
 
     interface Props {
         match: FullMatchFragment;
@@ -19,6 +21,7 @@
         zebraStripe: boolean;
         showNonPenaltyScores?: boolean;
         allianceCount?: number;
+        section?: string | null;
     }
 
     let {
@@ -30,7 +33,11 @@
         zebraStripe,
         showNonPenaltyScores = false,
         allianceCount = 0,
+        section = null,
     }: Props = $props();
+
+    // Read once: MatchTable remounts the rows when their section changes
+    setSection(untrack(() => section));
 
     function hasAlreadyLost(series: number, allianceCount: number, alliance: Alliance): boolean {
         switch (allianceCount) {

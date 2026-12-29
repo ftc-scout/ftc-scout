@@ -68,6 +68,7 @@
         class="render-light"
         name="currTheme"
         value="light"
+        aria-label="Switch to dark theme"
         onclick={(e) => {
             e.preventDefault();
             setTheme("dark");
@@ -80,6 +81,7 @@
         class="render-dark"
         name="currTheme"
         value="dark"
+        aria-label="Switch to light theme"
         onclick={(e) => {
             e.preventDefault();
             setTheme("light");

@@ -8,6 +8,7 @@
     import { Alliance, type FullMatchFragment } from "../../graphql/generated/graphql-operations";
     import { getContext } from "svelte";
     import { browser } from "$app/environment";
+    import { cellHeaders, type Column } from "./headers";
 
     interface Props {
         team: FullMatchFragment["teams"][number];
@@ -39,6 +40,11 @@
             (surrogate ? " (Surrogate)" : "")
     );
 
+    const headers = cellHeaders();
+    let column: Column = $derived(
+        team.alliance == Alliance.Red ? "red" : team.alliance == Alliance.Blue ? "blue" : "team"
+    );
+
     let clickAction = getContext(TEAM_CLICK_ACTION_CTX) as
         ((num: number, name: string) => void) | undefined;
 </script>
@@ -54,6 +60,7 @@
         winner,
     }}
     {title}
+    headers={headers(column)}
 >
     <a
         class="inner"

@@ -7,6 +7,7 @@
         season: Season;
         nonForm?: boolean;
         id?: string | null;
+        label?: string | null;
         disabledValues?: Season[];
         onchange?: ChangeEventHandler<HTMLSelectElement> | undefined;
     }
@@ -15,6 +16,7 @@
         season = $bindable(),
         nonForm = false,
         id = null,
+        label = null,
         disabledValues = [],
         onchange,
     }: Props = $props();
@@ -32,5 +34,6 @@
         }))}
     {nonForm}
     {id}
+    {label}
     {onchange}
 />

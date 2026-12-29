@@ -189,6 +189,7 @@
                             },
                         ]}
                         nonForm
+                        label="World record type"
                         style="font-size: inherit; font-weight: 600; max-width: max-content;"
                     />
                     <span
