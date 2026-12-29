@@ -42,14 +42,27 @@
         stats?: EventTeam["stats"] | null | undefined;
     }
 
-    export let season: Season;
-    export let remote: boolean;
-    export let eventName: string;
-    export let eventCode: string;
-    export let data: AdvancementScore[];
-    export let focusedTeam: number | null;
-    export let saveIdOverride: string | null = null;
-    export let fcmpReserved: number | null = null;
+    interface Props {
+        season: Season;
+        remote: boolean;
+        eventName: string;
+        eventCode: string;
+        data: AdvancementScore[];
+        focusedTeam: number | null;
+        saveIdOverride?: string | null;
+        fcmpReserved?: number | null;
+    }
+
+    let {
+        season,
+        remote,
+        eventName,
+        eventCode,
+        data,
+        focusedTeam,
+        saveIdOverride = null,
+        fcmpReserved = null,
+    }: Props = $props();
 
     // State management
     type State = {
@@ -249,7 +262,7 @@
     ];
 
     const stats = new StatSet<AdvancementScore>("advancement", columns, []);
-    $: viewStats = getTepStatSet(season, remote) as StatSet<AdvancementScore>;
+    let viewStats = $derived(getTepStatSet(season, remote) as StatSet<AdvancementScore>);
 
     let defaultStats = [
         "eventRank",
@@ -262,18 +275,17 @@
         "awardPoints",
     ];
 
-    $: defaultSaveId = `eventPageAdvancement${season}${remote ? "Remote" : "Trad"}`;
-    $: saveId = saveIdOverride ?? defaultSaveId;
+    let defaultSaveId = $derived(`eventPageAdvancement${season}${remote ? "Remote" : "Trad"}`);
+    let saveId = $derived(saveIdOverride ?? defaultSaveId);
 
-    $: underscoreEventName = eventName.replace(" ", "_");
-    $: filename = `${season}_${underscoreEventName}_Advancement`;
-    $: title = `${season} ${eventName} Advancement`;
-    $: csv = { filename, title };
+    let underscoreEventName = $derived(eventName.replace(" ", "_"));
+    let filename = $derived(`${season}_${underscoreEventName}_Advancement`);
+    let title = $derived(`${season} ${eventName} Advancement`);
+    let csv = $derived({ filename, title });
 
-    let { shownStats, currentSort, filter, rankTy } = getSavedState(saveId, stats, defaultStats, {
-        id: "eventRank",
-        dir: SortDir.Asc,
-    });
+    let { shownStats, currentSort, filter, rankTy } = $derived(
+        getSavedState(saveId, stats, defaultStats, { id: "eventRank", dir: SortDir.Asc })
+    );
 
     function calcIsDefaultStats(
         def: string[],
@@ -286,12 +298,15 @@
         return true;
     }
 
-    $: isDefaultStats = calcIsDefaultStats(defaultStats, $shownStats);
+    let isDefaultStats = $derived(calcIsDefaultStats(defaultStats, $shownStats));
 
     let hideRankStats: string[] = ["eventRank"];
-    $: rankingByEquiv = hideRankStats.indexOf($currentSort.id) != -1;
-    $: rowsDroppedByFilter = rankedData.length != data.length;
-    $: showRank = !rankingByEquiv || (rowsDroppedByFilter && $rankTy != RankTy.NoFilter);
+    let rankingByEquiv = $derived(hideRankStats.indexOf($currentSort.id) != -1);
+    let rankedData = $derived(
+        sortAndRank(data, stats.getStat($currentSort.id), $currentSort.dir, $filter)
+    );
+    let rowsDroppedByFilter = $derived(rankedData.length != data.length);
+    let showRank = $derived(!rankingByEquiv || (rowsDroppedByFilter && $rankTy != RankTy.NoFilter));
 
     function changeSort(id: string) {
         let oldDir = $currentSort.id == id ? $currentSort.dir : null;
@@ -365,8 +380,6 @@
 
         return filtered;
     }
-
-    $: rankedData = sortAndRank(data, stats.getStat($currentSort.id), $currentSort.dir, $filter);
 
     function getIsEligible(d: AdvancementScore): boolean {
         return d.eligibility === AdvancementEligibility.Eligible;

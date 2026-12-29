@@ -1,24 +1,36 @@
-<script lang="ts">
+<script generics="T" lang="ts">
     import type { SortDir, StatColumn, StatData } from "@ftc-scout/common";
     import StatHeader from "$lib/components/stats/StatHeader.svelte";
     import AdvancementStatRow from "./AdvancementStatRow.svelte";
 
-    type T = $$Generic;
+    interface Props {
+        data: StatData<T>[];
+        focusedTeam: number | null;
+        stats: StatColumn<T>[];
+        currentSort: { id: string; dir: SortDir };
+        rankStat: StatColumn<T> | null;
+        getIsEligible: (data: T) => boolean;
+        fcmpSlots: number;
+        onchangesort?: ((id: string) => void) | undefined;
+        onmovecolumn?: ((move: { oldPos: number; newPos: number }) => void) | undefined;
+        onrowclick?: ((data: StatData<T>) => void) | undefined;
+    }
 
-    export let data: StatData<T>[];
-    export let focusedTeam: number | null;
-    export let stats: StatColumn<T>[];
-    export let currentSort: { id: string; dir: SortDir };
-    export let rankStat: StatColumn<T> | null;
-    export let getIsEligible: (data: T) => boolean;
-    export let fcmpSlots: number;
-    export let onchangesort: ((id: string) => void) | undefined = undefined;
-    export let onmovecolumn: ((move: { oldPos: number; newPos: number }) => void) | undefined =
-        undefined;
-    export let onrowclick: ((data: StatData<T>) => void) | undefined = undefined;
+    let {
+        data,
+        focusedTeam,
+        stats,
+        currentSort,
+        rankStat,
+        getIsEligible,
+        fcmpSlots,
+        onchangesort,
+        onmovecolumn,
+        onrowclick,
+    }: Props = $props();
 </script>
 
-<table class:no-data={stats.length == 0}>
+<table class={{ "no-data": stats.length == 0 }}>
     {#if stats.length}
         <StatHeader {stats} {currentSort} {rankStat} {onchangesort} {onmovecolumn} />
     {/if}

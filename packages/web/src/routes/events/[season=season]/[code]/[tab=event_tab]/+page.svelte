@@ -418,9 +418,10 @@
                             : "teams advance"} to FIRST Championship
                     {/if}
                     {#if event.advancementInfo.advancesTo}
-                        {@const regionalSlots =
+                        {const regionalSlots = $derived(
                             event.advancementInfo.advancementSlots -
-                            (event.advancementInfo.fcmpReserved ?? 0)}
+                                (event.advancementInfo.fcmpReserved ?? 0)
+                        )}
                         {#if regionalSlots > 0}
                             {#if event.advancementInfo.fcmpReserved && event.advancementInfo.fcmpReserved > 0}
                                 <br />
