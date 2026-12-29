@@ -116,8 +116,9 @@ export async function startServer(runSchemaSync: boolean, runApiSync: boolean) {
     });
 
     if (runApiSync) {
-        await fetchPriorSeasons();
-        await watchApi();
+        fetchPriorSeasons().then(() => {
+            watchApi();
+        });
     }
 }
 

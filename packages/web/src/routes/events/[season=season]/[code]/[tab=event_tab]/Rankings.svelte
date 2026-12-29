@@ -3,7 +3,11 @@
     import { DESCRIPTORS, getTepStatSet, SortDir, type Season } from "@ftc-scout/common";
     import LocalStatTableControls from "$lib/components/stats/LocalStatTableControls.svelte";
 
-    type DataTy = NonNullable<EventPageQuery["eventByCode"]>["teams"][number];
+    type EventTeam = NonNullable<EventPageQuery["eventByCode"]>["teams"][number];
+    type LeagueRankingEntry = NonNullable<
+        EventPageQuery["eventByCode"]
+    >["leagueRankings"][number]["teams"][number];
+    type DataTy = EventTeam | LeagueRankingEntry;
 
     interface Props {
         season: Season;
@@ -11,25 +15,40 @@
         eventName: string;
         data: DataTy[];
         focusedTeam: number | null;
+        saveIdOverride?: string | null;
+        leagueMode?: boolean;
     }
 
-    let { season, remote, eventName, data, focusedTeam }: Props = $props();
+    let {
+        season,
+        remote,
+        eventName,
+        data,
+        focusedTeam,
+        saveIdOverride = null,
+        leagueMode = false,
+    }: Props = $props();
 
     let descriptor = $derived(DESCRIPTORS[season]);
-    let stats = $derived(getTepStatSet(season, remote));
+    let stats = $derived(getTepStatSet(season, remote, leagueMode));
     let totalPoints = $derived(descriptor.pensSubtract || remote ? "totalPoints" : "totalPointsNp");
     let defaultStats = $derived([
         "eventRank",
         "team",
         "rankingScore",
         "tb1",
+        ...(leagueMode ? ["avgRp"] : []),
         "played",
+        ...(remote ? [] : ["eventRecord"]),
         totalPoints + "Avg",
         ...(remote ? [] : [totalPoints + "Opr"]),
         totalPoints + "Max",
     ]);
 
-    let saveId = $derived(`eventPageTep${season}${remote ? "Remote" : "Trad"}`);
+    let defaultSaveId = $derived(
+        `eventPageTep${season}${remote ? "Remote" : "Trad"}${leagueMode ? "League" : ""}`
+    );
+    let saveId = $derived(saveIdOverride ?? defaultSaveId);
 
     let underscoreEventName = $derived(eventName.replace(" ", "_"));
     let filename = $derived(`${season}_${underscoreEventName}_Team_Stats`);

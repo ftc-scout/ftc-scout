@@ -24,11 +24,13 @@
         rankTy: RankTy;
         showRank: boolean;
         includeSkipRankTys?: boolean;
+        hideFiltersAndStats?: boolean;
         shownStats: NonRankStatColumn<T>[];
         currentSort: { id: string; dir: SortDir };
         filter: FilterGroup | null;
         isDefaultStats: boolean;
         csv: { filename: string; title: string };
+        viewStats?: StatSet<T> | null;
         onchangesort?: ((id: string) => void) | undefined;
         onmovecolumn?: ((move: { oldPos: number; newPos: number }) => void) | undefined;
         ontoggleshowstat?: ((id: string) => void) | undefined;
@@ -43,17 +45,21 @@
         rankTy = $bindable(),
         showRank,
         includeSkipRankTys = false,
+        hideFiltersAndStats = false,
         shownStats,
         currentSort,
         filter,
         isDefaultStats,
         csv,
+        viewStats = null,
         onchangesort,
         onmovecolumn,
         ontoggleshowstat,
         onresetstats,
         onnewfilter,
     }: Props = $props();
+
+    let detailStats = $derived(viewStats ?? stats);
 
     let viewStatsModalShown = $state(false);
     let viewStatsData: StatData<T> | undefined = $state();
@@ -83,7 +89,7 @@
     }
 </script>
 
-<ViewStatsModal bind:shown={viewStatsModalShown} {stats} data={viewStatsData?.data} />
+<ViewStatsModal bind:shown={viewStatsModalShown} stats={detailStats} data={viewStatsData?.data} />
 <ChooseStatsModal
     bind:shown={chooseStatsModalShown}
     selectedStats={shownStats.map((s) => s.id)}
@@ -92,37 +98,39 @@
 />
 <FilterModal bind:shown={filtersShown} root={filter} {stats} {onnewfilter} />
 
-<div class={["controls", { extras: !isDefaultStats || filter != null }]}>
-    <Button icon={faEdit} onclick={() => (chooseStatsModalShown = true)}>Statistics</Button>
-    {#if !isDefaultStats}
-        <Button icon={faXmark} onclick={() => onresetstats?.()}>Reset Stats</Button>
-    {/if}
+{#if !hideFiltersAndStats}
+    <div class={["controls", { extras: !isDefaultStats || filter != null }]}>
+        <Button icon={faEdit} onclick={() => (chooseStatsModalShown = true)}>Statistics</Button>
+        {#if !isDefaultStats}
+            <Button icon={faXmark} onclick={() => onresetstats?.()}>Reset Stats</Button>
+        {/if}
 
-    <Button icon={faFilter} onclick={() => (filtersShown = true)}>Filters</Button>
+        <Button icon={faFilter} onclick={() => (filtersShown = true)}>Filters</Button>
 
-    {#if filter != null}
-        <Button icon={faXmark} onclick={() => onnewfilter?.(null)}>Clear Filters</Button>
-        <Select
-            bind:value={() => rankAfterFilters, (v) => setRankTy(skip, v as "yes" | "no")}
-            options={[
-                { value: "no", name: "Pre Filter Rank" },
-                { value: "yes", name: "Post Filter Rank" },
-            ]}
-        />
-    {/if}
-    {#if includeSkipRankTys}
-        <Select
-            bind:value={() => skip, (v) => setRankTy(v as "skip" | "keep", rankAfterFilters)}
-            options={[
-                { value: "skip", name: "Rank Best Results" },
-                { value: "keep", name: "Rank All Results" },
-            ]}
-        />
-    {/if}
-    <div>
-        <ExportCsv {data} {shownStats} {csv} />
+        {#if filter != null}
+            <Button icon={faXmark} onclick={() => onnewfilter?.(null)}>Clear Filters</Button>
+            <Select
+                bind:value={() => rankAfterFilters, (v) => setRankTy(skip, v as "yes" | "no")}
+                options={[
+                    { value: "no", name: "Pre Filter Rank" },
+                    { value: "yes", name: "Post Filter Rank" },
+                ]}
+            />
+        {/if}
+        {#if includeSkipRankTys}
+            <Select
+                bind:value={() => skip, (v) => setRankTy(v as "skip" | "keep", rankAfterFilters)}
+                options={[
+                    { value: "skip", name: "Rank Best Results" },
+                    { value: "keep", name: "Rank All Results" },
+                ]}
+            />
+        {/if}
+        <div>
+            <ExportCsv {data} {shownStats} {csv} />
+        </div>
     </div>
-</div>
+{/if}
 
 <StatTable
     {data}

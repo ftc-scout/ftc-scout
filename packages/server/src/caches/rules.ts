@@ -65,6 +65,9 @@ export const FIELD_RULES: Record<string, (source: any, args: any) => Deps> = {
     "Event.ongoing": (e) => expiresAt(firstFuture(start(e), end(e))),
     "Event.finished": (e) => expiresAt(firstFuture(end(e))),
     "Event.relatedEvents": () => [tag.allEvents],
+    // Recomputed league rankings invalidate the league (see invalidateLeagues)
+    "Event.leagueRankings": (e) =>
+        e.leagueCode ? [tag.league(e.season, e.regionCode ?? null, e.leagueCode)] : [],
     // Only returned (not null) for events that aren't published.
     "Event.previewStats": (e) => (e.published ? [] : [tag.seasonStats(e.season), tag.allEvents]),
     // Ranks: the teams that played are invalidated after the quick stats refresh

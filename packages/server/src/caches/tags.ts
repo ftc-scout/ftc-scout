@@ -1,4 +1,5 @@
 import { eventCacheTag } from "./event";
+import { leagueCacheTag } from "./league";
 import { teamCacheTag } from "./team";
 
 export const tag = {
@@ -7,4 +8,5 @@ export const tag = {
     seasonStats: (season: number) => `season:${season}`,
     allTeams: "teams",
     allEvents: "events",
+    league: leagueCacheTag,
 };
