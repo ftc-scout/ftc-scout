@@ -1,9 +1,5 @@
 export type AutoNavigation2021FtcApi =
-    | "NONE"
-    | "IN_STORAGE"
-    | "COMPLETELY_IN_STORAGE"
-    | "IN_WAREHOUSE"
-    | "COMPLETELY_IN_WAREHOUSE";
+    "NONE" | "IN_STORAGE" | "COMPLETELY_IN_STORAGE" | "IN_WAREHOUSE" | "COMPLETELY_IN_WAREHOUSE";
 
 export interface AllianceScores2021TradFtcApi {
     alliance: "Blue" | "Red";

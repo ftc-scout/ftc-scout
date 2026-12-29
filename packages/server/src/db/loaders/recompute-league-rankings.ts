@@ -23,7 +23,7 @@ import { LeagueRankingSchemas } from "../entities/dyn/league-ranking";
 import { FindOptionsWhere, In, IsNull, Not } from "typeorm";
 import { exit } from "process";
 import { IS_DEV } from "../../constants";
-import { invalidateEvents } from "../../caches/event";
+import { invalidateLeagues } from "../../caches/league";
 
 /*This seems to be a mistake in the ftc-events logic, where league meets
  * not in the league were/are being counted towards league rankings, even though they shouldn't be.
@@ -71,17 +71,22 @@ export async function leaguesAffectedByEvent(
 
 /**
  * Recomputes the rankings of each league. Failures are logged instead of thrown so one league can't
- * stop the others, or the loader that changed them, from finishing.
+ * stop the others, or the loader that changed them, from finishing. Returns how many failed.
  */
-export async function recomputeLeagues(season: Season, leagues: LeagueIdentifier[]) {
+export async function recomputeLeagues(
+    season: Season,
+    leagues: LeagueIdentifier[]
+): Promise<number> {
     leagues = dedupeLeagues(leagues);
-    if (!leagues.length) return;
+    if (!leagues.length) return 0;
 
     console.info(`Recomputing rankings for ${leagues.length} leagues.`);
+    let failures = 0;
     for (let { code, regionCode } of leagues) {
         try {
             await recomputeLeagueRankings(season, code, regionCode);
         } catch (e) {
+            failures++;
             console.error(`!!! ERROR recomputing league rankings for ${code} (${regionCode}) !!!`);
             console.error(e);
 
@@ -91,26 +96,23 @@ export async function recomputeLeagues(season: Season, leagues: LeagueIdentifier
         }
     }
 
-    // Every event of a league shows its rankings, and their pages are cached.
-    let events = await Event.find({
-        where: leagues.map(({ code, regionCode }) => ({
-            season,
-            leagueCode: code,
-            ...(regionCode != null ? { regionCode } : {}),
-        })),
-        select: { code: true },
-    });
-    invalidateEvents(
-        season,
-        events.map((e) => e.code)
-    );
+    // Invalidating leagues needs a region code
+    let unresolved = leagues.filter((l) => l.regionCode == null);
+    let resolved = unresolved.length
+        ? await League.find({
+              where: unresolved.map((l) => ({ season, code: l.code })),
+              select: ["code", "regionCode"],
+          })
+        : [];
+    invalidateLeagues(season, [...leagues, ...resolved]);
+    return failures;
 }
 
 export type LeagueSelection = {
     league: League;
     // Every played qualification match the ranking can use, empty if there are none yet.
     matches: LeagueFrontendMatch[];
-    // The teams the ranking is calculated for, and the ones it ranks (null to rank all of them).
+    // The teams the ranking is calculated for, and the ones it ranks (null if the league has no members).
     teamNumbers: number[];
     rankedTeams: Set<number> | null;
     // The keys of the matches that count for each team, padded with filler matches.
@@ -135,10 +137,19 @@ export async function loadLeagueSelection(
     if (!league) return null;
     let leagueRegion = league.regionCode;
 
+    // Don't fail back to parent leagues
+    let strictTeamNumbers = new Set(
+        (
+            await LeagueTeam.find({
+                where: { season, leagueCode: league.code, regionCode: leagueRegion },
+                select: ["teamNumber"],
+            })
+        ).map((t) => t.teamNumber)
+    );
+
     let { leagueMeetCodes, tournamentCodes, ownTournamentCodes, includedLeagues } =
         await eventsForLeague(season, league);
     let allEventCodes = [...new Set([...leagueMeetCodes, ...tournamentCodes])];
-    let allEventCodesLeague = [...new Set([...leagueMeetCodes, ...tournamentCodes])];
 
     let empty = { league, matches: [], teamNumbers: [], rankedTeams: null, selections: new Map() };
     if (!allEventCodes.length) return empty;
@@ -155,18 +166,6 @@ export async function loadLeagueSelection(
         let allLeagueMeetCodesInRegion = allLeaugeMeetsInRegion.map((e) => e.code);
         allEventCodes = allEventCodes.concat(allLeagueMeetCodesInRegion);
     }
-
-    let strictTeamNumbers = new Set(
-        (
-            await LeagueTeam.find({
-                where: {
-                    season,
-                    leagueCode: league.code,
-                    regionCode: regionCondition(league.regionCode),
-                },
-            })
-        ).map((t) => t.teamNumber)
-    );
 
     let matches = await DATA_SOURCE.getRepository(Match)
         .createQueryBuilder("m")
@@ -198,7 +197,7 @@ export async function loadLeagueSelection(
                 id: m.id,
                 ...m.toFrontend(),
                 eventCode: m.eventCode,
-            } as LeagueFrontendMatch)
+            }) as LeagueFrontendMatch
     );
 
     let leagueTeamWhere: FindOptionsWhere<LeagueTeam>[] = includedLeagues.map((l) => ({
@@ -206,15 +205,7 @@ export async function loadLeagueSelection(
         leagueCode: l.code,
         regionCode: regionCondition(l.regionCode),
     }));
-    let leagueTeams = leagueTeamWhere.length
-        ? await LeagueTeam.find({
-              where: leagueTeamWhere,
-          })
-        : [];
-    let eventTeamNumbers = allFrontendMatches
-        .filter((m) => allEventCodesLeague.includes(m.eventCode))
-        .flatMap((m) => m.teams.map((t) => t.teamNumber))
-        .filter((n): n is number => n != null);
+    let leagueTeams = await LeagueTeam.find({ where: leagueTeamWhere });
 
     // FIRST also ranks teams that aren't members but played at one of the league's tournaments.
     let tournamentTeams = allFrontendMatches
@@ -222,13 +213,7 @@ export async function loadLeagueSelection(
         .flatMap((m) => m.teams.filter((t) => !t.surrogate).map((t) => t.teamNumber));
 
     // Parent leagues list the members of their children, so teams can appear more than once.
-    let teamNumbers = [
-        ...new Set(
-            leagueTeams.length
-                ? [...leagueTeams.map((t) => t.teamNumber), ...tournamentTeams]
-                : eventTeamNumbers
-        ),
-    ];
+    let teamNumbers = [...new Set([...leagueTeams.map((t) => t.teamNumber), ...tournamentTeams])];
     let isLeagueTeam = new Set(teamNumbers);
 
     let descriptor = DESCRIPTORS[season];
@@ -288,7 +273,7 @@ export async function recomputeLeagueRankings(
         `Recomputing league rankings for ${leagueCode} (${season}, region: ${leagueRegion})`
     );
 
-    if (!allFrontendMatches.length) {
+    if (!allFrontendMatches.length || !rankedTeams) {
         await clearLeagueRankings(season, leagueCode, leagueRegion);
         return;
     }
@@ -326,7 +311,7 @@ export async function recomputeLeagueRankings(
     );
 
     stats = stats
-        .filter((s) => rankedTeams == null || rankedTeams.has(s.teamNumber))
+        .filter((s) => rankedTeams.has(s.teamNumber))
         .sort((a, b) => a.rank - b.rank)
         .map((s, i) => ({ ...s, rank: i + 1 }));
     let totalsByTeam = new Map(allMatchStats.map((s) => [s.teamNumber, s]));
@@ -344,17 +329,6 @@ export async function recomputeLeagueRankings(
         }
         return s;
     });
-
-    let repo = DATA_SOURCE.getRepository(LeagueRankingSchemas[season]);
-    await repo
-        .createQueryBuilder()
-        .delete()
-        .where("season = :season AND league_code = :leagueCode AND region_code = :regionCode", {
-            season,
-            leagueCode,
-            regionCode: leagueRegion,
-        })
-        .execute();
 
     let rows = stats
         .filter((s) => s.hasStats)
@@ -383,9 +357,21 @@ export async function recomputeLeagueRankings(
             opr: s.opr,
         }));
 
-    if (rows.length) {
-        await repo.save(rows, { chunk: 200 });
-    }
+    await DATA_SOURCE.transaction(async (em) => {
+        let repo = em.getRepository(LeagueRankingSchemas[season]);
+        await repo
+            .createQueryBuilder()
+            .delete()
+            .where("season = :season AND league_code = :leagueCode AND region_code = :regionCode", {
+                season,
+                leagueCode,
+                regionCode: leagueRegion,
+            })
+            .execute();
+        if (rows.length) {
+            await repo.save(rows, { chunk: 200 });
+        }
+    });
 }
 
 async function clearLeagueRankings(season: Season, leagueCode: string, regionCode: string) {

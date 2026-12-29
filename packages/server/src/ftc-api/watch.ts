@@ -7,6 +7,7 @@ import { loadAllAwards } from "../db/loaders/load-all-awards";
 import { loadFutureEvents } from "../db/loaders/load-future-events";
 import { loadAllLeagues } from "../db/loaders/load-all-leagues";
 import { loadAdvancementSlots } from "../db/loaders/load-advancement-slots";
+import { loadAllAvatars } from "../db/loaders/load-all-avatars";
 
 export const LoadType = {
     Full: "Full",
@@ -49,6 +50,9 @@ export async function fetchPriorSeasons() {
             console.info(`Leagues already loaded.`);
         }
     }
+
+    // So cheap we dont need a flag imo
+    await loadAllAvatars();
 }
 
 export async function watchApi() {
@@ -91,6 +95,8 @@ export async function watchApi() {
             async () => await loadAdvancementSlots(CURRENT_SEASON, LoadType.Future),
             MINS_PER_HOUR * 6
         );
+        await runJob(async () => await loadAllAvatars(), MINS_PER_HOUR * 12);
+
         cycleCount += 1;
         setTimeout(run, MS_PER_MIN);
     };

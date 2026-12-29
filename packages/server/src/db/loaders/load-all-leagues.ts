@@ -8,6 +8,7 @@ import { LeagueTeam } from "../entities/LeagueTeam";
 import { getLeagueMembership } from "../../ftc-api/get-league-membership";
 import { LeagueRankingSchemas } from "../entities/dyn/league-ranking";
 import { In, Not } from "typeorm";
+import { invalidateLeagues } from "../../caches/league";
 
 type LoadAllLeaguesOptions = {
     markMatchesStale?: boolean;
@@ -28,7 +29,10 @@ export async function loadAllLeagues(season: Season, opts: LoadAllLeaguesOptions
 
     console.info(`Loading leagues for season ${season}.`);
 
-    let apiLeagues = await getLeagues(season);
+    let apiLeagues = await getLeagues(season).catch((e) => {
+        console.error(e);
+        return null;
+    });
     if (!apiLeagues) {
         console.error(`Failed to fetch the leagues for season ${season}.`);
         return;
@@ -44,18 +48,34 @@ export async function loadAllLeagues(season: Season, opts: LoadAllLeaguesOptions
         ).values(),
     ];
 
-    // Null when the request failed, so we keep the members we already have.
+    // Null when the request failed, so we keep the members we already have. A request can also
+    // throw (e.g. on a network error), which mustn't stop the other leagues or the API sync.
     let memberships = await Promise.all(
         deduped.map(async (league) => {
-            let api = await getLeagueMembership(season, league.code, league.regionCode);
-            return { league, members: api?.members ? LeagueTeam.fromApi(api, league) : null };
+            try {
+                let api = await getLeagueMembership(season, league.code, league.regionCode);
+                return {
+                    league,
+                    members: api?.members ? LeagueTeam.fromApi(api, league) : null,
+                };
+            } catch (e) {
+                console.error(e);
+                return { league, members: null };
+            }
         })
     );
+    let failedMemberships = memberships.filter((m) => !m.members);
+    for (let { league } of failedMemberships) {
+        console.error(
+            `Failed to fetch the members of league ${league.code} (${league.regionCode}).`
+        );
+    }
 
+    let removed: League[] = [];
     await DATA_SOURCE.transaction(async (em) => {
         // FIRST moves and renames leagues during the season, so remove the ones it no longer lists.
         let listed = new Set(deduped.map((l) => `${l.code}-${l.regionCode}`));
-        let removed = (await em.find(League, { where: { season } })).filter(
+        removed = (await em.find(League, { where: { season } })).filter(
             (l) => !listed.has(`${l.code}-${l.regionCode}`)
         );
         for (let { code, regionCode } of removed) {
@@ -90,18 +110,27 @@ export async function loadAllLeagues(season: Season, opts: LoadAllLeaguesOptions
                 .upsert(allMembers, ["season", "leagueCode", "regionCode", "teamNumber"]);
         }
 
-        let status =
-            (await em.getRepository(DataHasBeenLoaded).findOne({ where: { season } })) ??
-            DataHasBeenLoaded.create({ season });
-        status.leagues = true;
         if (markMatchesStale) {
+            let status =
+                (await em.getRepository(DataHasBeenLoaded).findOne({ where: { season } })) ??
+                DataHasBeenLoaded.create({ season });
             status.matches = false;
+            await em.save(status);
         }
-        await em.save(status);
     });
+    invalidateLeagues(season, removed);
 
-    if (recomputeRankings) {
-        await recomputeLeagues(season, deduped);
+    let failedRecomputes = recomputeRankings ? await recomputeLeagues(season, deduped) : 0;
+
+    if (failedMemberships.length || failedRecomputes) {
+        console.warn(
+            `Leagues for season ${season} are incomplete (${failedMemberships.length} member lists and ${failedRecomputes} rankings failed). They'll be loaded again next time.`
+        );
+    } else {
+        let status =
+            (await DataHasBeenLoaded.findOneBy({ season })) ?? DataHasBeenLoaded.create({ season });
+        status.leagues = true;
+        await status.save();
     }
 
     console.info(`Finished loading leagues for season ${season}.`);

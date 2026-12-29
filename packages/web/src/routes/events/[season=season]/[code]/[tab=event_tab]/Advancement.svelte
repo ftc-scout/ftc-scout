@@ -42,14 +42,27 @@
         stats?: EventTeam["stats"] | null | undefined;
     }
 
-    export let season: Season;
-    export let remote: boolean;
-    export let eventName: string;
-    export let eventCode: string;
-    export let data: AdvancementScore[];
-    export let focusedTeam: number | null;
-    export let saveIdOverride: string | null = null;
-    export let fcmpReserved: number | null = null;
+    interface Props {
+        season: Season;
+        remote: boolean;
+        eventName: string;
+        eventCode: string;
+        data: AdvancementScore[];
+        focusedTeam: number | null;
+        saveIdOverride?: string | null;
+        fcmpReserved?: number | null;
+    }
+
+    let {
+        season,
+        remote,
+        eventName,
+        eventCode,
+        data,
+        focusedTeam,
+        saveIdOverride = null,
+        fcmpReserved = null,
+    }: Props = $props();
 
     // State management
     type State = {
@@ -249,7 +262,7 @@
     ];
 
     const stats = new StatSet<AdvancementScore>("advancement", columns, []);
-    $: viewStats = getTepStatSet(season, remote) as StatSet<AdvancementScore>;
+    let viewStats = $derived(getTepStatSet(season, remote) as StatSet<AdvancementScore>);
 
     let defaultStats = [
         "eventRank",
@@ -262,18 +275,17 @@
         "awardPoints",
     ];
 
-    $: defaultSaveId = `eventPageAdvancement${season}${remote ? "Remote" : "Trad"}`;
-    $: saveId = saveIdOverride ?? defaultSaveId;
+    let defaultSaveId = $derived(`eventPageAdvancement${season}${remote ? "Remote" : "Trad"}`);
+    let saveId = $derived(saveIdOverride ?? defaultSaveId);
 
-    $: underscoreEventName = eventName.replace(" ", "_");
-    $: filename = `${season}_${underscoreEventName}_Advancement`;
-    $: title = `${season} ${eventName} Advancement`;
-    $: csv = { filename, title };
+    let underscoreEventName = $derived(eventName.replace(" ", "_"));
+    let filename = $derived(`${season}_${underscoreEventName}_Advancement`);
+    let title = $derived(`${season} ${eventName} Advancement`);
+    let csv = $derived({ filename, title });
 
-    let { shownStats, currentSort, filter, rankTy } = getSavedState(saveId, stats, defaultStats, {
-        id: "eventRank",
-        dir: SortDir.Asc,
-    });
+    let { shownStats, currentSort, filter, rankTy } = $derived(
+        getSavedState(saveId, stats, defaultStats, { id: "eventRank", dir: SortDir.Asc })
+    );
 
     function calcIsDefaultStats(
         def: string[],
@@ -286,12 +298,15 @@
         return true;
     }
 
-    $: isDefaultStats = calcIsDefaultStats(defaultStats, $shownStats);
+    let isDefaultStats = $derived(calcIsDefaultStats(defaultStats, $shownStats));
 
     let hideRankStats: string[] = ["eventRank"];
-    $: rankingByEquiv = hideRankStats.indexOf($currentSort.id) != -1;
-    $: rowsDroppedByFilter = rankedData.length != data.length;
-    $: showRank = !rankingByEquiv || (rowsDroppedByFilter && $rankTy != RankTy.NoFilter);
+    let rankingByEquiv = $derived(hideRankStats.indexOf($currentSort.id) != -1);
+    let rankedData = $derived(
+        sortAndRank(data, stats.getStat($currentSort.id), $currentSort.dir, $filter)
+    );
+    let rowsDroppedByFilter = $derived(rankedData.length != data.length);
+    let showRank = $derived(!rankingByEquiv || (rowsDroppedByFilter && $rankTy != RankTy.NoFilter));
 
     function changeSort(id: string) {
         let oldDir = $currentSort.id == id ? $currentSort.dir : null;
@@ -366,8 +381,6 @@
         return filtered;
     }
 
-    $: rankedData = sortAndRank(data, stats.getStat($currentSort.id), $currentSort.dir, $filter);
-
     function getIsEligible(d: AdvancementScore): boolean {
         return d.eligibility === AdvancementEligibility.Eligible;
     }
@@ -377,9 +390,9 @@
     <strong>Eligibility data may be incomplete or inaccurate</strong>, because of lack of official
     data on team eligibility from FIRST. Please verify with the event organizers. For more
     information about this issue, see
-    <a href="https://github.com/FIRST-Tech-Challenge/scorekeeper/issues/915" target="_blank"
-        >this GitHub issue</a
-    >.
+    <a href="https://github.com/FIRST-Tech-Challenge/scorekeeper/issues/915" target="_blank">
+        this GitHub issue
+    </a>.
 </div>
 
 <AdvancementStatTableControls
@@ -397,11 +410,11 @@
     viewStats={viewStats ?? stats}
     hideFiltersAndStats={true}
     {getIsEligible}
-    on:change_sort={(e) => changeSort(e.detail)}
-    on:move_column={(e) => moveColumn(e.detail.oldPos, e.detail.newPos)}
-    on:toggle-show-stat={(e) => toggleShowStat(e.detail)}
-    on:new-filter={(e) => ($filter = e.detail)}
-    on:reset-stats={() => ($shownStats = defaultStats.map((id) => stats.getStat(id)))}
+    onchangesort={changeSort}
+    onmovecolumn={(m) => moveColumn(m.oldPos, m.newPos)}
+    ontoggleshowstat={toggleShowStat}
+    onnewfilter={(f) => ($filter = f)}
+    onresetstats={() => ($shownStats = defaultStats.map((id) => stats.getStat(id)))}
 />
 
 <div class="legend">
@@ -424,9 +437,9 @@
         </div>
         <div class="legend-item">
             <span class="legend-label">Prev Adv</span>
-            <span class="legend-desc"
-                >Already advanced from previous event, cannot advance again</span
-            >
+            <span class="legend-desc">
+                Already advanced from previous event, cannot advance again
+            </span>
         </div>
         <div class="legend-item">
             <span class="legend-label">Region</span>
@@ -448,8 +461,10 @@
     official advancement results, please refer to
     <a
         href={`https://ftc-events.firstinspires.org/${season}/${eventCode}/advancementpoints`}
-        target="_blank">FIRST's official advancement report</a
-    > for official data.
+        target="_blank"
+    >
+        FIRST's official advancement report
+    </a> for official data.
 </div>
 
 <style>

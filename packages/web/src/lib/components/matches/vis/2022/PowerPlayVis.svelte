@@ -1,4 +1,4 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     export const JType = {
         G: "G",
         L: "L",
@@ -25,6 +25,7 @@
 
 <script lang="ts">
     import { Canvas } from "@threlte/core";
+    import { ACESFilmicToneMapping } from "three";
     import Field from "../Field.svelte";
     import Camera from "../Camera.svelte";
     import PPTape from "./PPTape.svelte";
@@ -40,14 +41,19 @@
     import Hover from "./HoverTarget.svelte";
     import HoverInfo from "./HoverInfo.svelte";
 
-    export let layout: ConeLayout;
-    export let teams: TeamMatchParticipation[];
-    let hoverPos: [number, number] | null;
-    let hoverJunction: number | null;
+    interface Props {
+        layout: ConeLayout;
+        teams: TeamMatchParticipation[];
+    }
+
+    let { layout, teams }: Props = $props();
+    let hoverPos: [number, number] | null = $state(null);
+    let hoverJunction: number | null = $state(null);
 </script>
 
 <div>
-    <Canvas>
+    <!-- Threlte 6's default; Threlte 8 defaults to AgX, which washes out the cone colors. -->
+    <Canvas toneMapping={ACESFilmicToneMapping}>
         <Cones cones={layout} color={Color.Red} />
         <Cones cones={layout} color={Color.Blue} />
         <Beacons cones={layout} />

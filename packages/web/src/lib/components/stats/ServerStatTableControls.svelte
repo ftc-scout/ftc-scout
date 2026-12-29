@@ -1,4 +1,4 @@
-<script lang="ts">
+<script generics="T" lang="ts">
     import { RANK_TY_EC_DC } from "../../util/search-params/rank-ty";
     import {
         FILTER_EC_DC,
@@ -26,25 +26,9 @@
     import StatTableControls from "./StatTableControls.svelte";
     import PageChooser from "../PageChooser.svelte";
 
-    type T = $$Generic;
-
-    export let data: StatData<T>[];
-    export let stats: StatSet<T>;
-    export let focusedTeam: number | null;
-
-    export let defaultStats: string[];
-    export let defaultSort: { id: string; dir: SortDir };
-
-    $: shownStats = queryParam("shown", STATS_EC_DC(stats, defaultStats));
-    $: currentSort = queryParams({
-        id: { ...STAT_EC_DC(stats, defaultSort.id), urlName: "sort" },
-        dir: { ...SORT_DIR_EC_DC, urlName: "sort-dir" },
-    });
-    $: filter = queryParam("filter", FILTER_EC_DC(stats));
     let rankTy = queryParam("rank-ty", RANK_TY_EC_DC);
 
     let page = queryParam("page", PAGE_EC_DC);
-    export let pageCount: number;
 
     function calcIsDefaultStats(def: string[], curr: NonRankStatColumn<T>[]): boolean {
         if (def.length != curr.length) return false;
@@ -54,10 +38,27 @@
         return true;
     }
 
-    $: isDefaultStats = calcIsDefaultStats(defaultStats, $shownStats);
+    interface Props {
+        data: StatData<T>[];
+        stats: StatSet<T>;
+        focusedTeam: number | null;
+        defaultStats: string[];
+        defaultSort: { id: string; dir: SortDir };
+        pageCount: number;
+        csv: { filename: string; title: string };
+        includeSkipRankTys?: boolean;
+    }
 
-    export let csv: { filename: string; title: string };
-    export let includeSkipRankTys = true;
+    let {
+        data,
+        stats,
+        focusedTeam,
+        defaultStats,
+        defaultSort,
+        pageCount,
+        csv,
+        includeSkipRankTys = true,
+    }: Props = $props();
 
     function changeSort(id: string) {
         let oldDir = $currentSort.id == id ? $currentSort.dir : null;
@@ -89,6 +90,15 @@
         if (f == null && $rankTy == RankTy.Filter) $rankTy = RankTy.NoFilter;
         commitQueryParamBatch();
     }
+    let shownStats = $derived(queryParam("shown", STATS_EC_DC(stats, defaultStats)));
+    let currentSort = $derived(
+        queryParams({
+            id: { ...STAT_EC_DC(stats, defaultSort.id), urlName: "sort" },
+            dir: { ...SORT_DIR_EC_DC, urlName: "sort-dir" },
+        })
+    );
+    let filter = $derived(queryParam("filter", FILTER_EC_DC(stats)));
+    let isDefaultStats = $derived(calcIsDefaultStats(defaultStats, $shownStats));
 </script>
 
 <StatTableControls
@@ -103,11 +113,11 @@
     {includeSkipRankTys}
     showRank
     {csv}
-    on:change_sort={(e) => changeSort(e.detail)}
-    on:move_column={(e) => moveColumn(e.detail.oldPos, e.detail.newPos)}
-    on:toggle-show-stat={(e) => toggleShowStat(e.detail)}
-    on:new-filter={(e) => newFilter(e.detail)}
-    on:reset-stats={() =>
+    onchangesort={changeSort}
+    onmovecolumn={(m) => moveColumn(m.oldPos, m.newPos)}
+    ontoggleshowstat={toggleShowStat}
+    onnewfilter={newFilter}
+    onresetstats={() =>
         ($shownStats = defaultStats.map((id) => stats.getStat(id)).filter((s) => s != null))}
 />
 

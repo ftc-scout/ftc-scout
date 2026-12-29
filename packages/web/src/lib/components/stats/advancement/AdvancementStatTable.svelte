@@ -1,22 +1,38 @@
-<script lang="ts">
+<script generics="T" lang="ts">
     import type { SortDir, StatColumn, StatData } from "@ftc-scout/common";
     import StatHeader from "$lib/components/stats/StatHeader.svelte";
     import AdvancementStatRow from "./AdvancementStatRow.svelte";
 
-    type T = $$Generic;
+    interface Props {
+        data: StatData<T>[];
+        focusedTeam: number | null;
+        stats: StatColumn<T>[];
+        currentSort: { id: string; dir: SortDir };
+        rankStat: StatColumn<T> | null;
+        getIsEligible: (data: T) => boolean;
+        fcmpSlots: number;
+        onchangesort?: ((id: string) => void) | undefined;
+        onmovecolumn?: ((move: { oldPos: number; newPos: number }) => void) | undefined;
+        onrowclick?: ((data: StatData<T>) => void) | undefined;
+    }
 
-    export let data: StatData<T>[];
-    export let focusedTeam: number | null;
-    export let stats: StatColumn<T>[];
-    export let currentSort: { id: string; dir: SortDir };
-    export let rankStat: StatColumn<T> | null;
-    export let getIsEligible: (data: T) => boolean;
-    export let fcmpSlots: number;
+    let {
+        data,
+        focusedTeam,
+        stats,
+        currentSort,
+        rankStat,
+        getIsEligible,
+        fcmpSlots,
+        onchangesort,
+        onmovecolumn,
+        onrowclick,
+    }: Props = $props();
 </script>
 
-<table class:no-data={stats.length == 0}>
+<table class={{ "no-data": stats.length == 0 }}>
     {#if stats.length}
-        <StatHeader {stats} {currentSort} {rankStat} on:change_sort on:move_column />
+        <StatHeader {stats} {currentSort} {rankStat} {onchangesort} {onmovecolumn} />
     {/if}
 
     {#if !stats.length}
@@ -41,7 +57,7 @@
                     {fcmpSlots}
                     {rankStat}
                     isEligible={getIsEligible(dataRow.data)}
-                    on:row_click
+                    {onrowclick}
                 />
             {/each}
         </tbody>
@@ -65,13 +81,17 @@
         /* Adapted from: https://lea.verou.me/2012/04/background-attachment-local/ */
         --fade-len: 120px;
         --shadow-len: 25px;
-        background: linear-gradient(to right, var(--fg-color) 30%, rgba(255, 255, 255, 0)),
+        background:
+            linear-gradient(to right, var(--fg-color) 30%, rgba(255, 255, 255, 0)),
             linear-gradient(to left, var(--fg-color), rgba(255, 255, 255, 0)) 100% 0,
             linear-gradient(to right, var(--fade-shadow), var(--fg-color)),
             linear-gradient(to left, var(--fade-shadow), var(--fg-color)) 100% 0;
         background-repeat: no-repeat;
         background-color: var(--fg-color);
-        background-size: var(--fade-len) 100%, var(--fade-len) 100%, var(--shadow-len) 100%,
+        background-size:
+            var(--fade-len) 100%,
+            var(--fade-len) 100%,
+            var(--shadow-len) 100%,
             var(--shadow-len) 100%;
         background-attachment: local, local, scroll, scroll;
     }

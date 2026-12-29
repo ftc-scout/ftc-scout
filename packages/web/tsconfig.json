@@ -3,11 +3,10 @@
     "compilerOptions": {
         /* Modules */
         "resolveJsonModule": true,
-        "moduleResolution": "node",
+        "moduleResolution": "bundler",
 
         /* Compilation */
         "incremental": true,
-        "composite": true,
 
         /* JavaScript Support */
         "allowJs": false,

@@ -3,9 +3,15 @@
 </script>
 
 <BlogTemplate slug="making-up-stats">
-    <svelte:fragment slot="title">Making Up Statistics</svelte:fragment>
-    <svelte:fragment slot="author">Jonah Reinis</svelte:fragment>
-    <svelte:fragment slot="date">October 30, 2022</svelte:fragment>
+    {#snippet title()}
+        Making Up Statistics
+    {/snippet}
+    {#snippet author()}
+        Jonah Reinis
+    {/snippet}
+    {#snippet date()}
+        October 30, 2022
+    {/snippet}
 
     <p>
         A wise man once said “OPR is the den of foolish robotics teams." I say we build a city of

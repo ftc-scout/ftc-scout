@@ -1,15 +1,20 @@
 <script lang="ts">
     import { fa0, type IconDefinition } from "@fortawesome/free-solid-svg-icons";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
 
-    export let icon: IconDefinition | null = null;
-    $: color = icon ? "var(--inline-theme-color)" : "transparent";
+    interface Props {
+        icon?: IconDefinition | null;
+        children?: import("svelte").Snippet;
+    }
+
+    let { icon = null, children }: Props = $props();
+    let color = $derived(icon ? "var(--inline-theme-color)" : "transparent");
 </script>
 
 <div>
     <Fa fw icon={icon ?? fa0} size="1x" {color} />
     <span>
-        <slot />
+        {@render children?.()}
     </span>
 </div>
 

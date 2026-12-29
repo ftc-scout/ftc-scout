@@ -1,4 +1,4 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     export const EPSILON = 0.01;
 </script>
 
@@ -7,17 +7,21 @@
     import * as THREE from "three";
     import { INCH_TO_METER, TILE_SIZE, fPos3 } from "./Field.svelte";
 
-    export let start: [number, number];
-    export let end: [number, number];
-    export let width = 2;
-    export let height = EPSILON * 2;
-    export let color: string;
+    interface Props {
+        start: [number, number];
+        end: [number, number];
+        width?: number;
+        height?: any;
+        color: string;
+    }
 
-    $: dx = end[0] - start[0];
-    $: dy = end[1] - start[1];
-    $: length = Math.sqrt(dx * dx + dy * dy);
-    $: mid = [start[0] + dx / 2, start[1] + dy / 2];
-    $: angle = Math.PI / 2 - Math.atan2(dy, dx);
+    let { start, end, width = 2, height = EPSILON * 2, color }: Props = $props();
+
+    let dx = $derived(end[0] - start[0]);
+    let dy = $derived(end[1] - start[1]);
+    let length = $derived(Math.sqrt(dx * dx + dy * dy));
+    let mid = $derived([start[0] + dx / 2, start[1] + dy / 2]);
+    let angle = $derived(Math.PI / 2 - Math.atan2(dy, dx));
 </script>
 
 <T.Mesh position={fPos3(mid[0], mid[1])} rotation={[0, angle, 0]}>

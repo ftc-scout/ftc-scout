@@ -1,21 +1,29 @@
-<script lang="ts">
+<script generics="T" lang="ts">
     import type { StatColumn, StatData } from "@ftc-scout/common";
-    import { createEventDispatcher } from "svelte";
     import AdvancementStatCell from "$lib/components/stats/advancement/AdvancementStatCell.svelte";
 
-    type T = $$Generic;
+    interface Props {
+        data: StatData<T>;
+        stats: StatColumn<T>[];
+        focusedTeam: number | null;
+        rankStat: StatColumn<T> | null;
+        isEligible?: boolean;
+        fcmpSlots?: number;
+        onrowclick?: ((data: StatData<T>) => void) | undefined;
+    }
 
-    export let data: StatData<T>;
-    export let stats: StatColumn<T>[];
-    export let focusedTeam: number | null;
-    export let rankStat: StatColumn<T> | null;
-    export let isEligible: boolean = true;
-    export let fcmpSlots: number = 0;
-
-    let dispatch = createEventDispatcher();
+    let {
+        data,
+        stats,
+        focusedTeam,
+        rankStat,
+        isEligible = true,
+        fcmpSlots = 0,
+        onrowclick,
+    }: Props = $props();
 </script>
 
-<tr class:not-eligible={!isEligible} on:click={() => dispatch("row_click", data)}>
+<tr class={{ "not-eligible": !isEligible }} onclick={() => onrowclick?.(data)}>
     {#if rankStat}
         <AdvancementStatCell {data} stat={rankStat} {focusedTeam} {fcmpSlots} />
     {/if}

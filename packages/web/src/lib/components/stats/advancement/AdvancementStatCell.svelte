@@ -1,37 +1,44 @@
-<script lang="ts">
+<script generics="T" lang="ts">
     import { StatType } from "@ftc-scout/common";
     import { prettyPrintFloat, prettyPrintOrdinal } from "$lib/printers/number";
     import StatEvent from "../StatEvent.svelte";
     import StatTeam from "../StatTeam.svelte";
     import type { StatColumn, StatData } from "@ftc-scout/common";
 
-    type T = $$Generic;
+    interface Props {
+        data: StatData<T>;
+        stat: StatColumn<T>;
+        focusedTeam: number | null;
+        fcmpSlots?: number;
+    }
 
-    export let data: StatData<T>;
-    export let stat: StatColumn<T>;
-    export let focusedTeam: number | null;
-    export let fcmpSlots = 0;
+    let { data, stat, focusedTeam, fcmpSlots = 0 }: Props = $props();
 
-    $: genericData = data.data as any;
-    $: eventCode = "eventCode" in genericData ? genericData.eventCode : null;
-    $: val = stat.getValue(data);
+    let genericData = $derived(data.data as any);
+    let eventCode = $derived("eventCode" in genericData ? genericData.eventCode : null);
+    let val = $derived(stat.getValue(data));
 
-    $: isAdvanced = val?.ty === "string" && typeof val.val === "string" && val.val.includes("✓");
-    $: isAdvancedFcmp =
-        isAdvanced && genericData?.advancementRank && genericData.advancementRank <= fcmpSlots;
-
-    $: isIneligible =
+    let isAdvanced = $derived(
+        val?.ty === "string" && typeof val.val === "string" && val.val.includes("✓")
+    );
+    let isAdvancedFcmp = $derived(
+        isAdvanced && genericData?.advancementRank && genericData.advancementRank <= fcmpSlots
+    );
+    let isIneligible = $derived(
         val?.ty === "string" &&
-        typeof val.val === "string" &&
-        (val.val.includes("Prev Adv") ||
-            val.val.includes("Region") ||
-            val.val.includes("Count") ||
-            val.val.includes("Inelig"));
+            typeof val.val === "string" &&
+            (val.val.includes("Prev Adv") ||
+                val.val.includes("Region") ||
+                val.val.includes("Count") ||
+                val.val.includes("Inelig"))
+    );
 </script>
 
 {#if val == null}
     <td class="{stat.color} {stat.ty == StatType.Rank ? '' : 'na'}" title={stat.titleName}>
-        {#if stat.ty != StatType.Rank} N/A {/if}
+        {#if stat.ty != StatType.Rank}
+            N/A
+        {/if}
     </td>
 {:else if val.ty == "team"}
     <StatTeam {val} {eventCode} {focusedTeam} />
@@ -39,10 +46,15 @@
     <StatEvent {val} color={stat.color} />
 {:else}
     <td
-        class="{stat.color} {val?.ty ?? 'na'}"
-        class:advanced={isAdvanced}
-        class:advanced-fcmp={isAdvancedFcmp}
-        class:ineligible={isIneligible}
+        class={[
+            stat.color,
+            val?.ty ?? "na",
+            {
+                advanced: isAdvanced,
+                "advanced-fcmp": isAdvancedFcmp,
+                ineligible: isIneligible,
+            },
+        ]}
         title={stat.titleName}
     >
         {#if val.ty == "rank" && val.val}
