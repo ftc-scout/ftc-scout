@@ -1,4 +1,17 @@
 process.setMaxListeners(0);
+
+// Backup if all other error catches fail, prevent server from crashing
+process.on("unhandledRejection", (reason) => {
+    console.error("!!! UNHANDLED PROMISE REJECTION !!!");
+    console.error(reason);
+});
+process.on("uncaughtException", (err) => {
+    console.error("!!! UNCAUGHT EXCEPTION !!!");
+    console.error(err);
+    //  A cluster worker exits and the primary starts a fresh one
+    if (cluster.isWorker) process.exit(1);
+});
+
 import "dotenv/config";
 import cluster from "cluster";
 import { SYNC_API, SYNC_DB, WEB_WORKERS } from "./constants";
@@ -30,15 +43,31 @@ async function runPrimary() {
 
     let shuttingDown = false;
 
-    let fork = (role: string) => {
-        let worker = cluster.fork({ WORKER_ROLE: role });
+    // After MAX_SYNC_CRASHES within CRASH_WINDOW_MS, wait SYNC_PAUSE_MS before retrying the sync
+    const CRASH_WINDOW_MS = 10 * 60_000;
+    const MAX_SYNC_CRASHES = 3;
+    const SYNC_PAUSE_MS = 60 * 60_000;
+    let syncCrashes: number[] = [];
+
+    let fork = (role: string, syncDelayMs = 0) => {
+        let worker = cluster.fork({ WORKER_ROLE: role, SYNC_DELAY_MS: String(syncDelayMs) });
         worker.on("exit", (code, signal) => {
             if (shuttingDown) return;
+            let delay = 0;
+            if (role == "sync") {
+                let now = Date.now();
+                syncCrashes = [...syncCrashes, now].filter((t) => now - t < CRASH_WINDOW_MS);
+                if (syncCrashes.length >= MAX_SYNC_CRASHES) {
+                    delay = SYNC_PAUSE_MS;
+                    syncCrashes = [];
+                }
+            }
             console.error(
-                `Worker ${worker.process.pid} (${role}) exited (${signal ?? code}), restarting.`
+                `Worker ${worker.process.pid} (${role}) exited (${signal ?? code}), restarting` +
+                    (delay ? ` with the API sync paused for ${delay / 60_000} min.` : ".")
             );
             setTimeout(() => {
-                if (!shuttingDown) fork(role);
+                if (!shuttingDown) fork(role, delay);
             }, 1000);
         });
     };
@@ -73,7 +102,8 @@ async function runWorker() {
         await runSchemaSyncOnly();
         process.exit(0);
     }
-    await startServer(false, SYNC_API && role == "sync");
+    let syncDelayMs = Number(process.env.SYNC_DELAY_MS) || 0;
+    await startServer(false, SYNC_API && role == "sync", syncDelayMs);
 }
 
 async function main() {
@@ -87,4 +117,8 @@ async function main() {
     }
 }
 
-main();
+main().catch((e) => {
+    console.error("!!! FATAL ERROR DURING STARTUP !!!");
+    console.error(e);
+    process.exit(1);
+});
