@@ -1,6 +1,7 @@
 import { CURRENT_SEASON, PAST_SEASONS } from "@ftc-scout/common";
 import { DataHasBeenLoaded } from "../db/entities/DataHasBeenLoaded";
 import { loadAllTeams } from "../db/loaders/load-all-teams";
+import { TeamSeasonRegion } from "../db/entities/TeamSeasonRegion";
 import { loadAllEvents } from "../db/loaders/load-all-events";
 import { loadAllMatches } from "../db/loaders/load-all-matches";
 import { loadAllAwards } from "../db/loaders/load-all-awards";
@@ -19,7 +20,11 @@ export type LoadType = (typeof LoadType)[keyof typeof LoadType];
 export async function fetchPriorSeasons() {
     for (let season of PAST_SEASONS) {
         console.info(`Checking load of season ${season}.`);
-        if (!(await DataHasBeenLoaded.teamsHaveBeenLoaded(season))) {
+        // Loaded again once for the seasons loaded before home regions were saved per season.
+        if (
+            !(await DataHasBeenLoaded.teamsHaveBeenLoaded(season)) ||
+            !(await TeamSeasonRegion.loaded(season))
+        ) {
             await loadAllTeams(season);
         } else {
             console.info(`Teams already loaded.`);
