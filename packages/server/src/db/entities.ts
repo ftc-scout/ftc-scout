@@ -1,5 +1,6 @@
 import { EntitySchema, MixedList } from "typeorm";
 import { Team } from "./entities/Team";
+import { TeamSeasonRegion } from "./entities/TeamSeasonRegion";
 import { Event } from "./entities/Event";
 import { IS_DEV } from "../constants";
 import { FtcApiReq } from "./entities/FtcApiReq";
@@ -23,6 +24,7 @@ export const DEV_ENTITIES: MixedList<string | Function | EntitySchema<any>> = [F
 export const ENTITIES: MixedList<string | Function | EntitySchema<any>> = [
     DataHasBeenLoaded,
     Team,
+    TeamSeasonRegion,
     Event,
     Award,
     League,

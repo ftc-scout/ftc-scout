@@ -22,6 +22,7 @@ import { LeagueRankingSchemas } from "../entities/dyn/league-ranking";
 import { TeamMatchParticipation } from "../entities/TeamMatchParticipation";
 import { MatchScore, MatchScoreSchemas } from "../entities/dyn/match-score";
 import { Team } from "../entities/Team";
+import { TeamSeasonRegion } from "../entities/TeamSeasonRegion";
 import { In } from "typeorm";
 import { exit } from "process";
 import { IS_DEV } from "../../constants";
@@ -234,24 +235,31 @@ async function loadEligibilityData(
     event: Event,
     teamNumberList: number[]
 ): Promise<{
-    teamRegionMap: Map<number, string>;
+    teamRegionMap: Map<number, string | null>;
     qualEventCounts: Map<number, number>;
     previouslyAdvanced: Set<number>;
 }> {
-    const teamRegionMap = new Map<number, string>();
+    const teamRegionMap = new Map<number, string | null>();
     const qualEventCounts = new Map<number, number>();
     const previouslyAdvanced = new Set<number>();
 
     if (teamNumberList.length === 0) return { teamRegionMap, qualEventCounts, previouslyAdvanced };
 
-    // Teams only store the home region FIRST lists for the current season, and regions change
-    // between seasons (Texas was one region in 2025 and four in 2026), so earlier seasons can't be
-    // checked. Teams without a stored region aren't checked either.
+    // The home regions FIRST listed for the event's season: regions change between seasons (Texas
+    // was one region in 2025 and four in 2026), and teams get reassigned.
+    let seasonRegions = await TeamSeasonRegion.findBy({ season, teamNumber: In(teamNumberList) });
+    seasonRegions.forEach((r) => teamRegionMap.set(r.teamNumber, r.regionCode));
+
+    // Until this season's teams are loaded again, the current season's teams have their region.
+    // Teams without a known region aren't checked.
     if (season == CURRENT_SEASON) {
-        let teams = await Team.createQueryBuilder("team")
-            .select(["team.number", "team.regionCode"])
-            .where("team.number IN (:...teamNumbers)", { teamNumbers: teamNumberList })
-            .getMany();
+        let missing = teamNumberList.filter((n) => !teamRegionMap.has(n));
+        let teams = missing.length
+            ? await Team.createQueryBuilder("team")
+                  .select(["team.number", "team.regionCode"])
+                  .where("team.number IN (:...teamNumbers)", { teamNumbers: missing })
+                  .getMany()
+            : [];
         teams.forEach((t) => {
             if (t.regionCode) teamRegionMap.set(t.number, t.regionCode);
         });
@@ -942,18 +950,31 @@ function warnMissingAlliances(season: Season, eventCode: string) {
     );
 }
 
+/**
+ * Whether a team with home region `teamRegion` can advance at an event in `eventRegion`. FIRST goes
+ * by the team's home region in the event's season, which must be the event's region or a subregion
+ * of it (USTXNO teams at a USTX event); a team without one can't advance.
+ */
+export function regionAllows(eventRegion: string | null, teamRegion: string | null): boolean {
+    if (eventRegion == null) return true;
+    if (teamRegion == null) return false;
+    return (
+        teamRegion === eventRegion ||
+        (eventRegion.length >= 4 && teamRegion.startsWith(eventRegion))
+    );
+}
+
 function getTeamAdvancementEligibility(
     teamNumber: number,
-    teamRegionMap: Map<number, string>,
+    teamRegionMap: Map<number, string | null>,
     qualEventCounts: Map<number, number>,
     previouslyAdvanced: Set<number>,
     event: Event,
     config: AdvancementPointsConfig
 ): AdvancementEligibility {
     let regionOk =
-        event.regionCode == null ||
         !teamRegionMap.has(teamNumber) ||
-        teamRegionMap.get(teamNumber) === event.regionCode;
+        regionAllows(event.regionCode ?? null, teamRegionMap.get(teamNumber)!);
     let playedCountOk = (qualEventCounts.get(teamNumber) ?? 0) < config.maxQualEvents;
     let notPreviouslyAdvanced = !previouslyAdvanced.has(teamNumber);
     return getAdvancementEligibility(regionOk, playedCountOk, notPreviouslyAdvanced);
