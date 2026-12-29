@@ -1,6 +1,5 @@
 <script lang="ts">
     import type { StatColumn, StatData } from "@ftc-scout/common";
-    import { createEventDispatcher } from "svelte";
     import AdvancementStatCell from "$lib/components/stats/advancement/AdvancementStatCell.svelte";
 
     type T = $$Generic;
@@ -11,11 +10,10 @@
     export let rankStat: StatColumn<T> | null;
     export let isEligible: boolean = true;
     export let fcmpSlots: number = 0;
-
-    let dispatch = createEventDispatcher();
+    export let onrowclick: ((data: StatData<T>) => void) | undefined = undefined;
 </script>
 
-<tr class:not-eligible={!isEligible} on:click={() => dispatch("row_click", data)}>
+<tr class:not-eligible={!isEligible} onclick={() => onrowclick?.(data)}>
     {#if rankStat}
         <AdvancementStatCell {data} stat={rankStat} {focusedTeam} {fcmpSlots} />
     {/if}

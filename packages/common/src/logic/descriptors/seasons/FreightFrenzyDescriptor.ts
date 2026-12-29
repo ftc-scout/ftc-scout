@@ -430,8 +430,8 @@ export const Descriptor2021 = new Descriptor({
                     station == Station.One
                         ? autoNav2021Points(ms.autoNav2021_1)
                         : station == Station.Solo
-                        ? autoNav2021Points(ms.autoNav2021)
-                        : autoNav2021Points(ms.autoNav2021_2),
+                          ? autoNav2021Points(ms.autoNav2021)
+                          : autoNav2021Points(ms.autoNav2021_2),
                 columnPrefix: "Auto Nav Individual",
                 dialogName: "Individual",
                 fullName: "Auto Navigation Points Individual",
@@ -551,8 +551,8 @@ export const Descriptor2021 = new Descriptor({
                     station == Station.Solo
                         ? autoBonusPoints2021(ms.autoBonus, ms.barcodeElement)
                         : station == Station.One
-                        ? autoBonusPoints2021(ms.autoBonus1, ms.barcodeElement1)
-                        : autoBonusPoints2021(ms.autoBonus2, ms.barcodeElement2),
+                          ? autoBonusPoints2021(ms.autoBonus1, ms.barcodeElement1)
+                          : autoBonusPoints2021(ms.autoBonus2, ms.barcodeElement2),
                 columnPrefix: "Bonus Individual",
                 dialogName: "Individual",
                 fullName: "Auto Bonus Points Individual",
@@ -704,8 +704,8 @@ export const Descriptor2021 = new Descriptor({
                     station == Station.Solo
                         ? egPark2021Points(ms.egPark)
                         : station == Station.One
-                        ? egPark2021Points(ms.egPark1)
-                        : egPark2021Points(ms.egPark2),
+                          ? egPark2021Points(ms.egPark1)
+                          : egPark2021Points(ms.egPark2),
                 columnPrefix: "Endgame Park Individual",
                 dialogName: "Individual",
                 fullName: "Endgame Parking Points Individual",

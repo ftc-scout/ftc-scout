@@ -152,7 +152,7 @@ function calculateRanks(
                 value = stats.tb2;
                 break;
         }
-        let average = Number.isFinite(value ?? NaN) ? value ?? 0 : 0;
+        let average = Number.isFinite(value ?? NaN) ? (value ?? 0) : 0;
         rankAverages[stats.teamNumber][field] = average ?? 0;
     };
 

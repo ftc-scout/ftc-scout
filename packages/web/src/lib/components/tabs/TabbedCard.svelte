@@ -1,27 +1,43 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     export const TAB_CONTEXT = {};
 </script>
 
 <script lang="ts">
     import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
-    import { setContext } from "svelte";
-    import { writable } from "svelte/store";
+    import { setContext, untrack } from "svelte";
+    import { toStore } from "svelte/store";
     import Card from "../Card.svelte";
-    import Fa from "svelte-fa";
+    import Fa from "$lib/components/ui/Fa.svelte";
 
-    export let tabs: [icon: IconDefinition, name: string, id: string, shown: boolean][];
-    $: shownTabs = tabs.filter((n) => n[3]);
+    interface Props {
+        tabs: [icon: IconDefinition, name: string, id: string, shown: boolean][];
+        selectedTab: string;
+        children?: import("svelte").Snippet;
+        empty?: import("svelte").Snippet;
+    }
 
-    export let selectedTab: string;
-    let selectedTabStore = writable(selectedTab);
-    $: $selectedTabStore = selectedTab;
-    setContext(TAB_CONTEXT, selectedTabStore);
+    let { tabs, selectedTab = $bindable(), children, empty }: Props = $props();
 
-    $: if (!shownTabs.some((t) => t[2] == selectedTab) && shownTabs.length)
-        selectedTab = shownTabs[0][2];
+    let tabsWidth = $state(0);
+    let cardWidth = $state(0);
+    let shownTabs = $derived(tabs.filter((n) => n[3]));
 
-    let tabsWidth = 0;
-    let cardWidth = 0;
+    // A tab that isn't shown can't stay selected: the first shown tab is, instead.
+    let validTab = $derived(
+        !shownTabs.some((t) => t[2] == selectedTab) && shownTabs.length
+            ? shownTabs[0][2]
+            : selectedTab
+    );
+    function selectValidTab() {
+        if (selectedTab != validTab) selectedTab = validTab;
+    }
+    untrack(selectValidTab); // also while rendering on the server
+    $effect.pre(selectValidTab);
+
+    setContext(
+        TAB_CONTEXT,
+        toStore(() => validTab)
+    );
 </script>
 
 {#if shownTabs.length}
@@ -29,27 +45,31 @@
         <div class="tabs" bind:offsetWidth={tabsWidth}>
             {#each shownTabs as [icon, name, id]}
                 <a
-                    class="tab"
-                    class:selected={id == selectedTab}
-                    on:click|preventDefault={() => (selectedTab = id)}
+                    class={["tab", { selected: id == validTab }]}
+                    onclick={(e) => {
+                        e.preventDefault();
+                        selectedTab = id;
+                    }}
                     href={id}
                 >
-                    <Fa {icon} scale="0.75x" />
+                    <Fa {icon} />
                     <span class="maybe-hide"> {name} </span>
                 </a>
             {/each}
         </div>
 
         <div
-            class="card"
-            class:flat-top={shownTabs[0][2] == selectedTab && cardWidth <= tabsWidth}
+            class={[
+                "card",
+                { "flat-top": shownTabs[0][2] == selectedTab && cardWidth <= tabsWidth },
+            ]}
             bind:offsetWidth={cardWidth}
         >
-            <slot />
+            {@render children?.()}
         </div>
     </Card>
 {:else}
-    <slot name="empty" />
+    {@render empty?.()}
 {/if}
 
 <style>
@@ -93,7 +113,7 @@
     }
 
     /* Far left tab shows "under" the card where the border radius is, so extend hover color down */
-    .tabs:has(.tab:first-child:hover:not(.selected)):after {
+    .tabs:has(:global(.tab:first-child:hover:not(.selected))):after {
         position: absolute;
         content: "";
         background: var(--tab-hover-color);
@@ -108,6 +128,10 @@
 
         border: 1px solid var(--sep-color);
         z-index: 1; /* Stack selected tab above card, so top border of card in selected tab's area is hidden behind selected tab */
+    }
+
+    .tab :global(svg) {
+        transform: scale(0.75);
     }
 
     .card {

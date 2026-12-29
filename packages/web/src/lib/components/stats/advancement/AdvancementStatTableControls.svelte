@@ -13,7 +13,6 @@
     import ChooseStatsModal from "$lib/components/stats/choose-stats/ChooseStatsModal.svelte";
     import AdvancementStatTable from "./AdvancementStatTable.svelte";
     import Button from "$lib/components/ui/Button.svelte";
-    import { createEventDispatcher } from "svelte";
     import FilterModal from "$lib/components/stats/filter/FilterModal.svelte";
     import Select from "$lib/components/ui/form/Select.svelte";
     import ExportCsv from "$lib/components/stats/ExportCsv.svelte";
@@ -33,13 +32,18 @@
     export let csv: { filename: string; title: string };
     export let viewStats: StatSet<T> | null = null;
     export let fcmpSlots: number;
+    export let onchangesort: ((id: string) => void) | undefined = undefined;
+    export let onmovecolumn: ((move: { oldPos: number; newPos: number }) => void) | undefined =
+        undefined;
+    export let ontoggleshowstat: ((id: string) => void) | undefined = undefined;
+    export let onresetstats: (() => void) | undefined = undefined;
+    export let onnewfilter: ((filter: FilterGroup | null) => void) | undefined = undefined;
     $: detailStats = viewStats ?? stats;
-    let dispatch = createEventDispatcher();
     let viewStatsModalShown = false;
     let viewStatsData: StatData<T>;
-    function rowClick(e: CustomEvent) {
+    function rowClick(row: StatData<T>) {
         viewStatsModalShown = true;
-        viewStatsData = e.detail;
+        viewStatsData = row;
     }
     let chooseStatsModalShown = false;
     let filtersShown = false;
@@ -68,21 +72,19 @@
     bind:shown={chooseStatsModalShown}
     selectedStats={shownStats.map((s) => s.id)}
     {stats}
-    on:choose-stat={(e) => dispatch("toggle-show-stat", e.detail)}
+    onchoosestat={ontoggleshowstat}
 />
-<FilterModal bind:shown={filtersShown} root={filter} {stats} on:new-filter />
+<FilterModal bind:shown={filtersShown} root={filter} {stats} {onnewfilter} />
 
 {#if !hideFiltersAndStats}
     <div class="controls" class:extras={!isDefaultStats || filter != null}>
-        <Button icon={faEdit} on:click={() => (chooseStatsModalShown = true)}>Statistics</Button>
+        <Button icon={faEdit} onclick={() => (chooseStatsModalShown = true)}>Statistics</Button>
         {#if !isDefaultStats}
-            <Button icon={faXmark} on:click={() => dispatch("reset-stats")}>Reset Stats</Button>
+            <Button icon={faXmark} onclick={() => onresetstats?.()}>Reset Stats</Button>
         {/if}
-        <Button icon={faFilter} on:click={() => (filtersShown = true)}>Filters</Button>
+        <Button icon={faFilter} onclick={() => (filtersShown = true)}>Filters</Button>
         {#if filter != null}
-            <Button icon={faXmark} on:click={() => dispatch("new-filter", null)}
-                >Clear Filters</Button
-            >
+            <Button icon={faXmark} onclick={() => onnewfilter?.(null)}>Clear Filters</Button>
         {/if}
         <div class="extras">
             {#if !includeSkipRankTys}
@@ -118,9 +120,9 @@
     {focusedTeam}
     {getIsEligible}
     rankStat={showRank ? RANK_STATS[rankTy] : null}
-    on:change_sort
-    on:move_column
-    on:row_click={rowClick}
+    {onchangesort}
+    {onmovecolumn}
+    onrowclick={rowClick}
 />
 
 <style>

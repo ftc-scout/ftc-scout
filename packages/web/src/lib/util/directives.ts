@@ -1,32 +1,34 @@
 import type { Writable } from "svelte/store";
+import type { Attachment } from "svelte/attachments";
 
-export function clickOutside(node: any) {
-    const handleClick = (event: any) => {
-        if (node && !node.contains(event.target) && !event.defaultPrevented) {
-            node.dispatchEvent(new CustomEvent("click_outside", node));
-        }
-    };
+// Attachments: `{@attach clickOutside(close)}` on an element.
 
-    document.addEventListener("click", handleClick, true);
+/** Calls `callback` on a click anywhere outside the element. */
+export function clickOutside(callback: () => void): Attachment<HTMLElement> {
+    return (node) => {
+        const handleClick = (event: MouseEvent) => {
+            if (!node.contains(event.target as Node | null) && !event.defaultPrevented) {
+                callback();
+            }
+        };
 
-    return {
-        destroy() {
-            document.removeEventListener("click", handleClick, true);
-        },
+        document.addEventListener("click", handleClick, true);
+        return () => document.removeEventListener("click", handleClick, true);
     };
 }
 
-export function quickFocus(node: any) {
+export const quickFocus: Attachment<HTMLElement> = (node) => {
     node.focus();
-}
+};
 
-export function stickTableHead(node: HTMLElement) {
+export const stickTableHead: Attachment<HTMLElement> = (node) => {
     let table = node.parentElement!;
     let content = document.getElementById("content")!;
     content?.addEventListener("scroll", listener);
 
     function listener() {
-        let requiredOff = content.getBoundingClientRect().top - table.getBoundingClientRect().top - 1;
+        let requiredOff =
+            content.getBoundingClientRect().top - table.getBoundingClientRect().top - 1;
 
         let firstRow = table.lastChild?.firstChild as HTMLElement | null;
         let minTableHeight = firstRow?.clientHeight ?? 48;
@@ -44,55 +46,50 @@ export function stickTableHead(node: HTMLElement) {
         }
     }
 
-    return {
-        destroy() {
-            content?.removeEventListener("scroll", listener);
-            node.style.removeProperty("transform");
-            node.classList.remove("sticking");
-        },
+    return () => {
+        content?.removeEventListener("scroll", listener);
+        node.style.removeProperty("transform");
+        node.classList.remove("sticking");
     };
-}
+};
 
-export function watchForFocus(node: HTMLElement, args: { store: Writable<number>; myNum: number }) {
-    let { store, myNum } = args;
+/** Focuses the element when `store` becomes `myNum`, and sets it to `myNum` when it gets focus. */
+export const watchForFocus =
+    ({ store, myNum }: { store: Writable<number>; myNum: number }): Attachment<HTMLElement> =>
+    (node) => {
+        let firstFire = true;
+        let destroySub = store.subscribe((n) => {
+            if (myNum == n && !firstFire) {
+                node.focus();
+            }
+            // Don't trigger focus on our first read because it is just the start of the subscription
+            firstFire = false;
+        });
 
-    let firstFire = true;
-    let destroySub = store.subscribe((n) => {
-        if (myNum == n && !firstFire) {
-            node.focus();
+        function focusIn() {
+            store.set(myNum);
         }
-        // Don't trigger focus on our first read because it is just the start of the subscription
-        firstFire = false;
-    });
 
-    function focusIn() {
-        store.set(myNum);
-    }
+        node.addEventListener("focusin", focusIn);
 
-    node.addEventListener("focusin", focusIn);
-
-    return {
-        destroy() {
+        return () => {
             destroySub();
             node.removeEventListener("focusin", focusIn);
-        },
+        };
     };
-}
 
-export function focusWithinOut(node: HTMLElement, callback: () => void) {
-    function focusOut(e: FocusEvent) {
-        let currTarget = e.currentTarget as HTMLElement | null;
-        let relTarget = e.relatedTarget as Node | null;
-        if (!currTarget?.contains(relTarget)) {
-            callback();
+/** Calls `callback` when the focus leaves the element and everything in it. */
+export const focusWithinOut =
+    (callback: () => void): Attachment<HTMLElement> =>
+    (node) => {
+        function focusOut(e: FocusEvent) {
+            let currTarget = e.currentTarget as HTMLElement | null;
+            let relTarget = e.relatedTarget as Node | null;
+            if (!currTarget?.contains(relTarget)) {
+                callback();
+            }
         }
-    }
 
-    node.addEventListener("focusout", focusOut);
-
-    return {
-        destroy() {
-            node.removeEventListener("focusout", focusOut);
-        },
+        node.addEventListener("focusout", focusOut);
+        return () => node.removeEventListener("focusout", focusOut);
     };
-}

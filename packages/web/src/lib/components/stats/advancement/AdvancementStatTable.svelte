@@ -12,11 +12,15 @@
     export let rankStat: StatColumn<T> | null;
     export let getIsEligible: (data: T) => boolean;
     export let fcmpSlots: number;
+    export let onchangesort: ((id: string) => void) | undefined = undefined;
+    export let onmovecolumn: ((move: { oldPos: number; newPos: number }) => void) | undefined =
+        undefined;
+    export let onrowclick: ((data: StatData<T>) => void) | undefined = undefined;
 </script>
 
 <table class:no-data={stats.length == 0}>
     {#if stats.length}
-        <StatHeader {stats} {currentSort} {rankStat} on:change_sort on:move_column />
+        <StatHeader {stats} {currentSort} {rankStat} {onchangesort} {onmovecolumn} />
     {/if}
 
     {#if !stats.length}
@@ -41,7 +45,7 @@
                     {fcmpSlots}
                     {rankStat}
                     isEligible={getIsEligible(dataRow.data)}
-                    on:row_click
+                    {onrowclick}
                 />
             {/each}
         </tbody>
@@ -65,13 +69,17 @@
         /* Adapted from: https://lea.verou.me/2012/04/background-attachment-local/ */
         --fade-len: 120px;
         --shadow-len: 25px;
-        background: linear-gradient(to right, var(--fg-color) 30%, rgba(255, 255, 255, 0)),
+        background:
+            linear-gradient(to right, var(--fg-color) 30%, rgba(255, 255, 255, 0)),
             linear-gradient(to left, var(--fg-color), rgba(255, 255, 255, 0)) 100% 0,
             linear-gradient(to right, var(--fade-shadow), var(--fg-color)),
             linear-gradient(to left, var(--fade-shadow), var(--fg-color)) 100% 0;
         background-repeat: no-repeat;
         background-color: var(--fg-color);
-        background-size: var(--fade-len) 100%, var(--fade-len) 100%, var(--shadow-len) 100%,
+        background-size:
+            var(--fade-len) 100%,
+            var(--fade-len) 100%,
+            var(--shadow-len) 100%,
             var(--shadow-len) 100%;
         background-attachment: local, local, scroll, scroll;
     }

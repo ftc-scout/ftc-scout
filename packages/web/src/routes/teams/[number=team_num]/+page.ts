@@ -14,7 +14,7 @@ export const load: PageLoad = async ({ url, params, fetch }) => {
     });
 
     if (!browser && !get(teamData)?.data?.teamByNumber)
-        throw error(404, `No team with number ${params.number}`);
+        error(404, `No team with number ${params.number}`);
 
     return {
         team: teamData,

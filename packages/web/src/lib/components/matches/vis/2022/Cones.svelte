@@ -1,6 +1,6 @@
-<script lang="ts" context="module">
+<script lang="ts" module>
     import type { BufferGeometry, InstancedMesh } from "three";
-    import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader";
+    import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
     import { writable, type Writable } from "svelte/store";
 
     let coneGeometry: Writable<BufferGeometry | null> = writable(null);
@@ -76,26 +76,31 @@
         return res;
     }
 
-    export let color: Color;
-    $: material = color == Color.Red ? RED_CONE_MAT : BLUE_CONE_MAT;
+    interface Props {
+        color: Color;
+        cones: ConeLayout;
+    }
 
-    export let cones: ConeLayout;
-    $: positions = calcConePositions(cones, color);
+    let { color, cones }: Props = $props();
 
-    let mesh: InstancedMesh;
-    $: if ($coneGeometry) {
+    let material = $derived(color == Color.Red ? RED_CONE_MAT : BLUE_CONE_MAT);
+    let positions = $derived(calcConePositions(cones, color));
+    // Built again when the cones change, once the cone model has loaded.
+    let mesh: InstancedMesh | null = $derived.by(() => {
+        if (!$coneGeometry) return null;
         const dummy = new THREE.Object3D();
-        mesh = new THREE.InstancedMesh($coneGeometry, material, 80);
+        const mesh = new THREE.InstancedMesh($coneGeometry, material, 80);
         mesh.count = positions.length;
         for (let i = 0; i < positions.length; i++) {
             dummy.position.set(positions[i][0], positions[i][1], positions[i][2]);
             dummy.updateMatrix();
             mesh.setMatrixAt(i, dummy.matrix);
         }
-    }
+        return mesh;
+    });
 </script>
 
-{#if $coneGeometry}
+{#if mesh}
     <T is={mesh} />
 {/if}
 

@@ -136,8 +136,8 @@ export class TeamMatchParticipation extends BaseEntity {
                     allianceRole: allianceRoleFromApiStation(t.station),
                     surrogate: t.surrogate,
                     noShow: t.noShow,
-                    dq: match.eventSeason == 2019 ? false : t.dq ?? false, // For 2019 the api always returns false for dq
-                    onField: match.eventSeason == 2019 ? true : t.onField ?? true, // And doesn't return the teams that weren't on the field.
+                    dq: match.eventSeason == 2019 ? false : (t.dq ?? false), // For 2019 the api always returns false for dq
+                    onField: match.eventSeason == 2019 ? true : (t.onField ?? true), // And doesn't return the teams that weren't on the field.
                 } as DeepPartial<TeamMatchParticipation>);
             })
             .filter(notEmpty);

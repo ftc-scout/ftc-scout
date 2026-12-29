@@ -5,25 +5,28 @@
     import { prettyPrintRegionCode } from "$lib/printers/regionCode";
     import { highlight, type FuzzyResult } from "@ftc-scout/common";
 
-    export let event: FuzzyResult<NonNullable<EventsSearchEventFragment>>;
-    $: e = event.document;
-    $: href = `/events/${e.season}/${e.code}/matches`;
+    interface Props {
+        event: FuzzyResult<NonNullable<EventsSearchEventFragment>>;
+    }
 
-    $: matchesTitle = e.hasMatches ? "" : " · No matches";
-    $: dateTitle = prettyPrintDateRangeString(e.start, e.end);
-    $: title = `${e.name} · ${dateTitle}${matchesTitle}`;
+    let { event }: Props = $props();
+    let e = $derived(event.document);
+    let href = $derived(`/events/${e.season}/${e.code}/matches`);
+
+    let matchesTitle = $derived(e.hasMatches ? "" : " · No matches");
+    let dateTitle = $derived(prettyPrintDateRangeString(e.start, e.end));
+    let title = $derived(`${e.name} · ${dateTitle}${matchesTitle}`);
 </script>
 
 <li>
     <div>
-        <a {href} class:no-matches={!e.hasMatches} {title}>
+        <a {href} class={{ "no-matches": !e.hasMatches }} {title}>
             {@html highlight(e.name, event.highlights)}
         </a>
     </div>
 
     <span
-        class="ty"
-        class:remote={e.remote}
+        class={["ty", { remote: e.remote }]}
         title="{e.remote ? 'Remote ' : ''}{prettyPrintEventTypeLong(e.type)}"
     >
         {prettyPrintEventTypeShort(e.type)}

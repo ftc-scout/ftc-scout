@@ -2,37 +2,49 @@
     import { tippyTheme } from "../../nav/DarkModeToggle.svelte";
     import { maybeTip } from "../../../util/tippy";
     import { createTippy } from "svelte-tippy";
-    import Fa from "svelte-fa";
+    import { fromAction } from "svelte/attachments";
+    import Fa from "$lib/components/ui/Fa.svelte";
     import { faQuestionCircle } from "@fortawesome/free-solid-svg-icons";
     import type { StatSetSection } from "@ftc-scout/common";
 
-    type T = $$Generic;
+    interface Props {
+        section: StatSetSection;
+    }
 
-    export let section: StatSetSection;
+    let { section }: Props = $props();
 
-    $: colCount = section.columns.length;
-    $: singleGroup = colCount == 1;
-    $: colspan = singleGroup ? 2 : 1;
+    let colCount = $derived(section.columns.length);
+    let singleGroup = $derived(colCount == 1);
+    let colspan = $derived(singleGroup ? 2 : 1);
 
     let tippy = createTippy({});
 </script>
 
 <thead>
-    <th class="name" style="grid-column: span {colspan}"> {section.name} </th>
-    {#each singleGroup ? [] : section.columns as column}
-        <th class="{column.color} col" use:tippy={maybeTip(column.description, $tippyTheme)}>
-            <div>
-                {column.name}
-                {#if column.description}
-                    <span> <Fa icon={faQuestionCircle} /> </span>
-                {/if}
-            </div>
-        </th>
-    {/each}
+    <tr>
+        <th class="name" style="grid-column: span {colspan}"> {section.name} </th>
+        {#each singleGroup ? [] : section.columns as column}
+            <th
+                class="{column.color} col"
+                {@attach fromAction(tippy, () => maybeTip(column.description, $tippyTheme))}
+            >
+                <div>
+                    {column.name}
+                    {#if column.description}
+                        <span> <Fa icon={faQuestionCircle} /> </span>
+                    {/if}
+                </div>
+            </th>
+        {/each}
+    </tr>
 </thead>
 
 <style>
     thead {
+        display: contents;
+    }
+
+    tr {
         display: grid;
         grid-template-columns:
             minmax(var(--name-min-len), 1fr)

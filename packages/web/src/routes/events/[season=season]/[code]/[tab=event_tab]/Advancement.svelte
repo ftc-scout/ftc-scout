@@ -377,9 +377,9 @@
     <strong>Eligibility data may be incomplete or inaccurate</strong>, because of lack of official
     data on team eligibility from FIRST. Please verify with the event organizers. For more
     information about this issue, see
-    <a href="https://github.com/FIRST-Tech-Challenge/scorekeeper/issues/915" target="_blank"
-        >this GitHub issue</a
-    >.
+    <a href="https://github.com/FIRST-Tech-Challenge/scorekeeper/issues/915" target="_blank">
+        this GitHub issue
+    </a>.
 </div>
 
 <AdvancementStatTableControls
@@ -397,11 +397,11 @@
     viewStats={viewStats ?? stats}
     hideFiltersAndStats={true}
     {getIsEligible}
-    on:change_sort={(e) => changeSort(e.detail)}
-    on:move_column={(e) => moveColumn(e.detail.oldPos, e.detail.newPos)}
-    on:toggle-show-stat={(e) => toggleShowStat(e.detail)}
-    on:new-filter={(e) => ($filter = e.detail)}
-    on:reset-stats={() => ($shownStats = defaultStats.map((id) => stats.getStat(id)))}
+    onchangesort={changeSort}
+    onmovecolumn={(m) => moveColumn(m.oldPos, m.newPos)}
+    ontoggleshowstat={toggleShowStat}
+    onnewfilter={(f) => ($filter = f)}
+    onresetstats={() => ($shownStats = defaultStats.map((id) => stats.getStat(id)))}
 />
 
 <div class="legend">
@@ -424,9 +424,9 @@
         </div>
         <div class="legend-item">
             <span class="legend-label">Prev Adv</span>
-            <span class="legend-desc"
-                >Already advanced from previous event, cannot advance again</span
-            >
+            <span class="legend-desc">
+                Already advanced from previous event, cannot advance again
+            </span>
         </div>
         <div class="legend-item">
             <span class="legend-label">Region</span>
@@ -448,8 +448,10 @@
     official advancement results, please refer to
     <a
         href={`https://ftc-events.firstinspires.org/${season}/${eventCode}/advancementpoints`}
-        target="_blank">FIRST's official advancement report</a
-    > for official data.
+        target="_blank"
+    >
+        FIRST's official advancement report
+    </a> for official data.
 </div>
 
 <style>

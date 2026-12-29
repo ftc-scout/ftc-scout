@@ -7,11 +7,15 @@
     import type { SimpleTeamMatchParticipation } from "../vis/2022/HoverInfo.svelte";
     import RankingPoints from "./rp/RankingPoints.svelte";
 
-    export let scores: TradScoresTy;
-    export let teams: SimpleTeamMatchParticipation[];
-    export let matchDescription: string;
-    export let level: TournamentLevel | undefined;
-    $: season = scores.season as Season;
+    interface Props {
+        scores: TradScoresTy;
+        teams: SimpleTeamMatchParticipation[];
+        matchDescription: string;
+        level: TournamentLevel | undefined;
+    }
+
+    let { scores, teams, matchDescription, level }: Props = $props();
+    let season = $derived(scores.season as Season);
 </script>
 
 <table>
