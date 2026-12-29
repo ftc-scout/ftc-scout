@@ -47,6 +47,10 @@ export async function loadAllLeagues(season: Season, opts: LoadAllLeaguesOptions
             ])
         ).values(),
     ];
+    if (!deduped.length) {
+        console.warn(`Got no leagues for season ${season}, keeping the ones we already have.`);
+        return;
+    }
 
     // Null when the request failed, so we keep the members we already have. A request can also
     // throw (e.g. on a network error), which mustn't stop the other leagues or the API sync.
@@ -88,20 +92,15 @@ export async function loadAllLeagues(season: Season, opts: LoadAllLeaguesOptions
             console.info(`Removed ${removed.length} leagues that are no longer listed.`);
         }
 
-        if (deduped.length) {
-            await em.getRepository(League).upsert(deduped, ["season", "code", "regionCode"]);
-        }
+        await em.getRepository(League).upsert(deduped, ["season", "code", "regionCode"]);
 
         let allMembers: LeagueTeam[] = [];
         for (let { league, members } of memberships) {
-            if (!members) continue;
+            if (!members?.length) continue;
 
             let where = { season, leagueCode: league.code, regionCode: league.regionCode };
             let teamNumbers = members.map((m) => m.teamNumber);
-            await em.delete(
-                LeagueTeam,
-                teamNumbers.length ? { ...where, teamNumber: Not(In(teamNumbers)) } : where
-            );
+            await em.delete(LeagueTeam, { ...where, teamNumber: Not(In(teamNumbers)) });
             allMembers.push(...members);
         }
         if (allMembers.length) {
