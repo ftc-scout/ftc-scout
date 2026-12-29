@@ -20,7 +20,7 @@ import { useServer } from "graphql-ws/lib/use/ws";
 import { ApolloServerPluginDrainHttpServer } from "@apollo/server/plugin/drainHttpServer";
 import { setupSiteMap } from "./sitemap/setupSitemap";
 import { InMemoryLRUCache } from "@apollo/utils.keyvaluecache";
-import { responseCachePlugin } from "./caches/response-cache-plugin";
+import { notModifiedMiddleware, responseCachePlugin } from "./caches/response-cache-plugin";
 import { TaggedResponseCache } from "./caches/tagged-cache";
 import { SharedPersistedQueryCache } from "./caches/persisted-queries";
 import {
@@ -100,7 +100,12 @@ export async function startServer(runSchemaSync: boolean, runApiSync: boolean) {
 
     await apolloServer.start();
 
-    app.use("/graphql", apiLoggerMiddleware, expressMiddleware(apolloServer));
+    app.use(
+        "/graphql",
+        apiLoggerMiddleware,
+        notModifiedMiddleware(responseCache),
+        expressMiddleware(apolloServer)
+    );
 
     app.post("/analytics", text(), handleAnalytics);
 
