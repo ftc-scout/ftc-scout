@@ -17,6 +17,7 @@
         faLightbulb,
         faLink,
         faLocationDot,
+        faRankingStar,
         faMedal,
         faTrophy,
         faVideo,
@@ -43,7 +44,7 @@
     // import { unsubscribe, watchEvent } from "./watchEvent";
     // import { getClient } from "../../../../../lib/graphql/client";
     // import { getDataSync } from "../../../../../lib/graphql/getData";
-    import type { EventPageQuery } from "../../../../../lib/graphql/generated/graphql-operations";
+    import type { EventPageQuery } from "$lib/graphql/generated/graphql-operations";
 
     let { data } = $props();
 
@@ -52,8 +53,58 @@
 
     let season = $derived(+$page.params.season! as Season);
 
-    let stats = $derived(event?.teams?.filter((t) => notEmpty(t.stats)) ?? []);
+    let rankingTeams = $derived((event?.teams ?? []).filter(notEmpty));
+    let rankingTeamsWithStats = $derived(rankingTeams.filter((t) => notEmpty(t.stats)));
+    let showTeamsTab = $derived(
+        (event?.teams?.length ?? 0) > 0 && rankingTeamsWithStats.length == 0
+    );
     let insights = $derived(event?.matches?.flatMap(getMatchScores) ?? []);
+    type LeagueRankingGroup = NonNullable<EventPageQuery["eventByCode"]>["leagueRankings"][number];
+    let leagueRankingGroups = $derived((event?.leagueRankings ?? []) as LeagueRankingGroup[]);
+    let leagueRankingRows = $derived(
+        leagueRankingGroups
+            .flatMap((group) => (group?.teams ?? []).filter(notEmpty))
+            .filter(notEmpty)
+    );
+    let eventTeamNumbers = $derived(new Set(rankingTeams.map((t) => t.teamNumber)));
+    let leagueRankingRowsFiltered = $derived(
+        leagueRankingRows
+            .filter((row) => eventTeamNumbers.has(row.teamNumber))
+            .map((row, index) => {
+                if (row.stats) {
+                    return {
+                        ...row,
+                        stats: {
+                            ...row.stats,
+                            rank: index + 1,
+                        },
+                    };
+                }
+                return { ...row };
+            })
+    );
+    let showOnlyEventTeams = $state(false);
+    let displayedLeagueRankingRows = $derived(
+        showOnlyEventTeams ? leagueRankingRowsFiltered : leagueRankingRows
+    );
+    let leagueRankingSaveIdBase = $derived(
+        event && leagueRankingGroups.length
+            ? `eventPageLeagueTep${season}${event.remote ? "Remote" : "Trad"}League-${
+                  leagueRankingGroups[0]?.league.code ?? "parent"
+              }`
+            : null
+    );
+    let leagueRankingSaveId = $derived(
+        leagueRankingSaveIdBase
+            ? `${leagueRankingSaveIdBase}${showOnlyEventTeams ? "-filtered" : ""}`
+            : null
+    );
+    let isLeagueEvent = $derived(
+        event?.type === "LeagueTournament" || event?.type === "LeagueMeet"
+    );
+    let showLeagueRankingsTab = $derived(
+        !!isLeagueEvent && Number.isFinite(season) && season >= Season.PowerPlay
+    );
     type PreviewStat = {
         teamNumber: number;
         npOpr: number | null;
@@ -329,10 +380,11 @@
             tabs={[
                 [faChartLine, "Preview", "preview", shouldShowPreviewTab],
                 [faBolt, "Matches", "matches", (event?.matches?.length ?? 0) > 0],
-                [faTrophy, "Rankings", "rankings", !!stats.length],
+                [faTrophy, "Rankings", "rankings", !!rankingTeamsWithStats.length],
+                [faRankingStar, "League", "league-rankings", showLeagueRankingsTab],
                 [faLightbulb, "Insights", "insights", !!insights.length],
                 [faMedal, "Awards", "awards", (event?.awards?.length ?? 0) > 0],
-                [faHashtag, `Teams (${event.teams.length})`, "teams", !!event.teams.length],
+                [faHashtag, `Teams (${event.teams.length})`, "teams", showTeamsTab],
             ]}
             bind:selectedTab
         >
@@ -369,9 +421,42 @@
                     {season}
                     remote={event.remote}
                     eventName={event.name}
-                    data={stats}
+                    data={rankingTeams}
                     {focusedTeam}
                 />
+            </TabContent>
+
+            <TabContent name="league-rankings">
+                {#if leagueRankingRows.length}
+                    <div class="league-rankings-controls">
+                        <button
+                            class={["filter-button", { active: !showOnlyEventTeams }]}
+                            onclick={() => (showOnlyEventTeams = false)}
+                        >
+                            All Teams ({leagueRankingRows.length})
+                        </button>
+                        <button
+                            class={["filter-button", { active: showOnlyEventTeams }]}
+                            onclick={() => (showOnlyEventTeams = true)}
+                        >
+                            Event Teams Only ({leagueRankingRowsFiltered.length})
+                        </button>
+                    </div>
+                    <Rankings
+                        {season}
+                        leagueMode={true}
+                        remote={event.remote}
+                        eventName={event.name}
+                        data={displayedLeagueRankingRows}
+                        {focusedTeam}
+                        saveIdOverride={leagueRankingSaveId}
+                    />
+                {:else}
+                    <div class="empty">
+                        <b>No league rankings have been published yet.</b>
+                        <p>Please check back later.</p>
+                    </div>
+                {/if}
             </TabContent>
 
             <TabContent name="insights">
@@ -407,6 +492,49 @@
         align-items: center;
         gap: var(--md-gap);
         text-align: center;
+    }
+
+    .league-rankings-controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--sm-gap);
+        margin-bottom: var(--lg-gap);
+        padding: var(--sm-gap);
+        background-color: var(--bg-secondary);
+        border-radius: 6px;
+    }
+
+    .filter-button {
+        padding: var(--md-gap) var(--lg-gap);
+        background-color: var(--bg-primary);
+        color: var(--text-secondary);
+        border: 2px solid var(--border-color);
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: var(--md-font-size);
+        transition: all 0.2s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .filter-button.active {
+        background-color: var(--theme-color);
+        color: white;
+    }
+
+    .filter-button.active::before {
+        opacity: 1;
+    }
+
+    .filter-button:active {
+        transform: translateY(0);
+    }
+
+    @media (max-width: 550px) {
+        .league-rankings-controls {
+            grid-template-columns: 1fr;
+        }
     }
 
     .livestream-block {

@@ -4,6 +4,7 @@
         currentSort: Writable<{ id: string; dir: SortDir }>;
         filter: Writable<FilterGroup | null>;
         rankTy: Writable<RankTy>;
+        statsId: string; // Track which stats object this state is for
     };
     let savedState: Record<string, State<any>> = {};
 
@@ -13,12 +14,15 @@
         defaultStats: string[],
         defaultSort: { id: string; dir: SortDir }
     ): State<T> {
-        if (!(saveId in savedState)) {
+        if (!savedState[saveId] || savedState[saveId].statsId != stats.id) {
             savedState[saveId] = {
-                shownStats: writable(defaultStats.map((s) => stats.getStat(s))),
+                shownStats: writable(
+                    defaultStats.map((s) => stats.getStat(s)).filter((s) => s != null)
+                ),
                 currentSort: writable(defaultSort),
                 filter: writable(null),
                 rankTy: writable(RankTy.NoFilter),
+                statsId: stats.id,
             };
         }
 
@@ -58,7 +62,9 @@
         defaultStats: string[];
         defaultSort: { id: string; dir: SortDir };
         hideRankStats?: string[];
+        hideFiltersAndStats?: boolean;
         csv: { filename: string; title: string };
+        viewStats?: StatSet<T> | null;
     }
 
     let {
@@ -69,7 +75,9 @@
         defaultStats,
         defaultSort,
         hideRankStats = [],
+        hideFiltersAndStats = false,
         csv,
+        viewStats = null,
     }: Props = $props();
 
     function changeSort(id: string) {
@@ -157,7 +165,7 @@
         return filtered;
     }
 
-    // The saved state of this table (per saveId).
+    // Make the state reactive to changes in saveId, stats, and defaultStats
     let { shownStats, currentSort, filter, rankTy } = $derived(
         getSavedState<T>(saveId, stats, defaultStats, defaultSort)
     );
@@ -181,9 +189,12 @@
     bind:rankTy={$rankTy}
     {showRank}
     {csv}
+    viewStats={viewStats ?? stats}
+    {hideFiltersAndStats}
     onchangesort={changeSort}
     onmovecolumn={(m) => moveColumn(m.oldPos, m.newPos)}
     ontoggleshowstat={toggleShowStat}
     onnewfilter={(f) => ($filter = f)}
-    onresetstats={() => ($shownStats = defaultStats.map((id) => stats.getStat(id)))}
+    onresetstats={() =>
+        ($shownStats = defaultStats.map((id) => stats.getStat(id)).filter((s) => s != null))}
 />
