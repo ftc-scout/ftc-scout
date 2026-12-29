@@ -117,7 +117,8 @@
     onmovecolumn={(m) => moveColumn(m.oldPos, m.newPos)}
     ontoggleshowstat={toggleShowStat}
     onnewfilter={newFilter}
-    onresetstats={() => ($shownStats = defaultStats.map((id) => stats.getStat(id)))}
+    onresetstats={() =>
+        ($shownStats = defaultStats.map((id) => stats.getStat(id)).filter((s) => s != null))}
 />
 
 <div>

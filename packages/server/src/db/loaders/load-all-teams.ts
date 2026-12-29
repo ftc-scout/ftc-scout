@@ -1,6 +1,7 @@
 import { CURRENT_SEASON, Season, notEmpty } from "@ftc-scout/common";
 import { getTeams } from "../../ftc-api/get-teams";
 import { Team } from "../entities/Team";
+import { TeamSeasonRegion } from "../entities/TeamSeasonRegion";
 import { DATA_SOURCE } from "../data-source";
 import { DataHasBeenLoaded } from "../entities/DataHasBeenLoaded";
 import { invalidateTeams } from "../../caches/team";
@@ -44,6 +45,24 @@ export async function loadAllTeams(season: Season) {
                 changed.push(...(res.raw ?? []).map((r: { number: number }) => r.number));
             }
         }
+        // This season's home regions, which advancement eligibility goes by.
+        let regions = dbTeams.map((t) =>
+            TeamSeasonRegion.create({
+                season,
+                teamNumber: t.number,
+                regionCode: t.regionCode ?? null,
+            })
+        );
+        for (let i = 0; i < regions.length; i += 1000) {
+            await em
+                .createQueryBuilder()
+                .insert()
+                .into(TeamSeasonRegion)
+                .values(regions.slice(i, i + 1000))
+                .orUpdate(["region_code"], ["season", "team_number"])
+                .execute();
+        }
+
         await em.save(DataHasBeenLoaded.create({ season, teams: true }));
     });
 
