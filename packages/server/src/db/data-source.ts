@@ -1,6 +1,7 @@
 import { DataSource } from "typeorm";
 import { DATABASE_URL, DB_POOL_SIZE, DB_TIMEOUT, LOGGING } from "../constants";
 import { ENTITIES } from "./entities";
+import { PrivateSchema1798904097321 } from "./migrations/1798904097321-PrivateSchema";
 import { SnakeNamingStrategy } from "typeorm-naming-strategies";
 
 export const DATA_SOURCE = new DataSource({
@@ -9,6 +10,7 @@ export const DATA_SOURCE = new DataSource({
     synchronize: false, // schema sync runs manually in index.ts so quickstats views can be dropped first
     logging: LOGGING,
     entities: ENTITIES,
+    migrations: [PrivateSchema1798904097321],
     namingStrategy: new SnakeNamingStrategy(),
     extra: {
         max: DB_POOL_SIZE,

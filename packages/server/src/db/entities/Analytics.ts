@@ -1,6 +1,6 @@
 import { BaseEntity, Column, Entity, Index, PrimaryGeneratedColumn } from "typeorm";
 
-@Entity()
+@Entity({ schema: "private" })
 export class Analytics extends BaseEntity {
     @PrimaryGeneratedColumn()
     id!: number;

@@ -2,7 +2,7 @@ import { BaseEntity, Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } 
 import { Request, Response, NextFunction } from "express";
 import { FRONTEND_CODE } from "../../constants";
 
-@Entity()
+@Entity({ schema: "private" })
 export class ApiReq extends BaseEntity {
     @PrimaryGeneratedColumn()
     id!: number;
